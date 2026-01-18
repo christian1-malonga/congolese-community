@@ -1,0 +1,193 @@
+{
+  "about": {
+    "title": "About Us",
+    "mission": "Our Mission",
+    "description": "Discover our history, our mission, and what makes our community strong.",
+    "joinUs": "Join Us",
+    "valuesTitle": "Our Values",
+    "valuesDescription": "The principles that guide our community daily.",
+    "historyTitle": "Our History",
+    "historyDescription": "Key moments that shaped our community.",
+    "bePartOfHistoryTitle": "Be Part of Our History",
+    "bePartOfHistoryDescription": "Join a dynamic community and help write the next chapters of our beautiful story.",
+    "contactUs": "Contact Us",
+    "seeCommittee": "See the Committee",
+    "stats": {
+      "activeMembers": "Active Members",
+      "eventsPerYear": "Events/Year",
+      "facultiesRepresented": "Faculties Represented",
+      "yearsOfExistence": "Years of Existence"
+    },
+    "values": {
+      "solidarityTitle": "Solidarity",
+      "solidarityDescription": "We support each other through all challenges and celebrate our successes together.",
+      "excellenceTitle": "Excellence",
+      "excellenceDescription": "We aim for academic and professional excellence in everything we undertake.",
+      "unityTitle": "Unity",
+      "unityDescription": "United by our culture and history, we form a family beyond borders.",
+      "opennessTitle": "Openness",
+      "opennessDescription": "We welcome diversity and encourage enriching intercultural exchanges."
+    },
+    "timeline": {
+      "foundationTitle": "Foundation",
+      "foundationDescription": "Community founded by a group of Congolese students.",
+      "firstIndependenceCelebrationTitle": "First Independence Celebration",
+      "firstIndependenceCelebrationDescription": "Organization of the first major cultural event.",
+      "officialRecognitionTitle": "Official Recognition",
+      "officialRecognitionDescription": "The community is officially recognized by the university.",
+      "digitalTransitionTitle": "Digital Transition",
+      "digitalTransitionDescription": "Maintaining connections despite the pandemic through digital tools.",
+      "expansionTitle": "Expansion",
+      "expansionDescription": "Partnerships with other African communities.",
+      "newChapterTitle": "New Chapter",
+      "newChapterDescription": "Launch of new student initiatives."
+    },
+    "loading": "Loading...",
+    "errorPageNotFound": "Page 'About' not found on the backend. Displaying fallback content.",
+    "errorFailedToLoad": "Failed to load page content. Please try again later.",
+    "communityImageAlt": "Our Community"
+  },
+  "housing": {
+    "title": "Student Housing",
+    "subtitle": "Find your perfect home away from home.",
+    "availableApartments": "Available Apartments",
+    "apartment1": {
+      "name": "Modern 2-Bedroom Apartment",
+      "address": "123 University St, Boston, MA",
+      "price": "$2,500/month",
+      "bedsBaths": "2 Beds | 1 Bath"
+    },
+    "apartment2": {
+      "name": "Cozy Studio Near Campus",
+      "address": "456 College Ave, Boston, MA",
+      "price": "$1,800/month",
+      "bedsBaths": "Studio | 1 Bath"
+    },
+    "apartment3": {
+      "name": "Spacious 3-Bedroom House",
+      "address": "789 Quiet Ln, Boston, MA",
+      "price": "$3,500/month",
+      "bedsBaths": "3 Beds | 2 Baths"
+    },
+    "viewDetails": "View Details",
+    "loading_housing": "Loading housing...",
+    "error_loading_housing": "Failed to load housing listings. Please try again later.",
+    "no_housing_found": "No housing listings found. Check back later!",
+    "visit_website": "Visit Website",
+    "email_us": "Email Us",
+    "call_us": "Call Us"
+  },
+  "footer": {
+    "messages": "Messages",
+    "census_records": "Census Records",
+    "login_history": "Login History",
+    "president_panel": "President's Panel",
+    "home": "Home",
+    "committee": "Committee",
+    "gallery": "Gallery",
+    "services": "Services",
+    "business": "Business",
+    "registration": "Registration",
+    "housing": "Housing",
+    "visa": "Visa",
+    "faculties": "Faculties",
+    "brand_community_name": "Congolese Community of NEU",
+    "brand_tagline": "United by culture and ambition.",
+    "quick_links": "Quick Links",
+    "resources": "Resources",
+    "contact_title": "Contact Us",
+    "address_line_1": "Near East University",
+    "address_line_2": "Near East Boulevard, PK: 922022",
+    "copyright": "© {{year}} Congolese Community of NEU. All rights reserved.",
+    "privacy_policy": "Privacy Policy",
+    "terms_and_conditions": "Terms & Conditions"
+  },
+  "home": {
+    "hero": {
+      "alt_text": "Congolese Community",
+      "title": "Welcome to the Congolese Community of Near East University",
+      "description": "Together, Stronger. Join a dynamic community of Congolese students united by their culture and ambitions.",
+      "join_community": "Join the Community",
+      "learn_more": "Learn More"
+    },
+    "quick_access": {
+      "title": "Explore Our Community",
+      "description": "Discover everything our community has to offer",
+      "committee": {
+        "title": "Our Committee",
+        "description": "Meet the members who lead our community"
+      },
+      "gallery": {
+        "title": "Photo Gallery",
+        "description": "Relive our best moments in pictures"
+      },
+      "faculties": {
+        "title": "Faculties",
+        "description": "Discover available academic programs"
+      },
+      "student_services": {
+        "title": "Student assistance and guidance services",
+        "description": "Guides and procedures for students"
+      },
+      "drc_timeline": {
+        "title": "DRC Timeline",
+        "description": "Illustrious Congolese who inspire us"
+      },
+      "about": {
+        "title": "About",
+        "description": "Our mission and our history"
+      }
+    },
+    "flag_section": {
+      "title": "Our Flag, Our Pride",
+      "description": "The flag of the Democratic Republic of Congo, symbol of our unity and history.",
+      "alt_text": "Flag of the Democratic Republic of Congo"
+    },
+    "committee_members": {
+      "title": "Our Executive Committee",
+      "description": "Leaders dedicated to serving our community",
+      "view_all": "View All Committee"
+    },
+    "gallery_preview": {
+      "title": "Captured Moments",
+      "description": "Relive our events and celebrations in pictures",
+      "view_full_gallery": "View Full Gallery",
+      "event_alt": "Community Event",
+      "celebration_alt": "Cultural Celebration",
+      "student_meeting_alt": "Student Meeting",
+      "workshop_alt": "Workshop"
+    },
+    "cta": {
+      "title": "Ready to Join Our Family?",
+      "description": "Be part of a vibrant community that celebrates Congolese culture and supports its members in their academic journey.",
+      "register_now": "Register Now",
+      "contact_us": "Contact Us"
+    }
+  },
+  "business": {
+    "loading_businesses": "Loading businesses...",
+    "error_loading_businesses": "Failed to load businesses and categories. Please try again later.",
+    "hero": {
+      "title": "Our Congolese Businesses",
+      "description": "Discover and support businesses managed by our community."
+    },
+    "default_photos_section": {
+      "title": "Highlighting our entrepreneurial talents",
+      "photos": {
+        "restaurant_title": "Congolese Restaurant",
+        "restaurant_description": "Authentic flavors of Congo.",
+        "tech_consulting_title": "Tech Consulting",
+        "tech_consulting_description": "IT solutions for businesses.",
+        "financial_services_title": "Financial Services",
+        "financial_services_description": "Investment advice and wealth management.",
+        "african_clothing_title": "African Clothing Store",
+        "african_clothing_description": "Vibrant fashion inspired by Congo."
+      }
+    },
+    "no_businesses_found": "No businesses found. Check back later!",
+    "no_businesses_in_category": "No businesses in this category yet.",
+    "visit_website": "Visit Website",
+    "email_us": "Email Us",
+    "call_us": "Call Us"
+  }
+}
