@@ -178,11 +178,10 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # CORS settings for React frontend
 # In production, you should replace this with your actual frontend URL
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173", # Existing React dev server port
-    "http://localhost:8080", # Added as per the error message
+    "http://localhost:5173",
+    "http://localhost:8080",
     "http://127.0.0.1:5173",
-    # "http://127.0.0.1:5173",
-    # "http://127.0.0.1:8080", # Also good to include if 127.0.0.1 is used
+    "https://neucanet.netlify.app", # New: Your deployed Netlify frontend
 ]
 
 CORS_ALLOW_ALL_ORIGINS = False
