@@ -1,62 +1,38 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiPhotograph } from 'react-icons/hi'; // Only icon needed for empty state
-import api from '../api/api'; // Import the axios instance
-
-// Define a simplified Photo type based on the Django model
-interface GalleryPhoto {
-  id: number;
-  title: string;
-  description: string;
-  image: string; // This will be the URL from Django's ImageField
-  uploaded_at: string;
-}
-
-// PhotoModal and related interactive features (likes, comments) are removed
-// as they are not supported by the current Django GalleryImage model.
-// If these features are desired, they would need to be added to the Django backend.
+import { HiX, HiChevronLeft, HiChevronRight, HiDownload, HiHeart, HiBookmark, HiShare } from 'react-icons/hi';
+import { FaWhatsapp, FaFacebook, FaInstagram, FaEnvelope } from 'react-icons/fa';
+import api, { getMediaUrl } from '../api/api';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { GalleryHighlight, GalleryImage } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
 export const GalleryPage = () => {
-  const [galleryImages, setGalleryImages] = useState<GalleryPhoto[]>([]);
+  const [highlights, setHighlights] = useState<GalleryHighlight[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchGalleryImages = async () => {
+    const fetchHighlights = async () => {
       try {
         setLoading(true);
-        const response = await api.get('/gallery/');
-        const images = (Array.isArray(response.data) && response.data) || (response.data && Array.isArray(response.data.results) && response.data.results) || [];
-        setGalleryImages(images);
+        const response = await api.get<GalleryHighlight[]>('/api/gallery/highlights/');
+        setHighlights(response.data);
       } catch (err) {
-        console.error("Failed to fetch gallery images:", err);
-        setError("Unable to load gallery images. Please try again later.");
+        console.error("Failed to fetch gallery highlights:", err);
+        setError("Unable to load gallery memories. Please try again later.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchGalleryImages();
-  }, []); // Empty dependency array means this runs once on mount
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-lg text-muted-foreground">Loading images...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-lg text-red-500">{error}</p>
-      </div>
-    );
-  }
+    fetchHighlights();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-32">
       {/* Hero Section */}
       <section className="bg-hero py-20 lg:py-28">
         <div className="section-container text-center">
@@ -67,73 +43,59 @@ export const GalleryPage = () => {
           >
             <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
             <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-              Our Gallery
+              Community Gallery
             </h1>
             <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
-              Relive the highlights of our community through these photographic memories
+              Capturing the soul of our community through timeless moments and shared celebrations.
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Gallery Grid */}
-      <section className="py-16 lg:py-24">
-        <div className="section-container">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4"
-          >
-            <AnimatePresence>
-              {galleryImages.map((photo, index) => (
-                <motion.div
-                  key={photo.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="break-inside-avoid group cursor-pointer"
-                  // Removed onClick to open PhotoModal as it's not supported
-                >
-                  <div className="relative overflow-hidden rounded-xl bg-muted">
-                    <img
-                      src={photo.image} // Using Django's image URL
-                      alt={photo.title}
-                      className="w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      loading="lazy"
-                    />
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <div className="absolute bottom-0 left-0 right-0 p-4">
-                        <h3 className="font-heading font-bold text-primary-foreground text-lg mb-1">
-                          {photo.title}
-                        </h3>
-                        <p className="text-primary-foreground/70 text-sm">{photo.description}</p> {/* Using description field */}
-                        <p className="text-primary-foreground/70 text-xs mt-1">
-                          Uploaded on: {new Date(photo.uploaded_at).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
 
-          {galleryImages.length === 0 && (
-            <div className="text-center py-16">
-              <HiPhotograph className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
-              <p className="text-muted-foreground text-lg">
-                No photos found.
-              </p>
+
+      {/* Highlights Grid */}
+      <section className="py-24">
+        <div className="section-container">
+          {loading ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="flex flex-col items-center gap-4">
+                  <Skeleton className="w-24 h-24 md:w-32 md:h-32 rounded-full" />
+                  <Skeleton className="h-4 w-20" />
+                </div>
+              ))}
             </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-x-8 gap-y-12">
+              {highlights.map((highlight, index) => (
+                <motion.div
+                  key={highlight.id}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="group cursor-pointer"
+                >
+                  <Link to={`/gallery/${highlight.id}`}>
+                    <div className="relative aspect-[4/5] w-full max-w-[280px] overflow-hidden rounded-sm mb-6 bg-muted shadow-lg">
+                      <img
+                        src={getMediaUrl(highlight.cover_image_url || highlight.cover_image)}
+                        alt={highlight.title}
+                        className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                      />
+                    </div>
+                    <span className="text-xl font-heading font-bold tracking-tight text-foreground group-hover:text-congo-blue transition-colors">
+                      {highlight.title}
+                    </span>
+                  </Link>
+                </motion.div>
+                ))}
+              </div>
           )}
         </div>
       </section>
-
-      {/* Photo Modal removed */}
     </div>
   );
 };
 
+export default GalleryPage;

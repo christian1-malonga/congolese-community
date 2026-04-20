@@ -1,62 +1,11 @@
 import axios from 'axios';
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/';
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   // withCredentials: true, // Not needed for token authentication
 });
-
-export const setAuthToken = (token: string | null) => {
-  if (token) {
-    localStorage.setItem('authToken', token);
-    api.defaults.headers.common['Authorization'] = `Token ${token}`;
-  } else {
-    localStorage.removeItem('authToken');
-    delete api.defaults.headers.common['Authorization'];
-  }
-};
-
-export const getAuthToken = () => {
-  return localStorage.getItem('authToken');
-};
-
-// Add a request interceptor to include the token
-api.interceptors.request.use(
-  (config) => {
-    const token = getAuthToken();
-    if (token) {
-      config.headers['Authorization'] = `Token ${token}`;
-    }
-    // No need for X-CSRFToken with token authentication for most API calls
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-// Initialize token if already present in localStorage
-const storedToken = getAuthToken();
-if (storedToken) {
-  setAuthToken(storedToken);
-}
-
-// Add a response interceptor to handle 401 errors
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    // If the error is a 401 (Unauthorized) and it's not the /token/ endpoint itself
-    if (error.response && error.response.status === 401 && error.config.url !== '/token/') {
-      setAuthToken(null); // Clear the invalid token
-      // Optionally, redirect to login page. This requires access to navigate,
-      // which is typically not available directly in this file.
-      // The calling component or a global error handler would handle navigation.
-      console.warn('Authentication token expired or invalid. Cleared token.');
-    }
-    return Promise.reject(error);
-  }
-);
 
 // Interfaces
 export interface Faculty {
@@ -70,30 +19,141 @@ export interface Department {
   faculty: number; // Assuming the faculty ID is stored here
 }
 
+export interface Candidate {
+  id: number;
+  name: string;
+  platform: string;
+  photo: string;
+  votes_count?: number; // Added vote count
+}
+
+export interface Election {
+  id: number;
+  title: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  rules_document: string | null;
+  status: 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
+  candidates: Candidate[];
+  has_voted?: boolean; // Added has_voted
+  total_votes?: number; // Added total_votes
+}
+
+export interface Vote {
+  id: number;
+  election: number;
+  candidate: number;
+  timestamp: string;
+}
+
+export interface MemberMandate {
+  id: number;
+  position: string;
+  incumbent_name: string;
+  start_date: string;
+  end_date: string;
+  description: string;
+}
+
+export interface Payment {
+  id: number;
+  amount: string;
+  payment_date: string;
+  receipt_number: string;
+}
+
 // API Calls
-export const getFaculties = async (): Promise<Faculty[]> => {
-  const response = await api.get('/api/faculties/');
+export const castVote = async (electionId: number, candidateId: number): Promise<Vote> => {
+  const response = await api.post('/api/votes/', { election: electionId, candidate: candidateId });
   return response.data;
 };
 
-export const getDepartmentsByFaculty = async (facultyId: number): Promise<Department[]> => {
-  const response = await api.get(`/api/faculties/${facultyId}/departments/`);
+export const getMyMandates = async (): Promise<MemberMandate[]> => {
+  const response = await api.get('/api/mandates/');
   return response.data;
 };
 
-export const createDepartment = async (departmentData: { name: string; faculty: number }): Promise<Department> => {
-  const response = await api.post('/api/departments/', departmentData);
+export const getMyPayments = async (): Promise<Payment[]> => {
+  const response = await api.get('/api/membership-payments/');
   return response.data;
 };
 
-export const updateDepartment = async (departmentId: number, departmentData: { name: string }): Promise<Department> => {
-  const response = await api.put(`/api/departments/${departmentId}/`, departmentData);
+export const getMyPrivateDocuments = async (): Promise<Document[]> => {
+  const response = await api.get('/api/private-documents/');
   return response.data;
 };
 
-export const deleteDepartment = async (departmentId: number): Promise<void> => {
-  await api.delete(`/api/departments/${departmentId}/`);
+export interface Contribution {
+  id: number;
+  title: string;
+  description: string;
+  suggested_amount: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Document {
+  id: number;
+  title: string;
+  description: string;
+  file: string;
+  category: 'constitution' | 'regulations' | 'minutes' | 'letters' | 'notices' | 'other';
+  other_category_name?: string;
+  uploaded_at: string;
+}
+
+export interface Opportunity {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  description: string;
+  opportunity_type: 'job' | 'internship' | 'scholarship' | 'project' | 'other';
+  link: string;
+  deadline: string | null;
+  image: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+// API Calls
+export const getOpportunities = async (): Promise<Opportunity[]> => {
+  const response = await api.get('/api/opportunities/');
+  return response.data;
+};
+
+export const getDocuments = async (): Promise<Document[]> => {
+  const response = await api.get('/api/documents/');
+  return response.data;
+};
+
+export const getContributions = async (): Promise<Contribution[]> => {
+  const response = await api.get('/api/contributions/');
+  return response.data;
+};
+
+export const getElections = async (): Promise<Election[]> => {
+  const response = await api.get('/api/elections/');
+  return response.data;
+};
+
+export const getElectionById = async (id: number): Promise<Election> => {
+  const response = await api.get(`/api/elections/${id}/`);
+  return response.data;
+};
+
+export const getMediaUrl = (path: string | null | undefined) => {
+  if (!path) return '/placeholder.svg';
+  if (path.startsWith('http')) return path;
+  
+  const normalizedPath = path.startsWith('/') ? path.substring(1) : path;
+  
+  if (normalizedPath.startsWith('media/')) {
+    return `${API_BASE_URL}/${normalizedPath}`;
+  }
+  
+  return `${API_BASE_URL}/media/${normalizedPath}`;
 };
 
 export default api;
-

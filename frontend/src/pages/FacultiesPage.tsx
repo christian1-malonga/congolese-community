@@ -340,19 +340,18 @@ export const FacultiesPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="bg-hero py-20 lg:py-28">
-        <div className="section-container text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
-            <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-              Faculties of Near East University
-            </h1>
-            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
+        {/* Hero Section */}
+        <section className="bg-hero py-20 lg:py-28">
+          <div className="section-container text-center">
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
+                          <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
+                            Faculties of Near East University
+                          </h1>            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
               Explore 20 faculties and find your academic path at Near East University
             </p>
           </motion.div>

@@ -72,7 +72,7 @@ export const ContactPage = () => {
       });
 
       setFormData({ name: '', email: '', phone_number: '', whatsapp_number: '', subject: '', message: '' });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error sending message:', error);
       toast({
         title: 'Error sending message',
@@ -95,19 +95,18 @@ export const ContactPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="bg-hero py-20 lg:py-28">
-        <div className="section-container text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
-            <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-              Contact Us
-            </h1>
-            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
+        {/* Hero Section */}
+        <section className="bg-hero py-20 lg:py-28">
+          <div className="section-container text-center">
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
+                          <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
+                            Contact Us
+                          </h1>            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
               Have a question, a suggestion, or want to join our community? Do not hesitate to write to us!
             </p>
           </motion.div>
@@ -279,7 +278,7 @@ export const ContactPage = () => {
               {/* Map */}
               <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden h-64 lg:h-80">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2948.5789712889396!2d-71.09177782346076!3d42.34008627119136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89e37a1999cf5ce1%3A0xc97b00e66522b98c!2sNortheastern%20University!5e0!3m2!1sen!2sus!4v1702324987654!5m2!1sen!2sus"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3259.444444444444!2d33.32500000000001!3d35.22500000000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14de1766596d2807%3A0x1308051023600000!2sNear%20East%20University!5e0!3m2!1sen!2scy!4v1712694400000!5m2!1sen!2scy"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

@@ -64,7 +64,7 @@ export const Chatbot = () => {
   const creatorResponses: { [key: string]: string } = {
     'en': "I am a large language model created by Christian Malonga.",
     'fr': "Je suis un grand modèle de langage créé par Christian Malonga.",
-    'es': "Soy un gran modelo de lenguaje creado por Christian Malonga.",
+    'es': "Soy un gran modèle de langage créé par Christian Malonga.",
     'tr': "Ben Christian Malonga tarafından oluşturulmuş büyük bir dil modeliyim.",
     'ar': "أنا نموذج لغوي كبير أنشأه Christian Malonga.",
     'ln': "Nazali modèle monene ya lokota oyo Christian Malonga asalaki.",
@@ -136,26 +136,6 @@ export const Chatbot = () => {
       setMessages(prev => prev.map(m => m.id === botMessageId ? { ...m, text: responseText } : m));
       return;
     }
-
-    // Dummy response since backend is removed
-    // const dummyResponse = detectedLanguage === 'fr'
-    //   ? "Sorry, I cannot answer that question at the moment as the backend is disabled."
-    //   : "Sorry, I cannot answer that question at the moment as the backend is disabled.";
-
-    // let streamedText = '';
-    // const words = dummyResponse.split(' ');
-    // let wordIndex = 0;
-
-    // streamIntervalRef.current = setInterval(() => {
-    //   if (wordIndex < words.length) {
-    //     streamedText += (wordIndex > 0 ? ' ' : '') + words[wordIndex];
-    //     setMessages(prev => prev.map(m => m.id === botMessageId ? { ...m, text: streamedText } : m));
-    //     wordIndex++;
-    //   } else {
-    //     clearInterval(streamIntervalRef.current!); 
-    //     streamIntervalRef.current = null;
-    //   }
-    // }, 60);
 
     try {
       const result = await model.generateContent(text);
@@ -296,4 +276,3 @@ export const Chatbot = () => {
     </>
   );
 };
-

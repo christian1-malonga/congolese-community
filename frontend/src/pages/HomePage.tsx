@@ -8,13 +8,6 @@ import congoFlag from '@/assets/congo_logo.jpg';
 import { committeeData } from '../data/committeeMembers';
 import { MemberCard } from '@/components/ui/MemberCard';
 
-const galleryImages = [
-  { src: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=400&h=300&fit=crop', alt: 'home.gallery_preview.event_alt' },
-  { src: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=400&h=300&fit=crop', alt: 'home.gallery_preview.celebration_alt' },
-  { src: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400&h=300&fit=crop', alt: 'home.gallery_preview.student_meeting_alt' },
-  { src: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=300&fit=crop', alt: 'home.gallery_preview.workshop_alt' },
-];
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -30,6 +23,7 @@ const itemVariants = {
 
 export const HomePage = () => {
   const { t } = useTranslation();
+
   const quickAccessItems = [
     {
       icon: HiUsers,
@@ -256,57 +250,6 @@ export const HomePage = () => {
               .map((member) => (
                 <MemberCard key={member.id} member={member} />
               ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Gallery Preview */}
-      <section className="py-16 lg:py-24 bg-secondary/30">
-        <div className="section-container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col md:flex-row md:items-end md:justify-between mb-12"
-          >
-            <div>
-              <h2 className="text-3xl lg:text-4xl font-heading font-bold text-foreground mb-4">
-                {t('home.gallery_preview.title')}
-              </h2>
-              <p className="text-muted-foreground max-w-xl">
-                {t('home.gallery_preview.description')}
-              </p>
-            </div>
-            <Link to="/gallery">
-              <Button variant="congo-outline" className="mt-4 md:mt-0">
-                {t('home.gallery_preview.view_full_gallery')}
-              </Button>
-            </Link>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-2 lg:grid-cols-4 gap-4"
-          >
-            {galleryImages.map((image, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                className="group relative overflow-hidden rounded-xl aspect-landscape cursor-pointer"
-              >
-                <img
-                  src={image.src}
-                  alt={t(image.alt)}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/40 transition-colors duration-300 flex items-center justify-center">
-                  <HiPhotograph className="w-10 h-10 text-primary-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                </div>
-              </motion.div>
-            ))}
           </motion.div>
         </div>
       </section>

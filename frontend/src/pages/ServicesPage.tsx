@@ -4,6 +4,7 @@ import { FaBus } from 'react-icons/fa';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import ShuttleService from '@/components/ShuttleService';
+import { cn } from '@/lib/utils';
 
 const services = [
   {
@@ -75,7 +76,7 @@ const services = [
     description: 'Practical guides and procedures to facilitate your academic journey',
     steps: [
       {
-        title: '1️⃣ Registration at Near East University',
+        title: '1️ Registration at Near East University',
         points: [
           'Finalize your academic registration at Near East University',
           'Submit all your documents to the International Office',
@@ -84,7 +85,7 @@ const services = [
         ],
       },
       {
-        title: '2️⃣ Period granted by immigration',
+        title: '2️ Period granted by immigration',
         points: [
           'The immigration service grants between 30 and 90 days to new students',
           'In general: 60 to 90 days',
@@ -93,57 +94,57 @@ const services = [
         ],
       },
       {
-        title: '3️⃣ Online residence permit application',
+        title: '3️ Online residence permit application',
         points: [
           'Click on the official residence permit link: https://permissions.gov.ct.tr/login',
           'Choose Sign Up',
           'Fill in all requested information (passport, address, university, etc.)',
           'Create your account and log in',
-          '➡️ Once logged in: Select “Student Residence Permit” (Student Permit)',
-          '📊 At this stage, your application will be approximately 40%.',
+          'Once logged in: Select “Student Residence Permit” (Student Permit)',
+          'At this stage, your application will be approximately 40%.',
         ],
       },
       {
-        title: '4️⃣ Payment for medical examinations',
+        title: '4️ Payment for medical examinations',
         points: [
           'You must pay the medical test fees',
-          'The amount varies depending on the country of origin and immigration services',
+          'The amount varies depending on the immigration service',
           'After payment: The system will indicate the hospital where to take the examinations',
           'Generally, it is Near East University Hospital',
         ],
       },
       {
-        title: '5️⃣ Mandatory medical examinations',
+        title: '5️ Mandatory medical examinations',
         points: [
-          'At the hospital, you must mandatory undergo the following two examinations: ✅ Blood Test and ✅ X-Ray',
+          'At the hospital, you must mandatory undergo the following two examinations: Blood Test and X-Ray',
           '⚠️ If you only do one test, your results will not be validated. Both are mandatory.',
         ],
       },
       {
-        title: '6️⃣ Waiting for medical results',
+        title: '6️ Waiting for medical results',
         points: [
           'After the examinations, you must wait',
           'Once the results are available and validated: Your file goes from 40% to 60%',
         ],
       },
       {
-        title: '7️⃣ Residence permit tax payment',
+        title: '7️ Residence permit tax payment',
         points: [
           'You must then pay the final permit tax',
-          'The amount varies depending on the country and status',
+          'The amount varies depending again on the immigration service',
           '💳 After payment of this tax: Your file automatically goes to 100% and Your permit application is complete',
         ],
       },
       {
-        title: '8️⃣ In case of problems (60%, 80%, blockage…)',
+        title: '8️ In case of problems (60%, 80%, blockage…)',
         points: [
           'It may happen that: The file remains at 60% or 80% or The system is blocked or A document is missing or not validated',
-          '➡️ In this case: Go directly to the International Office of Near East University',
+          'In this case: Go directly to the International Office of Near East University',
           'They will check your file and They will explain exactly what is missing or correct the problem',
         ],
       },
       {
-        title: '✅ QUICK SUMMARY OF PERCENTAGES',
+        title: 'QUICK SUMMARY OF PERCENTAGES',
         points: [
           '40% : Online application completed',
           '60% : Medical examinations performed and validated',
@@ -362,53 +363,96 @@ export const AssistanceOrientationServicesPage = () => {
                     ) : (
                       <div className="grid lg:grid-cols-2 gap-8">
                         {/* Steps */}
-                        <div>
-                          <h4 className="flex items-center gap-2 text-lg font-heading font-bold text-foreground mb-4">
-                            <HiClipboardCheck className="w-5 h-5 text-congo-blue" />
-                            Steps to Follow
+                        <div className="lg:border-r lg:border-border lg:pr-8">
+                          <h4 className="flex items-center gap-2 text-xl font-heading font-bold text-foreground mb-8">
+                            <HiClipboardCheck className="w-6 h-6 text-congo-blue" />
+                            Step-by-Step Procedure
                           </h4>
-                          <ol className="space-y-6"> {/* Increased spacing between major steps */}
+                          
+                          <div className="space-y-0 relative">
+                            {/* Vertical Line */}
+                            <div className="absolute left-[19px] top-2 bottom-2 w-0.5 bg-gradient-to-b from-congo-blue via-congo-yellow to-congo-red opacity-20" />
+                            
                             {service.steps.map((majorStep, majorIndex) => (
-                              <li key={majorIndex}>
-                                <h5 className="text-lg font-heading font-bold text-foreground mb-2">
-                                  {majorStep.title}
-                                </h5>
-                                <ul className="space-y-2 pl-5 list-disc text-muted-foreground"> {/* Sub-points as unordered list */}
-                                  {majorStep.points.map((point, pointIndex) => (
-                                    <li key={pointIndex}>{point}</li>
-                                  ))}
-                                </ul>
-                              </li>
+                              <div key={majorIndex} className="relative pl-12 pb-10 last:pb-0">
+                                {/* Dot */}
+                                <div className="absolute left-0 top-0 w-10 h-10 rounded-full bg-background border-2 border-primary flex items-center justify-center z-10 shadow-sm">
+                                  <span className="text-sm font-bold text-primary">{majorIndex + 1}</span>
+                                </div>
+                                
+                                <div className="pt-1">
+                                  <h5 className="text-lg font-heading font-bold text-foreground mb-3 leading-tight">
+                                    {majorStep.title}
+                                  </h5>
+                                  <div className="bg-muted/30 rounded-xl p-4 border border-border/50">
+                                    <ul className="space-y-2.5">
+                                      {majorStep.points.map((point, pointIndex) => (
+                                        <li key={pointIndex} className="text-muted-foreground text-sm flex items-start gap-2.5">
+                                          <div className="w-1.5 h-1.5 rounded-full bg-congo-blue/40 mt-1.5 flex-shrink-0" />
+                                          <span className="leading-relaxed">
+                                            {point.startsWith('https') ? (
+                                              <a href={point} target="_blank" rel="noopener noreferrer" className="text-congo-blue hover:underline break-all font-medium">
+                                                {point}
+                                              </a>
+                                            ) : point}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                </div>
+                              </div>
                             ))}
-                          </ol>
+                          </div>
                         </div>
 
                         {/* Documents */}
-                        <div>
-                          <h4 className="flex items-center gap-2 text-lg font-heading font-bold text-foreground mb-4">
-                            <HiDocumentText className="w-5 h-5 text-congo-yellow" />
-                            Required Documents
-                          </h4>
-                          <ul className="space-y-2">
-                            {service.documents.map((doc, index) => (
-                              <li key={index} className="flex items-center gap-3">
-                                {doc.required ? (
-                                  <HiCheckCircle className="w-5 h-5 text-congo-blue flex-shrink-0" />
-                                ) : (
-                                  <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 flex-shrink-0" />
-                                )}
-                                <span className={doc.required ? 'text-foreground' : 'text-muted-foreground'}>
-                                  {doc.name}
-                                  {doc.required && (
-                                    <span className="text-congo-red text-xs ml-1">*</span>
-                                  )}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                          <p className="text-xs text-muted-foreground mt-3">
-                            * Mandatory documents
-                          </p>
+                        <div className="lg:pl-4">
+                          <div className="sticky top-32">
+                            <h4 className="flex items-center gap-2 text-xl font-heading font-bold text-foreground mb-8">
+                              <HiDocumentText className="w-6 h-6 text-congo-yellow" />
+                              Checklist & Files
+                            </h4>
+                            
+                            <div className="bg-muted/20 rounded-2xl p-6 border border-border">
+                              {service.documents.length > 0 ? (
+                                <ul className="space-y-4">
+                                  {service.documents.map((doc, index) => (
+                                    <li key={index} className="flex items-start gap-4 p-3 rounded-xl hover:bg-background transition-colors border border-transparent hover:border-border/50 group">
+                                      <div className={cn(
+                                        "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors",
+                                        doc.required ? "bg-congo-blue/10 text-congo-blue" : "bg-muted text-muted-foreground"
+                                      )}>
+                                        {doc.required ? <HiCheckCircle className="w-4 h-4" /> : <div className="w-2 h-2 rounded-full bg-current opacity-30" />}
+                                      </div>
+                                      <div>
+                                        <p className={cn(
+                                          "text-sm font-medium leading-tight",
+                                          doc.required ? "text-foreground" : "text-muted-foreground"
+                                        )}>
+                                          {doc.name}
+                                          {doc.required && <span className="text-congo-red ml-1">*</span>}
+                                        </p>
+                                        {doc.required && <p className="text-[10px] uppercase tracking-wider text-congo-red/60 font-bold mt-1">Required</p>}
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <div className="text-center py-6">
+                                  <HiClipboardCheck className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
+                                  <p className="text-sm text-muted-foreground italic">Refer to the steps for embedded document links.</p>
+                                </div>
+                              )}
+                              
+                              <div className="mt-8 pt-6 border-t border-border/50">
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                  <span className="text-congo-red font-bold mr-1">*</span> 
+                                  Indicates mandatory items. Ensure you have originals and copies where applicable.
+                                </p>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     )}
@@ -473,3 +517,5 @@ export const AssistanceOrientationServicesPage = () => {
     </div>
   );
 };
+
+export default AssistanceOrientationServicesPage;

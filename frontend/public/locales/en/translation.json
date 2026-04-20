@@ -4,6 +4,7 @@
     "committee": "Committee",
     "gallery": "Gallery",
     "services": "Services",
+    "marketplace": "Marketplace",
     "rdc_timeline": "RDC Timeline",
     "faculties": "Faculties",
     "about": "About",
@@ -19,27 +20,27 @@
     "committee": "Committee",
     "gallery": "Gallery",
     "services": "Services",
-    "business": "Business",
+    "marketplace": "Marketplace",
+    "rdc_timeline": "RDC Timeline",
     "resources": "Resources",
-    "registration": "Registration",
     "housing": "Housing",
     "visa": "Visa",
     "faculties": "Faculties",
     "contact_title": "Contact",
-    "address_line_1": "Northeastern University",
-    "address_line_2": "Boston, MA 02115",
-    "brand_community_name": "Congolese Community",
-    "brand_tagline": "Together, we build a strong and united community for all Congolese students.",
-    "president_panel": "President Panel",
+    "address_line_1": "Near East University",
+    "address_line_2": "Nicosia",
+    "brand_community_name": "Congolese Community of Near East University",
+    "brand_tagline": "Together, we build a strong and united community for all Congolese members.",
+    "president_panel": "Admin Panel",
     "messages": "Messages",
     "census_records": "Census Records",
     "login_history": "Login History",
-    "copyright": "© {{year}} Congolese Community NEU. All rights reserved.",
+    "copyright": "© {{year}} Congolese Community of Near East University. All rights reserved.",
     "privacy_policy": "Privacy Policy",
     "terms_and_conditions": "Terms and Conditions"
   },
   "login_page": {
-    "community_name": "Congolese Community",
+    "community_name": "Congolese Community of Near East University",
     "connect_you": "Connect with us",
     "forgot_password": "Forgot password?",
     "create_account_prompt": "No account yet?",
@@ -47,7 +48,7 @@
     "login_button": "Log in"
   },
   "president_auth_page": {
-    "community_name": "Congolese Community",
+    "community_name": "Congolese Community of Near East University",
     "connect_you": "Connect with us",
     "create_president_account": "Create a President account",
     "username": "Username",
@@ -60,7 +61,7 @@
     "login_button": "Log in as President"
   },
   "signup_page": {
-    "community_name": "Congolese Community",
+    "community_name": "Congolese Community of Near East University",
     "create_account": "Create an account",
     "username": "Username",
     "email": "Email",
@@ -73,8 +74,8 @@
   "home": {
     "hero": {
       "alt_text": "DRC Flag background",
-      "title": "Welcome to the Congolese Community at NEU",
-      "description": "Uniting Congolese students and friends at Near East University through culture, support, and shared experiences.",
+      "title": "Welcome to the Congolese Community of Near East University",
+      "description": "Uniting Congolese community members and friends of Near East University through culture, support, and shared experiences.",
       "join_community": "Join Our Community",
       "learn_more": "Learn More"
     },
@@ -90,12 +91,12 @@
         "description": "Browse memorable moments from our events."
       },
       "faculties": {
-        "title": "Faculties Represented",
-        "description": "Discover the diverse academic fields of our members."
+        "title": "Professional & Academic Fields",
+        "description": "Discover the diverse professional and academic backgrounds of our members."
       },
       "student_services": {
-        "title": "Student Services",
-        "description": "Access resources for academic and personal support."
+        "title": "Community Services",
+        "description": "Access resources for professional, academic, and personal support."
       },
       "drc_timeline": {
         "title": "DRC Timeline",
@@ -124,11 +125,12 @@
       "celebration_alt": "Cultural Celebration",
       "student_meeting_alt": "Student Meeting",
       "workshop_alt": "Workshop",
-      "view_full_gallery": "View Full Gallery"
+      "view_full_gallery": "View Full Gallery",
+      "no_activities": "No recent activities at the moment. Check back soon!"
     },
     "cta": {
       "title": "Be Part of Our Growing Family",
-      "description": "Connect with fellow Congolese students, share experiences and make lasting memories.",
+      "description": "Connect with fellow Congolese community members, share experiences and make lasting memories.",
       "register_now": "Register Now",
       "contact_us": "Contact Us"
     },
@@ -153,7 +155,7 @@
         "image_alt": "About our community",
         "title": "Our Mission",
         "join_us_button": "Join us",
-        "fallback_content": "<p class=\"mb-4\">Our mission is to cultivate a vibrant, united, and forward-looking community that reflects the strength and diversity of the Democratic Republic of Congo. We strive to offer every Congolese student a welcoming space where connection, culture, and growth come naturally.</p><p class=\"mb-2\"><strong>We are dedicated to:</strong></p><ul class=\"list-disc ml-6 mb-4\"><li>Creating a supportive environment where students feel at home, valued, and connected.</li><li>Celebrating and sharing Congolese culture through meaningful cultural, educational, and social engagements on campus.</li><li>Encouraging academic excellence and personal development by providing guidance, collaboration, and opportunities for leadership.</li><li>Promoting solidarity and well-being, ensuring that each member has someone to rely on emotionally, socially, and when needed, financially.</li><li>Building bridges within Near East University, contributing positively to campus life and fostering intercultural understanding.</li></ul><p><em>As ambassadors of the DRC at Near East University, we commit to unity, dignity, and progress. Together we are shaping a community that inspires, uplifts, and leaves a lasting impact.</em></p>",
+        "fallback_content": "<p class=\"mb-4\">Our mission is to cultivate a vibrant, united, and forward-looking community that reflects the strength and diversity of the Democratic Republic of Congo. We strive to offer all Congolese community members a welcoming space where connection, culture, and growth come naturally.</p><p class=\"mb-2\"><strong>We are dedicated to:</strong></p><ul class=\"list-disc ml-6 mb-4\"><li>Creating a supportive environment where members feel at home, valued, and connected.</li><li>Celebrating and sharing Congolese culture through meaningful cultural, educational, and social engagements.</li><li>Encouraging professional and personal development by providing guidance, collaboration, and opportunities for leadership.</li><li>Promoting solidarity and well-being, ensuring that each member has someone to rely on emotionally, socially, and when needed, financially.</li><li>Building bridges within our host community, contributing positively and fostering intercultural understanding.</li></ul><p><em>As ambassadors of the DRC, we commit to unity, dignity, and progress. Together we are shaping a community that inspires, uplifts, and leaves a lasting impact.</em></p>",
         "error_message": "Failed to load About page."
       },
       "stats_section": {
@@ -164,13 +166,13 @@
       },
       "values_section": {
         "title": "Our Values",
-        "description": "What we stand for as a student community.",
+        "description": "What we stand for as a Congolese community.",
         "solidarity_title": "Solidarity",
         "solidarity_description": "We support one another and build community.",
         "excellence_title": "Excellence",
-        "excellence_description": "We pursue academic and personal growth.",
+        "excellence_description": "We pursue professional, academic, and personal growth.",
         "unity_title": "Unity",
-        "unity_description": "We promote unity and inclusiveness among students.",
+        "unity_description": "We promote unity and inclusiveness among members.",
         "openness_title": "Openness",
         "openness_description": "We welcome collaboration and cultural exchange."
       },
@@ -178,13 +180,13 @@
         "title": "Our History",
         "description": "Highlights from our journey and milestones.",
         "foundation_year_title": "Foundation Year",
-        "foundation_year_description": "The Congolese Community of Near East University was officially established, marking the beginning of unity, representation, and cultural identity among Congolese students.",
+        "foundation_year_description": "The Congolese Community of Near East University was officially established, marking the beginning of unity, representation, and cultural identity among Congolese members.",
         "instability_period_title": "Period of Instability",
         "instability_period_description": "The community experienced organizational challenges and instability, leading to a temporary slowdown in activities and engagement.",
         "revival_title": "Revival and Rebuilding",
         "revival_description": "The community was revitalized under the leadership of Mr. Henock Ngitukukulu, who restored structure, motivation, and continuity.",
         "growth_title": "Growth and Stability",
-        "growth_description": "Since 2025, the community has been led by Mr. Christian Malonga as President, focusing on stability, development, student involvement, and long-term vision."
+        "growth_description": "Since 2025, the community has been led by Mr. Christian Malonga as President, focusing on stability, development, community involvement, and long-term vision."
       },
       "cta_section": {
         "title": "Be part of our story",
@@ -193,5 +195,40 @@
         "see_committee_button": "See committee"
       }
     }
+  },
+  "marketplace": {
+    "loading_brands": "Loading brands...",
+    "error_loading_brands": "Failed to load brands. Please try again later.",
+    "hero": {
+      "title": "Our Congolese Marketplace",
+      "description": "Discover and support brands managed by our community."
+    },
+    "default_photos_section": {
+      "title": "Highlighting our entrepreneurial talents",
+      "photos": {
+        "restaurant_title": "Congolese Restaurant",
+        "restaurant_description": "Authentic flavors of Congo.",
+        "tech_consulting_title": "Tech Consulting",
+        "tech_consulting_description": "IT solutions for brands.",
+        "financial_services_title": "Financial Services",
+        "financial_services_description": "Investment advice and wealth management.",
+        "african_clothing_title": "African Clothing Store",
+        "african_clothing_description": "Vibrant fashion inspired by Congo."
+      }
+    },
+    "no_brands_found": "No brands found. Check back later!",
+    "visit_website": "Visit Website",
+    "email_us": "Email Us",
+    "call_us": "Call Us",
+    "back_to_marketplace": "Back to Marketplace",
+    "about_this_brand": "About this Brand",
+    "contact_details": "Contact Details",
+    "contact_on_whatsapp": "Contact on WhatsApp",
+    "our_articles": "Our Articles",
+    "description": "Description",
+    "interested_message": "Hello, I am interested in your article",
+    "contact_via_whatsapp": "Contact via WhatsApp",
+    "brand_not_found": "Brand not found.",
+    "error_loading_brand_details": "Unable to load brand details."
   }
 }

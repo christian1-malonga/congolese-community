@@ -78,9 +78,7 @@ export const AboutPage = () => {
           });
         }
       } catch (err) {
-        console.error("Error fetching About page content:", err);
-        setError('Failed to load About page.');
-        // Fallback to hardcoded content on error
+        // Silently fall back to hardcoded content on error
         setPageContent({
             title: 'About Us',
             content: `<p class="mb-4">Our mission is to cultivate a vibrant, united, and forward-looking community that reflects the strength and diversity of the Democratic Republic of Congo. We strive to offer every Congolese student a welcoming space where connection, culture, and growth come naturally.</p><p class="mb-2"><strong>We are dedicated to:</strong></p><ul class="list-disc ml-6 mb-4"><li>Creating a supportive environment where students feel at home, valued, and connected.</li><li>Celebrating and sharing Congolese culture through meaningful cultural, educational, and social engagements on campus.</li><li>Encouraging academic excellence and personal development by providing guidance, collaboration, and opportunities for leadership.</li><li>Promoting solidarity and well-being, ensuring that each member has someone to rely on emotionally, socially, and when needed, financially.</li><li>Building bridges within Near East University, contributing positively to campus life and fostering intercultural understanding.</li></ul><p><em>As ambassadors of the DRC at Near East University, we commit to unity, dignity, and progress. Together we are shaping a community that inspires, uplifts, and leaves a lasting impact.</em></p>`,

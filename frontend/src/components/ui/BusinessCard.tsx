@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { HiPhone, HiMail } from 'react-icons/hi';
-import { FaInstagram, FaWhatsapp, FaGlobe } from 'react-icons/fa';
-import { API_BASE_URL } from '@/api/api';
-import { Business } from '@/pages/BusinessPage';
+import { useNavigate, Link } from 'react-router-dom';
+import { FaInstagram, FaWhatsapp, FaTiktok } from 'react-icons/fa';
+import { HiBadgeCheck } from 'react-icons/hi';
+import { getMediaUrl } from '@/api/api';
+import { Brand } from '@/types';
+import { cleanText } from '@/lib/utils';
 
 interface BusinessProps {
-  business: Business;
+  business: Brand;
 }
 
 const itemVariants = {
@@ -14,48 +15,58 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
-const truncateWords = (text: string, wordLimit: number) => {
-  if (!text) return '';
-  const words = text.split(' ');
-  if (words.length <= wordLimit) {
-    return text;
-  }
-  return words.slice(0, wordLimit).join(' ') + '...';
-};
-
 export const BusinessCard = ({ business }: BusinessProps) => {
-  const imageUrl = business.image
-    ? `${API_BASE_URL}${business.image}`
-    : '/placeholder.svg';
-    
-  const shortDescription = truncateWords(business.short_description, 43);
+  const navigate = useNavigate();
+  // Prefer image_url from serializer (cropped) over original image
+  const imageUrl = getMediaUrl(business.image_url || business.image);
+
+  const tagline = cleanText(business.short_tagline, 20);
+
+  const handleCardClick = () => {
+    navigate(`/marketplace/${business.id}`);
+  };
+
+  const handleLinkClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
 
   return (
-    <Link to={`/business/${business.id}`} className="block">
-      <motion.div
-        variants={itemVariants}
-        className="bg-card rounded-xl shadow-card border border-border overflow-hidden h-full flex flex-col transform transition-transform duration-300 hover:-translate-y-1"
-      >
-        <div className="h-48 overflow-hidden">
-          <img src={imageUrl} alt={business.name} className="w-full h-full object-cover" />
+    <motion.div
+      variants={itemVariants}
+      onClick={handleCardClick}
+      className="group cursor-pointer"
+    >
+      <div className="relative aspect-[4/5] overflow-hidden rounded-sm mb-6 bg-muted">
+        <img 
+            src={imageUrl} 
+            alt={business.name} 
+            className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" 
+        />
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500" />
+      </div>
+
+      <div className="space-y-2 px-1">
+        <div className="flex justify-between items-baseline">
+            <h3 className="text-xl font-heading font-bold tracking-tight text-foreground group-hover:text-congo-blue transition-colors">
+                {business.name}
+            </h3>
         </div>
-        <div className="p-6 flex flex-col flex-grow">
-          <h3 className="text-xl font-bold font-heading mt-1 mb-2 text-foreground">{business.name}</h3>
-          <p className="text-sm text-muted-foreground mb-4 flex-grow">{shortDescription}</p>
-          
-          <div className="border-t border-border pt-4">
-            <p className="text-sm font-semibold text-foreground mb-2">Propriétaire: {business.owner}</p>
-            <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
-                <HiPhone size={20} />
-                <HiMail size={20} />
-                <FaWhatsapp size={20} />
-                <FaInstagram size={20} />
-                <FaGlobe size={20} />
+        <p className="text-sm text-muted-foreground/70 font-light leading-relaxed italic line-clamp-1">
+            {tagline}
+        </p>
+        
+        <div className="pt-4 flex items-center justify-between border-t border-border/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+            <span className="text-[10px] font-bold tracking-[0.1em] text-foreground uppercase">
+                {business.owner_name}
+            </span>
+            <div className="flex gap-3">
+                {business.whatsapp_number && <FaWhatsapp size={14} className="text-muted-foreground hover:text-congo-green transition-colors" />}
+                {business.instagram_link && <FaInstagram size={14} className="text-muted-foreground hover:text-pink-600 transition-colors" />}
+                {business.tiktok_link && <FaTiktok size={13} className="text-muted-foreground hover:text-foreground transition-colors" />}
             </div>
-          </div>
         </div>
-      </motion.div>
-    </Link>
+      </div>
+    </motion.div>
   );
 };
 

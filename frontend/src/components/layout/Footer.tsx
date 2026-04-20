@@ -12,13 +12,25 @@ export const Footer = () => {
   const quickLinks = [
     { name: t('footer.home'), path: '/' },
     { name: t('footer.committee'), path: '/committee' },
+    { name: t('footer.marketplace'), path: '/marketplace' },
+    { name: t('footer.rdc_timeline'), path: '/rdc-timeline' },
     { name: t('footer.gallery'), path: '/gallery' },
     { name: t('footer.services'), path: '/services' },
-    { name: t('footer.business'), path: '/business' },
   ];
   
   const resourceLinks = [
     { name: t('footer.faculties'), path: '/faculties' },
+  ];
+
+  const moreLinks = [
+    { name: 'Opportunities', path: '/opportunities' },
+    { name: 'FAQ', path: '/faq' },
+  ];
+
+  const contactLinks = [
+    { name: 'Near East University', icon: HiLocationMarker, type: 'address' },
+    { name: 'neucongoleseassociation@gmail.com', icon: HiMail, type: 'email', href: 'mailto:neucongoleseassociation@gmail.com' },
+    { name: '+90 533 862 8497', icon: HiPhone, type: 'phone', href: 'tel:+905338628497' },
   ];
 
   const socialLinks = [
@@ -35,7 +47,7 @@ export const Footer = () => {
       <div className="congo-stripe" />
       
       <div className="section-container py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand */}
           <div className="lg:col-span-1">
             <div className="flex items-center gap-3 mb-4">
@@ -97,34 +109,44 @@ export const Footer = () => {
             </ul>
           </div>
 
+          {/* More Links */}
+          <div>
+            <h4 className="font-heading font-bold text-lg mb-4">More Links</h4>
+            <ul className="space-y-2">
+              {moreLinks.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    to={link.path}
+                    className="text-primary-foreground/70 hover:text-congo-yellow transition-colors duration-200 text-sm"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Contact */}
           <div>
             <h4 className="font-heading font-bold text-lg mb-4">{t('footer.contact_title')}</h4>
             <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <HiLocationMarker className="w-5 h-5 text-congo-yellow mt-0.5 flex-shrink-0" />
-                <span className="text-primary-foreground/70 text-sm">
-                  Near East University
-                </span>
-              </li>
-              <li className="flex items-center gap-3">
-                <HiMail className="w-5 h-5 text-congo-yellow flex-shrink-0" />
-                <a
-                  href="mailto:neucongoleseassociation@gmail.com"
-                  className="text-primary-foreground/70 hover:text-congo-yellow transition-colors text-sm"
-                >
-                  neucongoleseassociation@gmail.com
-                </a>
-              </li>
-              <li className="flex items-center gap-3">
-                <HiPhone className="w-5 h-5 text-congo-yellow flex-shrink-0" />
-                <a
-                  href="tel:+905338628497"
-                  className="text-primary-foreground/70 hover:text-congo-yellow transition-colors text-sm"
-                >
-                  +90 533 862 8497
-                </a>
-              </li>
+              {contactLinks.map((item, index) => (
+                <li key={index} className="flex items-start gap-3">
+                  <item.icon className="w-5 h-5 text-congo-yellow mt-0.5 flex-shrink-0" />
+                  {item.type === 'address' ? (
+                    <span className="text-primary-foreground/70 text-sm">
+                      {item.name}
+                    </span>
+                  ) : (
+                    <a
+                      href={item.href}
+                      className="text-primary-foreground/70 hover:text-congo-yellow transition-colors text-sm"
+                    >
+                      {item.name}
+                    </a>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
         </div>

@@ -32,9 +32,10 @@ const itemVariants = {
   };
   
 
-export const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
+export const MemberCard = React.forwardRef<HTMLDivElement, MemberCardProps>(({ member }, ref) => {
   return (
     <motion.div
+        ref={ref}
         layout
         variants={itemVariants}
         initial="initial"
@@ -64,9 +65,15 @@ export const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
           <div className="mt-auto pt-4 border-t border-border/20">
              <div className="flex justify-between items-center">
                 <div className="flex gap-2">
-                    <a href={member.social.facebook} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-congo-blue hover:text-primary-foreground transition-colors"><FaFacebookF className="w-4 h-4" /></a>
-                    <a href={member.social.instagram} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-congo-blue hover:text-primary-foreground transition-colors"><FaInstagram className="w-4 h-4" /></a>
-                    <a href={member.social.linkedin} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-congo-blue hover:text-primary-foreground transition-colors"><FaLinkedinIn className="w-4 h-4" /></a>
+                    {member.social && member.social.facebook && (
+                        <a href={member.social.facebook} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-congo-blue hover:text-primary-foreground transition-colors"><FaFacebookF className="w-4 h-4" /></a>
+                    )}
+                    {member.social && member.social.instagram && (
+                        <a href={member.social.instagram} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-congo-blue hover:text-primary-foreground transition-colors"><FaInstagram className="w-4 h-4" /></a>
+                    )}
+                    {member.social && member.social.linkedin && (
+                        <a href={member.social.linkedin} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-congo-blue hover:text-primary-foreground transition-colors"><FaLinkedinIn className="w-4 h-4" /></a>
+                    )}
                 </div>
                 <Button asChild variant="ghost" size="sm" className="text-congo-blue hover:text-congo-blue">
                    <a href={`mailto:${member.email}`} className="flex items-center gap-2">
@@ -79,4 +86,4 @@ export const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
       </div>
     </motion.div>
   );
-};
+});
