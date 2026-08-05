@@ -4,9 +4,7 @@ import { Link } from 'react-router-dom';
 import { HiUsers, HiPhotograph, HiAcademicCap, HiDocumentText, HiStar, HiInformationCircle } from 'react-icons/hi';
 import { Button } from '@/components/ui/button';
 import heroBg from '@/assets/congo_logo.jpg';
-import congoFlag from '@/assets/congo_logo.jpg';
-import { committeeData } from '../data/committeeMembers';
-import { MemberCard } from '@/components/ui/MemberCard';
+import { EventsAndActualities } from '@/components/EventsAndActualities';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -152,10 +150,10 @@ export const HomePage = () => {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {quickAccessItems.map((item, index) => (
-              <motion.div key={index} variants={itemVariants}>
+              <motion.div key={index} variants={itemVariants} className="h-full">
                 <Link
                   to={item.link}
-                  className="block p-6 bg-card rounded-xl shadow-card card-hover border border-border group"
+                  className="block h-full p-6 bg-card rounded-xl shadow-card card-hover border border-border group flex flex-col"
                 >
                   <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 ${
                     item.color === 'congo-blue' ? 'bg-congo-blue/10' : item.color === 'congo-yellow' ? 'bg-congo-yellow/10' : 'bg-congo-red/10'
@@ -165,7 +163,7 @@ export const HomePage = () => {
                   <h3 className="text-xl font-heading font-bold text-foreground mb-2 group-hover:text-congo-blue transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-muted-foreground text-sm flex-grow">
                     {item.description}
                   </p>
                 </Link>
@@ -175,86 +173,8 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* Flag Section */}
-      <section className="py-16 lg:py-24 bg-secondary/30">
-        <div className="section-container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl lg:text-4xl font-heading font-bold text-foreground mb-4">
-              {t('home.flag_section.title')}
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              {t('home.flag_section.description')}
-            </p>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="relative max-w-4xl mx-auto"
-          >
-            <img
-              src={congoFlag}
-              alt={t('home.flag_section.alt_text')}
-              className="rounded-xl shadow-xl border-4 border-border"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-xl" />
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Featured Committee Members */}
-      <section className="py-16 lg:py-24 bg-background">
-        <div className="section-container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col md:flex-row md:items-end md:justify-between mb-12"
-          >
-            <div>
-              <h2 className="text-3xl lg:text-4xl font-heading font-bold text-foreground mb-4">
-                {t('home.committee_members.title')}
-              </h2>
-              <p className="text-muted-foreground max-w-xl">
-                {t('home.committee_members.description')}
-              </p>
-            </div>
-            <Link to="/committee">
-              <Button variant="congo-outline" className="mt-4 md:mt-0">
-                {t('home.committee_members.view_all')}
-              </Button>
-            </Link>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12"
-          >
-            {committeeData.members
-              .filter(member =>
-                member.role.toLowerCase().includes('president') ||
-                member.role.toLowerCase().includes('vice-president') ||
-                member.role.toLowerCase().includes('secretary') ||
-                member.role.toLowerCase().includes('treasurer')
-              )
-              .slice(0, 4)
-              .map((member) => (
-                <MemberCard key={member.id} member={member} />
-              ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
+      {/* Events & Actualities Section */}
+      <EventsAndActualities />
       <section className="py-16 lg:py-24 bg-hero">
         <div className="section-container text-center">
           <motion.div

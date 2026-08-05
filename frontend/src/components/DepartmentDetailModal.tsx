@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { HiAcademicCap, HiX, HiMail } from 'react-icons/hi';
 
-interface Department {
+export interface Department {
   name: string;
   description: string;
   head: string;

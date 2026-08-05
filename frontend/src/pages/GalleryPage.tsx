@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiX, HiChevronLeft, HiChevronRight, HiDownload, HiHeart, HiBookmark, HiShare } from 'react-icons/hi';
 import { FaWhatsapp, FaFacebook, FaInstagram, FaEnvelope } from 'react-icons/fa';
-import api, { getMediaUrl } from '../api/api';
+import api, { getMediaUrl, getGalleryHighlights } from '../api/api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { GalleryHighlight, GalleryImage } from '@/types';
@@ -18,8 +18,8 @@ export const GalleryPage = () => {
     const fetchHighlights = async () => {
       try {
         setLoading(true);
-        const response = await api.get<GalleryHighlight[]>('/api/gallery/highlights/');
-        setHighlights(response.data);
+        const data = await getGalleryHighlights();
+        setHighlights(data);
       } catch (err) {
         console.error("Failed to fetch gallery highlights:", err);
         setError("Unable to load gallery memories. Please try again later.");

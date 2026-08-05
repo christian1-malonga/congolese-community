@@ -9,6 +9,7 @@ urlpatterns = [
     path('api/', include('communications.urls')),
     path('api/', include('census.urls')),
     path('api/gallery/', include('gallery.urls')),
+    path('api/chatbot/', include('chatbot.urls')),
 ]
 
 if settings.DEBUG:

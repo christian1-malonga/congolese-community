@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiSearch, HiX, HiMail, HiAcademicCap } from 'react-icons/hi';
+import { HiSearch, HiX, HiMail, HiAcademicCap, HiPhone } from 'react-icons/hi';
 import {
   FaFlask, FaCalculator, FaBrain, FaGlobe, FaLaptopCode, FaBalanceScale,
   FaHeart, FaPalette, FaLanguage, FaChartLine, FaUsers, FaMicroscope,
-  FaCogs, FaLeaf, FaBook, FaBriefcase, FaMusic, FaBuilding, FaFilm, FaDna, IconType
+  FaCogs, FaLeaf, FaBook, FaBriefcase, FaMusic, FaBuilding, FaFilm, FaDna
 } from 'react-icons/fa';
+import { type IconType } from 'react-icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { BusinessCard } from '@/components/ui/BusinessCard';
 import { Skeleton } from '@/components/ui/skeleton';
-import api from '@/api/api';
+import { getBrands } from '@/api/api';
 import { Brand } from '@/types';
 import { useTranslation } from 'react-i18next';
 
@@ -21,8 +21,8 @@ const MarketplacePage = () => {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                const brandsRes = await api.get<Brand[]>('/api/marketplace/brands/');
-                setBrands(brandsRes.data);
+                const data = await getBrands();
+                setBrands(data);
             } catch (err) {
                 console.error("Failed to fetch marketplace data:", err);
                 setError(t('marketplace.error_loading_brands', { defaultValue: 'Unable to load the marketplace. Please try again later.' }));

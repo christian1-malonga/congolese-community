@@ -6,13 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import api from '../api/api'; // Import the API client
+import { API_BASE_URL } from '@/api/api';
 
 const contactInfo = [
   {
     icon: HiLocationMarker,
     title: 'Address',
-    content: 'Near East University',
+    content: 'Near East University, Nicosia, North Cyprus',
   },
   {
     icon: HiMail,
@@ -57,14 +57,20 @@ export const ContactPage = () => {
     setIsSubmitting(true);
 
     try {
-      await api.post('/api/messages/', {
-        sender_name: formData.name,
-        sender_email: formData.email,
-        phone_number: formData.phone_number,
-        whatsapp_number: formData.whatsapp_number,
-        subject: formData.subject,
-        message_body: formData.message,
+      const res = await fetch(`${API_BASE_URL}/api/contact/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender_name: formData.name,
+          sender_email: formData.email,
+          phone_number: formData.phone_number,
+          whatsapp_number: formData.whatsapp_number,
+          subject: formData.subject,
+          message_body: formData.message,
+        }),
       });
+
+      if (!res.ok) throw new Error('Failed to send message');
 
       toast({
         title: 'Message sent!',
@@ -72,7 +78,7 @@ export const ContactPage = () => {
       });
 
       setFormData({ name: '', email: '', phone_number: '', whatsapp_number: '', subject: '', message: '' });
-    } catch (error: unknown) {
+    } catch (error) {
       console.error('Error sending message:', error);
       toast({
         title: 'Error sending message',
@@ -84,29 +90,25 @@ export const ContactPage = () => {
     }
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   return (
     <div className="min-h-screen bg-background">
-        {/* Hero Section */}
-        <section className="bg-hero py-20 lg:py-28">
-          <div className="section-container text-center">
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                      >
-                        <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
-                          <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-                            Contact Us
-                          </h1>            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
+      {/* Hero Section */}
+      <section className="bg-hero py-20 lg:py-28">
+        <div className="section-container text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
+            <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
+              Contact Us
+            </h1>
+            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
               Have a question, a suggestion, or want to join our community? Do not hesitate to write to us!
             </p>
           </motion.div>
@@ -130,109 +132,43 @@ export const ContactPage = () => {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label
-                        htmlFor="name"
-                        className="block text-sm font-medium text-foreground mb-2"
-                      >
+                      <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
                         Full Name *
                       </label>
-                      <Input
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="Your name"
-                        required
-                      />
+                      <Input id="name" name="name" value={formData.name} onChange={handleChange} placeholder="Your name" required />
                     </div>
                     <div>
-                      <label
-                        htmlFor="email"
-                        className="block text-sm font-medium text-foreground mb-2"
-                      >
+                      <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
                         Email *
                       </label>
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="your@email.com"
-                        required
-                      />
+                      <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder="your@email.com" required />
                     </div>
                   </div>
                   <div>
-                    <label
-                      htmlFor="phone_number"
-                      className="block text-sm font-medium text-foreground mb-2"
-                    >
+                    <label htmlFor="phone_number" className="block text-sm font-medium text-foreground mb-2">
                       Phone Number
                     </label>
-                    <Input
-                      id="phone_number"
-                      name="phone_number"
-                      value={formData.phone_number}
-                      onChange={handleChange}
-                      placeholder="Your phone number"
-                    />
+                    <Input id="phone_number" name="phone_number" value={formData.phone_number} onChange={handleChange} placeholder="Your phone number" />
                   </div>
                   <div>
-                    <label
-                      htmlFor="whatsapp_number"
-                      className="block text-sm font-medium text-foreground mb-2"
-                    >
+                    <label htmlFor="whatsapp_number" className="block text-sm font-medium text-foreground mb-2">
                       WhatsApp Number
                     </label>
-                    <Input
-                      id="whatsapp_number"
-                      name="whatsapp_number"
-                      value={formData.whatsapp_number}
-                      onChange={handleChange}
-                      placeholder="Your WhatsApp number"
-                    />
+                    <Input id="whatsapp_number" name="whatsapp_number" value={formData.whatsapp_number} onChange={handleChange} placeholder="Your WhatsApp number" />
                   </div>
                   <div>
-                    <label
-                      htmlFor="subject"
-                      className="block text-sm font-medium text-foreground mb-2"
-                    >
+                    <label htmlFor="subject" className="block text-sm font-medium text-foreground mb-2">
                       Subject *
                     </label>
-                    <Input
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      placeholder="What is it about?"
-                      required
-                    />
+                    <Input id="subject" name="subject" value={formData.subject} onChange={handleChange} placeholder="What is it about?" required />
                   </div>
                   <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-medium text-foreground mb-2"
-                    >
+                    <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
                       Message *
                     </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="Your message..."
-                      rows={5}
-                      required
-                    />
+                    <Textarea id="message" name="message" value={formData.message} onChange={handleChange} placeholder="Your message..." rows={5} required />
                   </div>
-                  <Button
-                    type="submit"
-                    variant="hero"
-                    size="lg"
-                    className="w-full"
-                    disabled={isSubmitting}
-                  >
+                  <Button type="submit" variant="hero" size="lg" className="w-full" disabled={isSubmitting}>
                     {isSubmitting ? 'Sending...' : 'Send Message'}
                   </Button>
                 </form>
@@ -246,30 +182,19 @@ export const ContactPage = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="space-y-6"
             >
-              {/* Contact Cards */}
               <div className="grid sm:grid-cols-2 gap-4">
                 {contactInfo.map((info, index) => (
-                  <div
-                    key={index}
-                    className="bg-card rounded-xl shadow-card border border-border p-5 hover:shadow-lg transition-shadow"
-                  >
+                  <div key={index} className="bg-card rounded-xl shadow-card border border-border p-5 hover:shadow-lg transition-shadow">
                     <div className="w-12 h-12 rounded-xl bg-congo-green/10 flex items-center justify-center mb-3">
                       <info.icon className="w-6 h-6 text-congo-green" />
                     </div>
-                    <h3 className="font-heading font-bold text-foreground mb-1">
-                      {info.title}
-                    </h3>
+                    <h3 className="font-heading font-bold text-foreground mb-1">{info.title}</h3>
                     {info.href ? (
-                      <a
-                        href={info.href}
-                        className="text-muted-foreground text-sm hover:text-congo-green transition-colors whitespace-pre-line"
-                      >
+                      <a href={info.href} className="text-muted-foreground text-sm hover:text-congo-green transition-colors whitespace-pre-line">
                         {info.content}
                       </a>
                     ) : (
-                      <p className="text-muted-foreground text-sm whitespace-pre-line">
-                        {info.content}
-                      </p>
+                      <p className="text-muted-foreground text-sm whitespace-pre-line">{info.content}</p>
                     )}
                   </div>
                 ))}
@@ -291,9 +216,7 @@ export const ContactPage = () => {
 
               {/* Social Links */}
               <div className="bg-card rounded-xl shadow-card border border-border p-5">
-                <h3 className="font-heading font-bold text-foreground mb-4">
-                  Follow us on Social Media
-                </h3>
+                <h3 className="font-heading font-bold text-foreground mb-4">Follow us on Social Media</h3>
                 <div className="flex gap-3">
                   {socialLinks.map((social, index) => (
                     <a
