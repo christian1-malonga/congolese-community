@@ -1,0 +1,14 @@
+Django>=5.2,<6.1
+djangorestframework
+django-cors-headers
+dj-database-url
+python-dotenv
+whitenoise
+easy-thumbnails
+django-image-cropping
+Pillow
+groq
+google-auth
+
+mysqlclient>=2.2.7,<3.0
+gunicorn>=23.0,<24.0

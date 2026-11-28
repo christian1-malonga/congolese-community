@@ -1,0 +1,126 @@
+from django import forms
+from django.contrib import admin
+from .models import (
+    Event,
+    NewsArticle,
+    Opportunity,
+    Document,
+    Mandate,
+    Member,
+    Partner,
+    Alumni,
+    FAQ,
+)
+
+
+class MemberAdminForm(forms.ModelForm):
+    whatsapp = forms.URLField(required=False, label='WhatsApp Link')
+    facebook = forms.URLField(required=False, label='Facebook Link')
+    instagram = forms.URLField(required=False, label='Instagram Link')
+    linkedin = forms.URLField(required=False, label='LinkedIn Link')
+
+    class Meta:
+        model = Member
+        fields = '__all__'
+        exclude = ['social']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        social = self.instance.social or {}
+        for key in ('whatsapp', 'facebook', 'instagram', 'linkedin'):
+            self.fields[key].initial = social.get(key, '')
+
+    def save(self, commit=True):
+        member = super().save(commit=False)
+        member.social = {
+            'whatsapp': self.cleaned_data.get('whatsapp', ''),
+            'facebook': self.cleaned_data.get('facebook', ''),
+            'instagram': self.cleaned_data.get('instagram', ''),
+            'linkedin': self.cleaned_data.get('linkedin', ''),
+        }
+        if commit:
+            member.save()
+        return member
+
+
+@admin.register(Event)
+class EventAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'date', 'location', 'is_active')
+    list_filter = ('category', 'is_active')
+    search_fields = ('title', 'description', 'location')
+    date_hierarchy = 'date'
+    list_editable = ('is_active',)
+
+
+@admin.register(NewsArticle)
+class NewsArticleAdmin(admin.ModelAdmin):
+    list_display = ('title', 'date', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('title', 'content')
+    date_hierarchy = 'date'
+    list_editable = ('is_active',)
+
+
+@admin.register(Opportunity)
+class OpportunityAdmin(admin.ModelAdmin):
+    list_display = ('title', 'company', 'opportunity_type', 'deadline', 'is_active')
+    list_filter = ('opportunity_type', 'is_active')
+    search_fields = ('title', 'company', 'description')
+    list_editable = ('is_active',)
+
+
+class CommitteeMemberInline(admin.TabularInline):
+    model = Member
+    extra = 0
+    fields = ('name', 'role', 'position', 'academic_year', 'is_current', 'is_active', 'order')
+    ordering = ('order', 'name')
+
+
+@admin.register(Mandate)
+class MandateAdmin(admin.ModelAdmin):
+    list_display = ('academic_year', 'title', 'start_date', 'end_date', 'president_name', 'is_current')
+    list_filter = ('is_current',)
+    search_fields = ('academic_year', 'title', 'president_name')
+    list_editable = ('start_date', 'end_date', 'is_current')
+    date_hierarchy = 'start_date'
+    inlines = (CommitteeMemberInline,)
+
+
+@admin.register(Document)
+class DocumentAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'uploaded_at')
+    list_filter = ('category',)
+    search_fields = ('title', 'description')
+
+
+@admin.register(Member)
+class MemberAdmin(admin.ModelAdmin):
+    form = MemberAdminForm
+    list_display = ('name', 'role', 'position', 'mandate', 'academic_year', 'is_current', 'is_active', 'order')
+    list_filter = ('position', 'mandate', 'is_current', 'is_active', 'academic_year')
+    search_fields = ('name', 'role', 'mandate__academic_year', 'mandate__title')
+    list_editable = ('is_current', 'is_active', 'order')
+
+
+@admin.register(Partner)
+class PartnerAdmin(admin.ModelAdmin):
+    list_display = ('name', 'partner_type', 'website', 'is_active', 'order')
+    list_filter = ('is_active',)
+    search_fields = ('name', 'description')
+    list_editable = ('is_active', 'order')
+
+
+@admin.register(Alumni)
+class AlumniAdmin(admin.ModelAdmin):
+    list_display = ('name', 'role', 'academic_year', 'is_active', 'order')
+    list_filter = ('is_active',)
+    search_fields = ('name', 'role')
+    list_editable = ('is_active', 'order')
+
+
+@admin.register(FAQ)
+class FAQAdmin(admin.ModelAdmin):
+    list_display = ('question', 'is_active', 'order')
+    list_filter = ('is_active',)
+    search_fields = ('question', 'answer')
+    list_editable = ('is_active', 'order')

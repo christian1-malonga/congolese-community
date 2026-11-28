@@ -1,0 +1,83 @@
+from django.db import models
+from django.contrib.auth.models import User
+
+class CensusData(models.Model):
+    GENDER_CHOICES = [
+        ('Male', 'Male'),
+        ('Female', 'Female'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('student', 'Student'),
+        ('worker', 'Worker'),
+    ]
+
+    CITY_CHOICES = [
+        ('Lefkoşa', 'Lefkoşa'),
+        ('Girne', 'Girne'),
+        ('Lefke', 'Lefke'),
+        ('Mağusa', 'Mağusa'),
+        ('Güzelyurt', 'Güzelyurt'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='census_records')
+
+    # Personal Identity
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    post_name = models.CharField(max_length=100, blank=True, null=True)
+    gender = models.CharField(max_length=10, choices=GENDER_CHOICES)
+    place_of_birth = models.CharField(max_length=200)
+    date_of_birth = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES)
+    other_status = models.CharField(max_length=100, blank=True, null=True)
+    student_number = models.CharField(max_length=50, blank=True, null=True)
+
+    # Academic fields (for students)
+    faculty = models.CharField(max_length=200, blank=True, null=True)
+    department = models.CharField(max_length=200, blank=True, null=True)
+
+    # Professional fields (for workers)
+    profession = models.CharField(max_length=200, blank=True, null=True)
+
+    # Residence & Contact
+    home_country_residence = models.TextField(verbose_name="Address in DRC")
+    street_name = models.CharField(max_length=200, blank=True, null=True, verbose_name="Avenue name")
+    building_name = models.CharField(max_length=200, blank=True, null=True)
+    apartment_number = models.CharField(max_length=50, blank=True, null=True)
+    door_number = models.CharField(max_length=50, blank=True, null=True)
+    city_of_residence = models.CharField(max_length=100)
+    latitude = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True)
+    longitude = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True)
+    email = models.EmailField()
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
+    whatsapp_number = models.CharField(max_length=20, blank=True, null=True)
+
+    # Occupation & Travel
+    field_of_study = models.CharField(max_length=200, verbose_name="Field of Study / Profession", blank=True, null=True)
+    level_of_study = models.CharField(max_length=200, verbose_name="Level of Study / Company", blank=True, null=True)
+    year_of_arrival = models.DateField(blank=True, null=True)
+    passport_number = models.CharField(max_length=50, blank=True, null=True)
+    passport_expiration_date = models.DateField(blank=True, null=True)
+    passport_reminder_sent_at = models.DateTimeField(blank=True, null=True)
+    passport_whatsapp_reminder_sent_at = models.DateTimeField(blank=True, null=True)
+    president_designated_at = models.DateTimeField(blank=True, null=True)
+
+    # Health & Emergency
+    is_ill = models.BooleanField(default=False)
+    illness_type = models.CharField(max_length=100, blank=True, null=True)
+    other_illness = models.CharField(max_length=200, blank=True, null=True)
+    father_name = models.CharField(max_length=200, blank=True, null=True)
+    father_phone = models.CharField(max_length=20, blank=True, null=True)
+    mother_name = models.CharField(max_length=200, blank=True, null=True)
+    mother_phone = models.CharField(max_length=20, blank=True, null=True)
+
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.city_of_residence})"
+
+    class Meta:
+        verbose_name_plural = "Census Data"
+        ordering = ['-submitted_at']
+

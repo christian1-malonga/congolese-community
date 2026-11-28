@@ -1,0 +1,580 @@
+import axios from 'axios';
+import { GalleryHighlight, Brand, PaginatedResponse, User, CensusData, Mandate, PassportAlert } from '@/types';
+
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  xsrfCookieName: 'csrftoken',
+  xsrfHeaderName: 'X-CSRFToken',
+  withXSRFToken: true,
+});
+
+api.interceptors.request.use(async (config) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (['post', 'put', 'patch', 'delete'].includes(method) && config.url !== '/api/auth/csrf/') {
+    await api.get('/api/auth/csrf/');
+  }
+  return config;
+});
+
+// ── Interfaces ──────────────────────────────────────────────────────────────
+
+export interface Faculty {
+  id: number;
+  name: string;
+}
+
+export interface Department {
+  id: number;
+  name: string;
+  faculty: number;
+}
+
+export interface Candidate {
+  id: number;
+  name: string;
+  platform: string;
+  photo: string;
+  votes_count?: number;
+}
+
+export interface Notification {
+  id: number;
+  kind: 'passport' | 'account' | 'community' | 'system';
+  title: string;
+  body: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface PendingAccount {
+  id: number;
+  profile_id: number;
+  email: string;
+  role: string;
+  created_at: string;
+  census_record: CensusData | null;
+}
+
+export interface Election {
+  id: number;
+  title: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  rules_document: string | null;
+  status: 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
+  candidates: Candidate[];
+  has_voted?: boolean;
+  total_votes?: number;
+}
+
+export interface Vote {
+  id: number;
+  election: number;
+  candidate: number;
+  timestamp: string;
+}
+
+export interface MemberMandate {
+  id: number;
+  position: string;
+  incumbent_name: string;
+  start_date: string;
+  end_date: string;
+  description: string;
+}
+
+export interface Payment {
+  id: number;
+  amount: string;
+  payment_date: string;
+  receipt_number: string;
+}
+
+export interface MembershipPayment {
+  id: number;
+  amount: string;
+  payment_month: string;
+  payment_date: string;
+  note: string;
+}
+
+export interface MembershipSummary {
+  monthly_fee: number;
+  currency: string;
+  paid_months: number;
+  due_months: number;
+  paid_amount: string;
+  debt_amount: number;
+  consecutive_unpaid_months: number;
+  alert: boolean;
+  payments: MembershipPayment[];
+}
+
+export interface Contribution {
+  id: number;
+  title: string;
+  description: string;
+  suggested_amount: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Document {
+  id: number;
+  title: string;
+  description: string;
+  file: string;
+  file_url?: string;
+  category: 'constitution' | 'regulations' | 'minutes' | 'letters' | 'notices' | 'other';
+  other_category_name?: string;
+  uploaded_at: string;
+}
+
+export interface Opportunity {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  description: string;
+  opportunity_type: 'job' | 'internship' | 'scholarship' | 'project' | 'other';
+  link: string;
+  deadline: string | null;
+  image: string | null;
+  image_url?: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Event {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  date: string;
+  time: string | null;
+  location: string;
+  image: string | null;
+  image_url?: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface NewsArticle {
+  id: number;
+  title: string;
+  excerpt: string;
+  content: string;
+  image: string | null;
+  image_url?: string | null;
+  date: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Member {
+  id: number;
+  mandate?: number;
+  name: string;
+  role: string;
+  position: string;
+  image: string | null;
+  image_url?: string | null;
+  bio: string;
+  full_story: string;
+  email: string;
+  phone?: string;
+  social: { whatsapp?: string; facebook?: string; instagram?: string; linkedin?: string };
+  focus_position: string;
+  academic_year: string;
+  is_current: boolean;
+  is_active: boolean;
+  is_alumni?: boolean;
+  order: number;
+}
+
+export interface Partner {
+  id: number;
+  name: string;
+  partner_type: string;
+  description: string;
+  logo: string | null;
+  logo_url?: string | null;
+  website: string | null;
+  is_active: boolean;
+  order: number;
+}
+
+export interface AlumniMember {
+  id: number;
+  name: string;
+  role: string;
+  bio: string;
+  image: string | null;
+  image_url?: string | null;
+  academic_year: string;
+  is_active: boolean;
+  order: number;
+}
+
+export interface FAQ {
+  id: number;
+  question: string;
+  answer: string;
+  is_active: boolean;
+  order: number;
+}
+
+// ── Media URL helper ──────────────────────────────────────────────────────────
+
+export const getMediaUrl = (path: string | null | undefined): string => {
+  if (!path) return '/placeholder.svg';
+  if (path.startsWith('http')) return path;
+  const normalizedPath = path.startsWith('/') ? path.substring(1) : path;
+  if (normalizedPath.startsWith('manus-storage/')) return `/${normalizedPath}`;
+  if (normalizedPath.startsWith('congose/media/')) return `/manus-storage/${normalizedPath}`;
+  if (normalizedPath.startsWith('media/')) {
+    return `${API_BASE_URL}/${normalizedPath}`;
+  }
+  return `${API_BASE_URL}/media/${normalizedPath}`;
+};
+
+// ── Authentication API ────────────────────────────────────────────────────────
+
+export const registerUser = async (email: string, password: string, census_id?: number) => {
+  const response = await api.post('/api/auth/register/', { email, password, census_id });
+  return response.data;
+};
+
+export const loginUser = async (email: string, password: string) => {
+  const response = await api.post('/api/auth/login/', { email, password });
+  return response.data;
+};
+
+export const googleLoginUser = async (credential: string) => {
+  const response = await api.post('/api/auth/google/', { credential });
+  return response.data;
+};
+
+export const logoutUser = async () => {
+  const response = await api.post('/api/auth/logout/');
+  return response.data;
+};
+
+export const fetchCurrentUser = async (): Promise<{ authenticated: boolean; user: User | null }> => {
+  const response = await api.get('/api/auth/me/');
+  return response.data;
+};
+
+export const fetchNotifications = async (): Promise<Notification[]> => {
+  const response = await api.get<Notification[]>('/api/notifications/');
+  return response.data;
+};
+
+export const updateMyCensus = async (id: number, data: Partial<CensusData>): Promise<CensusData> => {
+  const response = await api.patch<CensusData>(`/api/census-admin/${id}/`, data);
+  return response.data;
+};
+
+export const fetchMembershipSummary = async (userId?: number): Promise<MembershipSummary> => {
+  const response = await api.get<MembershipSummary>('/api/membership/payments/', { params: userId ? { user_id: userId } : undefined });
+  return response.data;
+};
+
+export const recordMembershipPayment = async (data: { user_id: number; payment_month: string; amount?: number; note?: string }): Promise<MembershipSummary> => {
+  const response = await api.post<MembershipSummary>('/api/membership/payments/', data);
+  return response.data;
+};
+
+// ── President & Admin Management API ─────────────────────────────────────────
+
+export const fetchPendingAccounts = async () => {
+  const response = await api.get('/api/admin/pending-accounts/');
+  return response.data;
+};
+
+export const approveAccount = async (userId: number, action: 'approve' | 'reject') => {
+  const response = await api.post(`/api/admin/approve-account/${userId}/`, { action });
+  return response.data;
+};
+
+export const assignPresident = async (payload: { census_id?: number; user_id?: number }) => {
+  const response = await api.post('/api/admin/assign-president/', payload);
+  return response.data;
+};
+
+export const fetchMandates = async (): Promise<Mandate[]> => {
+  const response = await api.get('/api/admin/mandates/');
+  return response.data;
+};
+
+export const createNewMandate = async (data: { title: string; academic_year: string; president_name?: string; start_date?: string; end_date?: string; description?: string }) => {
+  const response = await api.post('/api/admin/mandates/', data);
+  return response.data;
+};
+
+export const transferMemberToAlumni = async (memberId: number) => {
+  const response = await api.post(`/api/admin/members/${memberId}/transfer-alumni/`);
+  return response.data;
+};
+
+export const fetchPassportAlerts = async (): Promise<PassportAlert[]> => {
+  const response = await api.get('/api/admin/passport-alerts/');
+  return response.data;
+};
+
+export const fetchAdminCensusData = async (): Promise<CensusData[]> => {
+  const response = await api.get('/api/census-admin/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const updateAdminCensusData = async (id: number, data: Partial<CensusData>): Promise<CensusData> => {
+  const response = await api.patch(`/api/census-admin/${id}/`, data);
+  return response.data;
+};
+
+const committeeMemberFormData = (data: Partial<Member>, imageFile?: File | null) => {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (key !== 'image' && key !== 'image_url' && value !== undefined && value !== null) {
+      formData.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+    }
+  });
+  if (imageFile) formData.append('image', imageFile);
+  return formData;
+};
+
+export const createCommitteeMember = async (data: Partial<Member>, imageFile?: File | null): Promise<Member> => {
+  const response = await api.post<Member>('/api/members/', committeeMemberFormData(data, imageFile));
+  return response.data;
+};
+
+export const updateCommitteeMember = async (id: number, data: Partial<Member>, imageFile?: File | null): Promise<Member> => {
+  const response = await api.patch<Member>(`/api/members/${id}/`, committeeMemberFormData(data, imageFile));
+  return response.data;
+};
+
+export const deleteCommitteeMember = async (id: number) => {
+  await api.delete(`/api/members/${id}/`);
+};
+
+// ── General Public & Content API calls ─────────────────────────────────────────
+
+export const getOpportunities = async (): Promise<Opportunity[]> => {
+  const response = await api.get('/api/opportunities/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const createOpportunity = async (data: Partial<Opportunity>): Promise<Opportunity> => {
+  const response = await api.post<Opportunity>('/api/opportunities/', data);
+  return response.data;
+};
+
+export const updateOpportunity = async (id: number, data: Partial<Opportunity>): Promise<Opportunity> => {
+  const response = await api.patch<Opportunity>(`/api/opportunities/${id}/`, data);
+  return response.data;
+};
+
+export const deleteOpportunity = async (id: number) => {
+  await api.delete(`/api/opportunities/${id}/`);
+};
+
+export const getEvents = async (): Promise<Event[]> => {
+  const response = await api.get('/api/events/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getEventById = async (id: number): Promise<Event> => {
+  const response = await api.get<Event>(`/api/events/${id}/`);
+  return response.data;
+};
+
+export const getNewsArticleById = async (id: number): Promise<NewsArticle> => {
+  const response = await api.get<NewsArticle>(`/api/news/${id}/`);
+  return response.data;
+};
+
+export const getNews = async (): Promise<NewsArticle[]> => {
+  const response = await api.get('/api/news/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getMembers = async (): Promise<Member[]> => {
+  const response = await api.get('/api/members/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getPartners = async (): Promise<Partner[]> => {
+  const response = await api.get('/api/partners/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getAlumni = async (): Promise<AlumniMember[]> => {
+  const response = await api.get('/api/alumni/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getFAQs = async (): Promise<FAQ[]> => {
+  const response = await api.get('/api/faqs/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getDocuments = async (): Promise<Document[]> => {
+  const response = await api.get('/api/documents/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getContributions = async (): Promise<Contribution[]> => {
+  const response = await api.get('/api/contributions/');
+  return response.data;
+};
+
+export const getElections = async (): Promise<Election[]> => {
+  const response = await api.get('/api/elections/');
+  return response.data;
+};
+
+export const getElectionById = async (id: number): Promise<Election> => {
+  const response = await api.get(`/api/elections/${id}/`);
+  return response.data;
+};
+
+export const castVote = async (electionId: number, candidateId: number): Promise<Vote> => {
+  const response = await api.post('/api/votes/', { election: electionId, candidate: candidateId });
+  return response.data;
+};
+
+export const getMyMandates = async (): Promise<MemberMandate[]> => {
+  const response = await api.get('/api/mandates/');
+  return response.data;
+};
+
+export const getMyPayments = async (): Promise<Payment[]> => {
+  const response = await api.get('/api/membership-payments/');
+  return response.data;
+};
+
+export const getMyPrivateDocuments = async (): Promise<Document[]> => {
+  const response = await api.get('/api/private-documents/');
+  return response.data;
+};
+
+export const getGalleryHighlights = async (): Promise<GalleryHighlight[]> => {
+  const response = await api.get<PaginatedResponse<GalleryHighlight> | GalleryHighlight[]>('/api/gallery/highlights/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export const getBrands = async (): Promise<Brand[]> => {
+  const response = await api.get<PaginatedResponse<Brand> | Brand[]>('/api/marketplace/brands/');
+  const data = response.data;
+  return Array.isArray(data) ? data : data.results ?? [];
+};
+
+export default api;
+
+
+// ── Presidency live database console ─────────────────────────────────────────
+
+export interface DatabaseField {
+  name: string;
+  column: string | null;
+  label: string;
+  type: string;
+  null: boolean;
+  blank: boolean;
+  primary_key: boolean;
+  editable: boolean;
+  required: boolean;
+  max_length: number | null;
+  choices: Array<{ value: string; label: string }>;
+  relation: string | null;
+  sensitive: boolean;
+  help_text: string;
+}
+
+export interface DatabaseTable {
+  table: string;
+  model: string | null;
+  model_slug: string | null;
+  app: string | null;
+  label: string;
+  category: 'application' | 'framework-internal' | 'database-internal';
+  operations: string[];
+  fields: DatabaseField[];
+}
+
+export interface DatabaseSchema {
+  engine: string;
+  tables: DatabaseTable[];
+  application_models: number;
+  security_note: string;
+}
+
+export interface DatabaseRecordPage {
+  results: Array<Record<string, unknown>>;
+  count: number;
+  page: number;
+  page_size: number;
+  model: string;
+}
+
+export interface PassportReminderResult {
+  command: string;
+  action: 'preview' | 'send';
+  output: string;
+}
+
+export const fetchDatabaseSchema = async (): Promise<DatabaseSchema> => {
+  const response = await api.get<DatabaseSchema>('/api/admin/database/');
+  return response.data;
+};
+
+export const fetchDatabaseRecords = async (model: string, page = 1, query = ''): Promise<DatabaseRecordPage> => {
+  const response = await api.get<DatabaseRecordPage>(`/api/admin/database/${encodeURIComponent(model)}/`, {
+    params: { page, page_size: 25, ...(query ? { q: query } : {}) },
+  });
+  return response.data;
+};
+
+export const createDatabaseRecord = async (model: string, data: FormData | Record<string, unknown>) => {
+  const response = await api.post(`/api/admin/database/${encodeURIComponent(model)}/`, data);
+  return response.data;
+};
+
+export const updateDatabaseRecord = async (model: string, id: number | string, data: FormData | Record<string, unknown>) => {
+  const response = await api.patch(`/api/admin/database/${encodeURIComponent(model)}/${encodeURIComponent(String(id))}/`, data);
+  return response.data;
+};
+
+export const deleteDatabaseRecord = async (model: string, id: number | string) => {
+  await api.delete(`/api/admin/database/${encodeURIComponent(model)}/${encodeURIComponent(String(id))}/`);
+};
+
+export const markDatabaseMessageRead = async (id: number | string) => {
+  const response = await api.patch(`/api/admin/database/communications_message/${encodeURIComponent(String(id))}/`, { is_read: true });
+  return response.data;
+};
+
+export const runPassportReminderCommand = async (action: 'preview' | 'send', confirmed = false): Promise<PassportReminderResult> => {
+  const response = await api.post<PassportReminderResult>('/api/admin/database/commands/passport-reminders/', { action, confirmed });
+  return response.data;
+};
+
+
+export const fetchAuthProviderConfig = async (): Promise<{ google_enabled: boolean; google_client_id: string }> => {
+  const response = await api.get('/api/auth/providers/');
+  return response.data;
+};
