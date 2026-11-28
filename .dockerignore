@@ -1,0 +1,33 @@
+# Never ship local credentials or example secrets in the production image.
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Local database records and their SQLite journals are private; the hosted DB is provisioned separately.
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite3-*
+
+# Local uploads may contain private census documents/photos; they are not container assets.
+backend/media/
+backend/staticfiles/
+**/media/
+
+# Build/runtime cache and host-specific files.
+.git/
+**/.git/
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+**/node_modules/
+**/.vite/
+**/dist/
+**/build/
+.work/

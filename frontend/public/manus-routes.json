@@ -1,0 +1,30 @@
+{
+  "routes": [
+    { "path": "/", "title": "NEUCA — Communauté congolaise" },
+    { "path": "/committee", "title": "Comité" },
+    { "path": "/gallery", "title": "Galerie" },
+    { "path": "/gallery/:id", "title": "Détail de la galerie" },
+    { "path": "/services", "title": "Services" },
+    { "path": "/rdc-timeline", "title": "Chronologie de la RDC" },
+    { "path": "/faculties", "title": "Facultés" },
+    { "path": "/faculties/:facultyId/departments", "title": "Départements d'une faculté" },
+    { "path": "/departments/:departmentId", "title": "Détail d'un département" },
+    { "path": "/about", "title": "À propos" },
+    { "path": "/contact", "title": "Contact" },
+    { "path": "/events", "title": "Événements" },
+    { "path": "/events/:id", "title": "Détail d'un événement" },
+    { "path": "/news", "title": "Actualités" },
+    { "path": "/news/:id", "title": "Détail d'une actualité" },
+    { "path": "/documents", "title": "Documents" },
+    { "path": "/alumni", "title": "Anciens membres" },
+    { "path": "/partners", "title": "Partenaires" },
+    { "path": "/census", "title": "Recensement" },
+    { "path": "/opportunities", "title": "Opportunités" },
+    { "path": "/faq", "title": "Questions fréquentes" },
+    { "path": "/marketplace", "title": "Marché communautaire" },
+    { "path": "/marketplace/:id", "title": "Détail d'une entreprise" },
+    { "path": "/login", "title": "Connexion" },
+    { "path": "/portal", "title": "Portail membre" },
+    { "path": "/president", "title": "Espace présidentiel" }
+  ]
+}

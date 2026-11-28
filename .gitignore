@@ -1,0 +1,31 @@
+# Node.js
+node_modules/
+dist/
+build/
+.vite/
+.work/
+.env
+.env.*
+**/.env.*
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+ENV/
+db.sqlite3
+.env
+
+# IDEs
+.idea/
+.vscode/
+
+# Local review/backups, not runtime website assets.
+/audit-assets-backup/
+/audit-i18n-backup/
+
+# Media
+backend/media/
+backend/staticfiles/

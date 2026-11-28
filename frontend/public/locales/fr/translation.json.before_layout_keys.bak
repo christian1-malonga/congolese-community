@@ -1,0 +1,1017 @@
+{
+  "navbar": {
+    "home": "Accueil",
+    "committee": "Comité",
+    "gallery": "Galerie",
+    "services": "Services",
+    "marketplace": "Marketplace",
+    "rdc_timeline": "Chronologie RDC",
+    "faculties": "Facultés",
+    "about": "À propos",
+    "contact": "Contact",
+    "census": "Recensement",
+    "join": "Rejoindre",
+    "near_east_congolese_community": "COMMUNAUTÉ CONGOLAISE DU MOYEN-ORIENT",
+    "neu_short": "NEUCA",
+    "menu": "Menu",
+    "community_name": "Communauté congolaise",
+    "logo_alt": "Logo NEUCA"
+  },
+  "footer": {
+    "quick_links": "Liens rapides",
+    "home": "Accueil",
+    "committee": "Comité",
+    "gallery": "Galerie",
+    "services": "Services",
+    "marketplace": "Marketplace",
+    "rdc_timeline": "Chronologie de la RDC",
+    "resources": "Ressources",
+    "visa": "Visa",
+    "faculties": "Facultés",
+    "about": "À propos",
+    "contact": "Contact",
+    "census": "Recensement",
+    "events": "Événements",
+    "news": "Actualités",
+    "documents": "Documents",
+    "alumni": "Anciens membres",
+    "partners": "Partenaires",
+    "opportunities": "Opportunités",
+    "faq": "FAQ",
+    "more_links": "Autres liens",
+    "contact_title": "Nous contacter",
+    "address_line_1": "Université du Proche-Orient",
+    "address_line_2": "Nicosie",
+    "brand_community_name": "Communauté congolaise",
+    "brand_tagline": "Connecter, informer et servir la communauté congolaise.",
+    "president_panel": "Panneau d'administration",
+    "messages": "Messages",
+    "census_records": "Données du recensement",
+    "login_history": "Historique de connexion",
+    "copyright": "© {{year}} Communauté Congolaise de l'Université du Proche-Orient. Tous droits réservés.",
+    "privacy_policy": "Politique de confidentialité",
+    "terms_and_conditions": "Conditions générales",
+    "logo_alt": "Logo NEUCA",
+    "university_name": "Near East University"
+  },
+  "login_page": {
+    "community_name": "Communauté Congolaise de l'Université du Proche-Orient",
+    "connect_you": "Connectez-vous avec nous",
+    "forgot_password": "Mot de passe oublié ?",
+    "create_account_prompt": "Pas encore de compte ?",
+    "create_account": "Créer un compte",
+    "login_button": "Se connecter"
+  },
+  "president_auth_page": {
+    "community_name": "Communauté Congolaise de l'Université du Proche-Orient",
+    "connect_you": "Connectez-vous avec nous",
+    "create_president_account": "Créer un compte Président",
+    "username": "Nom d'utilisateur",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirm_password": "Confirmer le mot de passe",
+    "no_president_account_prompt": "Pas encore de compte Président ?",
+    "already_president_account_prompt": "Vous avez déjà un compte Président ?",
+    "create_account_button": "Créer un compte",
+    "login_button": "Se connecter en tant que Président"
+  },
+  "signup_page": {
+    "community_name": "Communauté Congolaise de l'Université du Proche-Orient",
+    "create_account": "Créer un compte",
+    "username": "Nom d'utilisateur",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirm_password": "Confirmer le mot de passe",
+    "already_account_prompt": "Vous avez déjà un compte ?",
+    "login_link": "Se connecter",
+    "signup_button": "S'inscrire"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "try_again": "Réessayer",
+    "go_back": "Retour",
+    "contact": "Contact",
+    "description": "Description",
+    "error_generic": "Impossible de charger pour le moment."
+  },
+  "home": {
+    "hero": {
+      "alt_text": "Drapeau de la RDC en arrière-plan",
+      "title": "Bienvenue dans la communauté congolaise",
+      "description": "Un espace pour connecter, informer et servir la communauté congolaise.",
+      "join_community": "Rejoindre la communauté",
+      "learn_more": "En savoir plus"
+    },
+    "quick_access": {
+      "title": "Accès rapide",
+      "description": "Explorez les sections clés du site de notre communauté.",
+      "committee": {
+        "title": "Notre Comité",
+        "description": "Découvrez l'équipe dévouée qui dirige notre communauté."
+      },
+      "gallery": {
+        "title": "Galerie photos",
+        "description": "Parcourez les moments mémorables de nos événements."
+      },
+      "faculties": {
+        "title": "Domaines professionnels et académiques",
+        "description": "Découvrez les parcours professionnels et académiques diversifiés de nos membres."
+      },
+      "student_services": {
+        "title": "Services communautaires",
+        "description": "Accédez aux ressources de soutien professionnel, académique et personnel."
+      },
+      "drc_timeline": {
+        "title": "Chronologie de la RDC",
+        "description": "Découvrez la riche histoire de la République Démocratique du Congo."
+      },
+      "about": {
+        "title": "À propos de nous",
+        "description": "Comprenez notre mission, notre vision et nos valeurs.",
+        "our_mission": "Notre mission"
+      }
+    },
+    "flag_section": {
+      "title": "Notre identité, notre fierté",
+      "description": "Le drapeau de la République Démocratique du Congo symbolise notre unité, notre sacrifice et notre espoir d'un avenir meilleur.",
+      "alt_text": "Drapeau de la RDC"
+    },
+    "committee_members": {
+      "title": "Membres du comité à l'honneur",
+      "description": "Rencontrez quelques-unes des personnes passionnées dévouées à notre communauté.",
+      "view_all": "Voir tous les membres du comité"
+    },
+    "gallery_preview": {
+      "title": "Activités récentes",
+      "description": "Un aperçu de nos événements et rassemblements communautaires dynamiques.",
+      "event_alt": "Événement communautaire",
+      "celebration_alt": "Célébration culturelle",
+      "student_meeting_alt": "Réunion d'étudiants",
+      "workshop_alt": "Atelier",
+      "view_full_gallery": "Voir toute la galerie",
+      "no_activities": "Aucune activité récente pour le moment. Revenez bientôt !"
+    },
+    "cta": {
+      "title": "Faites partie de notre grande famille",
+      "description": "Connectez-vous avec les membres de la communauté congolaise, partagez des expériences et créez des souvenirs durables.",
+      "register_now": "S'inscrire maintenant",
+      "contact_us": "Contactez-nous"
+    },
+    "events_section": {
+      "badge": "À la une",
+      "title": "Événements & Actualités",
+      "description": "Restez informé des événements et actualités de notre communauté.",
+      "tab_all": "Tout",
+      "tab_events": "Événements",
+      "tab_actualities": "Actualités",
+      "empty_title": "Rien de nouveau pour l'instant",
+      "empty_desc": "De nouveaux événements et actualités seront publiés bientôt.",
+      "view_all_events": "Voir tous les événements",
+      "view_all_news": "Voir toutes les actualités",
+      "featured_event": "Événement à la une",
+      "latest_news": "Dernières actualités",
+      "event_details": "Détails de l'événement",
+      "read_article": "Lire l'article",
+      "explore_more": "Explorez plus d'événements sur notre page complète.",
+      "category_actuality": "Actualité"
+    },
+    "faculty_departments_page": {
+      "not_found_title": "Faculté ou département introuvable",
+      "go_back_button": "Retour aux facultés",
+      "back_button": "Retour aux facultés"
+    },
+    "department_detail_page": {
+      "not_found_title": "Département introuvable",
+      "go_back_button": "Retour aux facultés",
+      "back_button": "Retour aux facultés",
+      "no_info_title": "Aucune information disponible pour le moment",
+      "no_info_description": "Les détails de ce département ne sont pas encore disponibles."
+    }
+  },
+  "about_page": {
+    "hero": {
+      "title": "À propos de nous",
+      "title_fallback": "À propos de nous",
+      "description": "Découvrez notre mission, notre communauté et nos activités."
+    },
+    "mission_section": {
+      "image_alt": "À propos de notre communauté",
+      "title": "Notre mission",
+      "join_us_button": "Rejoignez-nous",
+      "error_message": "Échec du chargement de la page À propos.",
+      "fallback_content": "<p class=\"mb-4\">Notre mission est de cultiver une communauté dynamique, unie et tournée vers l'avenir, qui reflète la force et la diversité de la République Démocratique du Congo. Nous nous efforçons d'offrir à tous les membres de la communauté congolaise un espace accueillant où le lien, la culture et l'épanouissement viennent naturellement.</p><p class=\"mb-2\"><strong>Nous sommes déterminés à :</strong></p><ul class=\"list-disc ml-6 mb-4\"><li>Créer un environnement bienveillant où les membres se sentent chez eux, valorisés et connectés.</li><li>Célébrer et partager la culture congolaise à travers des engagements culturels, éducatifs et sociaux significatifs.</li><li>Encourager le développement professionnel et personnel en offrant orientation, collaboration et opportunités de leadership.</li><li>Promouvoir la solidarité et le bien-être, en veillant à ce que chaque membre ait quelqu'un sur qui compter émotionnellement, socialement et, si nécessaire, financièrement.</li><li>Jeter des ponts au sein de notre communauté d'accueil, en contribuant positivement et en favorisant la compréhension interculturelle.</li></ul><p><em>En tant qu'ambassadeurs de la RDC, nous nous engageons en faveur de l'unité, de la dignité et du progrès. Ensemble, nous façonnons une communauté qui inspire, élève et laisse un impact durable.</em></p>"
+    },
+    "stats_section": {
+      "active_members": "Membres actifs",
+      "events_per_year": "Événements par an",
+      "faculties_represented": "Facultés représentées",
+      "years_of_existence": "Années d'existence"
+    },
+    "values_section": {
+      "title": "Nos valeurs",
+      "description": "Ce que nous défendons en tant que communauté.",
+      "solidarity_title": "Solidarité",
+      "solidarity_description": "Nous nous soutenons mutuellement et bâtissons une communauté.",
+      "excellence_title": "Excellence",
+      "excellence_description": "Nous poursuivons un développement professionnel, académique et personnel.",
+      "unity_title": "Unité",
+      "unity_description": "Nous promouvons l'unité et l'inclusion entre les membres.",
+      "openness_title": "Ouverture",
+      "openness_description": "Nous accueillons la collaboration et les échanges culturels."
+    },
+    "history_section": {
+      "title": "Notre histoire",
+      "description": "Les temps forts de notre parcours et nos étapes clés.",
+      "foundation_year_title": "Année de fondation",
+      "foundation_year_description": "La Communauté Congolaise de l'Université du Proche-Orient a été officiellement créée, marquant le début de l'unité, de la représentation et de l'identité culturelle parmi les membres congolais.",
+      "instability_period_title": "Période d'instabilité",
+      "instability_period_description": "La communauté a connu des défis organisationnels et de l'instabilité, entraînant un ralentissement temporaire des activités et de l'engagement.",
+      "revival_title": "Renaissance et reconstruction",
+      "revival_description": "La communauté a été revitalisée sous la direction de M. Henock Ngitukukulu, qui a restauré la structure, la motivation et la continuité.",
+      "growth_title": "Croissance et stabilité",
+      "growth_description": "Depuis 2025, la communauté est dirigée par M. Christian Malonga en tant que Président, avec un accent sur la stabilité, le développement, l'implication communautaire et une vision à long terme."
+    },
+    "cta_section": {
+      "title": "Faites partie de notre histoire",
+      "description": "Rejoignez nos activités et contribuez à la communauté.",
+      "contact_us_button": "Contactez-nous",
+      "see_committee_button": "Voir le comité"
+    }
+  },
+  "committee": {
+    "hero": {
+      "title": "Notre Comité",
+      "description": "Rencontrez l'équipe dirigeante dévouée à servir et unir la communauté congolaise."
+    },
+    "current_badge": "Actuel",
+    "current_committee": "Comité actuel",
+    "section": {
+      "title": "Leadership communautaire",
+      "description": "Les membres dévoués qui œuvrent pour le bien-être et la croissance de notre communauté."
+    },
+    "error": "Impossible de charger le comité pour le moment.",
+    "empty": "Aucun membre du comité trouvé.",
+    "historical": {
+      "title": "Mandats historiques",
+      "description": "Les comités dirigeants précédents et leurs contributions.",
+      "mandate": "Mandat {{year}}",
+      "previous_mandate": "Mandat précédent"
+    },
+    "positions": {
+      "all": "Tous les postes",
+      "presidency": "Présidence",
+      "secretariat": "Secrétariat",
+      "treasury": "Trésorerie",
+      "social": "Département social",
+      "culture": "Département culture",
+      "media": "Département médias",
+      "sport": "Département sport"
+    },
+    "contact": "Contact"
+  },
+  "events": {
+    "hero": {
+      "title": "Événements",
+      "description": "Découvrez les événements organisés par notre communauté."
+    },
+    "error": "Impossible de charger les événements pour le moment.",
+    "no_events": "Aucun événement à venir",
+    "check_back": "Revenez bientôt pour découvrir les nouveaux événements de la communauté."
+  },
+  "news": {
+    "hero": {
+      "title": "Actualités",
+      "description": "Restez informé des dernières actualités de notre communauté."
+    },
+    "error": "Impossible de charger les actualités pour le moment.",
+    "no_news": "Aucun article de presse pour le moment",
+    "check_back": "Revenez bientôt pour les dernières mises à jour."
+  },
+  "documents": {
+    "hero": {
+      "title": "Documents",
+      "description": "Accédez aux documents officiels de la Communauté Congolaise."
+    },
+    "error": "Impossible de charger les documents pour le moment.",
+    "no_documents": "Aucun document disponible",
+    "no_matches": "Aucun document ne correspond à votre recherche.",
+    "check_back": "Revenez bientôt pour de nouveaux documents.",
+    "search": "Rechercher des documents...",
+    "download": "Télécharger",
+    "fallback_description": "Document officiel de la communauté.",
+    "categories": {
+      "constitution": "Constitution",
+      "regulations": "Règlements",
+      "minutes": "Procès-verbaux",
+      "letters": "Lettres",
+      "notices": "Avis",
+      "other": "Autre"
+    }
+  },
+  "opportunities": {
+    "hero": {
+      "title": "Opportunités",
+      "description": "Découvrez des offres d'emploi, des stages et des projets pour booster votre carrière."
+    },
+    "loading": "Chargement des opportunités...",
+    "error": "Impossible de charger les opportunités.",
+    "empty": "Aucune opportunité disponible pour le moment.",
+    "deadline": "Date limite : {{date}}",
+    "apply": "Postuler / En savoir plus",
+    "types": {
+      "job": "Emploi",
+      "internship": "Stage",
+      "scholarship": "Bourse",
+      "project": "Projet",
+      "other": "Autre"
+    },
+    "cta": {
+      "title": "Une opportunité à partager ?",
+      "description": "Aidez les membres de la communauté en partageant vos offres d'emploi ou vos projets.",
+      "share": "Partager une offre"
+    },
+    "contact_us": "Contactez-nous"
+  },
+  "contact": {
+    "hero": {
+      "title": "Contactez-nous",
+      "description": "Une question, une suggestion, ou envie de rejoindre notre communauté ? N'hésitez pas à nous écrire !"
+    },
+    "info": {
+      "address": "Adresse",
+      "email": "Email",
+      "phone": "Téléphone",
+      "availability": "Disponibilité",
+      "address_value": "Université du Proche-Orient, Nicosie, Chypre du Nord",
+      "email_value": "neucongoleseassociation@gmail.com",
+      "phone_value": "+90 533 862 8497",
+      "availability_value": "24/7"
+    },
+    "form": {
+      "title": "Envoyez-nous un message",
+      "full_name": "Nom complet *",
+      "email": "Email *",
+      "phone": "Numéro de téléphone",
+      "whatsapp": "Numéro WhatsApp",
+      "subject": "Objet *",
+      "message": "Message *",
+      "name_placeholder": "Votre nom",
+      "email_placeholder": "votre@email.com",
+      "phone_placeholder": "Votre numéro de téléphone",
+      "whatsapp_placeholder": "Votre numéro WhatsApp",
+      "subject_placeholder": "De quoi s'agit-il ?",
+      "message_placeholder": "Votre message...",
+      "send": "Envoyer le message",
+      "sending": "Envoi en cours...",
+      "success_title": "Message envoyé !",
+      "success_desc": "Nous vous répondrons dès que possible.",
+      "error_title": "Erreur lors de l'envoi",
+      "error_desc": "Une erreur s'est produite lors de l'envoi de votre message. Veuillez réessayer."
+    },
+    "social_title": "Suivez-nous sur les réseaux sociaux",
+    "map_title": "Carte de localisation"
+  },
+  "gallery": {
+    "hero": {
+      "title": "Galerie communautaire",
+      "description": "Capturer l'âme de notre communauté à travers des moments intemporels et des célébrations partagées."
+    },
+    "error": "Impossible de charger la galerie. Veuillez réessayer plus tard."
+  },
+  "highlight": {
+    "loading": "Chargement...",
+    "not_found": "Introuvable.",
+    "back": "Retour à la galerie",
+    "share_text": "Découvrez ce souvenir de la Communauté Congolaise !",
+    "copy_title": "Instagram",
+    "copy_desc": "Lien copié dans le presse-papiers !",
+    "photo_alt": "Photo à la une"
+  },
+  "faq": {
+    "hero": {
+      "title": "Questions fréquemment posées",
+      "description": "Trouvez des réponses aux questions courantes sur notre association."
+    },
+    "error": "Impossible de charger la FAQ pour le moment.",
+    "empty": "Aucune question fréquemment posée disponible pour le moment."
+  },
+  "services": {
+    "hero": {
+      "title": "Services d'assistance et d'orientation aux étudiants",
+      "description": "Guides pratiques et procédures pour faciliter votre parcours académique"
+    },
+    "overview": {
+      "title": "Nos services d'assistance et d'orientation",
+      "description": "Sélectionnez un service pour voir les détails et les étapes à suivre"
+    },
+    "steps_title": "Procédure étape par étape",
+    "checklist_title": "Liste de contrôle et fichiers",
+    "required": "Obligatoire",
+    "no_docs": "Référez-vous aux étapes pour les liens de documents intégrés.",
+    "mandatory_note": "Indique les éléments obligatoires. Assurez-vous d'avoir les originaux et les copies le cas échéant.",
+    "important_notes": "Notes importantes",
+    "print": "Imprimer cette page",
+    "contact_cta": {
+      "title": "Besoin d'aide ?",
+      "description": "Notre équipe est disponible pour répondre à vos questions et vous accompagner dans vos démarches.",
+      "contact_us": "Contactez-nous"
+    },
+    "shuttle": {
+      "title": "Itinéraires, arrêts et horaires",
+      "description": "Sélectionnez une région pour voir les détails du service de navette",
+      "timetable": "Horaires",
+      "weekdays": "Semaine",
+      "saturday": "Samedi",
+      "sunday": "Dimanche",
+      "campus_to_city": "Campus -> Ville",
+      "city_to_campus": "Ville -> Campus",
+      "no_timetable": "Reportez-vous à l'application officielle de l'UNEV pour les mises à jour en temps réel.",
+      "nicosia": {
+        "title": "NAVETTE DE LA RÉGION DE NICOSIA (LEFKOŞA)",
+        "type": "Circulaire",
+        "stops": [
+          "NEU Campus Main Station (8th Dormitory)",
+          "Near East Bank",
+          "Honda Stop",
+          "Çangar Stop",
+          "Kaymaklı Old Cemetery Stop",
+          "Terminal Stop",
+          "Girne Kapısı Stop",
+          "Kumsal Park Stop",
+          "Ministry of Health Stop",
+          "Tepehome Stop",
+          "Lefkoşa Hospital",
+          "Fuar Stop",
+          "NEU Faculty of Law Stop",
+          "NEU Campus Main Station"
+        ],
+        "weekday": "06:45, 07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15",
+        "saturday": "06:45, 07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15, 19:15, 20:15, 22:15",
+        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
+      },
+      "kizilbas": {
+        "title": "NAVETTE DE LA RÉGION DE KIZILBAŞ",
+        "type": "Circulaire",
+        "stops": [
+          "NEU Campus Main Station",
+          "Near East Bank",
+          "Hamitköy Primary School",
+          "Aydem Market",
+          "Cadde Mutfak",
+          "Ayşe Muhtar",
+          "Atatürk Teachers Academy",
+          "Municipality Market",
+          "Campaign Market",
+          "Domuzcular Burnu",
+          "Devpa",
+          "NEU Faculty of Law Stop",
+          "NEU Campus Main Station"
+        ],
+        "weekday": "07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15",
+        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15",
+        "sunday": ""
+      },
+      "lefkosa_gonyeli": {
+        "title": "LEFKOŞA – GÖNYELİ",
+        "type": null,
+        "stops": [
+          "NEU Campus Main Station",
+          "Near East Bank",
+          "Gönyeli Stadium Front",
+          "Livera",
+          "Yalçın Park",
+          "Asker",
+          "Büyük Kiler",
+          "Deniz Stationery",
+          "Little Kiler",
+          "NEU Faculty of Law Stop",
+          "NEU Campus Main Station"
+        ],
+        "weekday": "06:45, 07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15",
+        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15, 19:15, 20:15, 22:15",
+        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
+      },
+      "lefkosa_yenikent_gonyeli": {
+        "title": "LEFKOŞA – YENİKENT / GÖNYELİ",
+        "type": null,
+        "stops": [
+          "NEU Campus Main Station",
+          "Near East Bank",
+          "Overpass Stop",
+          "Arda Market",
+          "Sarı Taşlar",
+          "İr-Mar Market",
+          "Talihsiz Market",
+          "Ersoy Apartments",
+          "NEU Faculty of Law Stop",
+          "NEU Campus Main Station"
+        ],
+        "weekday": "07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15, 20:15, 22:15",
+        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15, 19:15, 20:15, 22:15",
+        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
+      },
+      "lefkosa_yenikent": {
+        "title": "LEFKOŞA – YENİKENT",
+        "type": null,
+        "stops": [
+          "NEU Campus Main Station",
+          "Near East Bank",
+          "Demir Market",
+          "Yeniyüzyıl School",
+          "Metehan Roundabout",
+          "Belça",
+          "Little Kiler",
+          "Arçelik",
+          "Gönyeli Municipality",
+          "Skylap",
+          "NEU Faculty of Law Stop",
+          "NEU Campus Main Station"
+        ],
+        "weekday": "07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15, 20:15, 22:15",
+        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15",
+        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
+      },
+      "kyrenia": {
+        "title": "NEU CAMPUS – KYRENIA (GİRNE)",
+        "type": null,
+        "stops": [
+          "NEU Campus Main Station",
+          "Yılsay Lastikçi / Boğaz",
+          "Girne Oto Galeri",
+          "Göçmen Börekçi",
+          "Dr. Suat Günsel University of Kyrenia",
+          "Grand Pasha Hotel",
+          "Kar Market",
+          "Barış Parkı"
+        ],
+        "weekday": "07:00, 08:00, 10:00, 13:30, 15:30, 18:00",
+        "saturday": "",
+        "sunday": "",
+        "c_to_city": "07:30, 11:00, 13:00, 14:30, 17:00, 19:00"
+      },
+      "guzelyurt": {
+        "title": "NEU CAMPUS – GÜZELYURT",
+        "type": null,
+        "stops": [
+          "NEU Campus Main Station",
+          "Güzelyurt Terminal"
+        ],
+        "weekday": "08:00, 14:00, 18:00",
+        "saturday": "",
+        "sunday": "",
+        "city_to_campus": "07:00"
+      },
+      "famagusta": {
+        "title": "NEU CAMPUS – FAMAGUSTA (GAZİMAĞUSA)",
+        "type": null,
+        "stops": [
+          "NEU Campus Main Station",
+          "Famagusta Terminal"
+        ],
+        "weekday": "14:00, 18:00",
+        "saturday": "",
+        "sunday": "",
+        "city_to_campus": "07:00, 11:00"
+      }
+    },
+    "adakart": {
+      "title": "Inscription Adakart",
+      "description": "Procédure d'inscription Adakart (Compte étudiant – Near East University)",
+      "steps": {
+        "1": {
+          "title": "Étape 1 : Télécharger l'application",
+          "points": [
+            "Rendez-vous sur Play Store ou App Store.",
+            "Recherchez Adakart et installez l'application."
+          ]
+        },
+        "2": {
+          "title": "Étape 2 : Créer un compte Adakart standard",
+          "points": [
+            "Ouvrez l'application.",
+            "Cliquez sur “Agree and Start”.",
+            "Lisez les instructions ou cliquez sur “Skip”.",
+            "Saisissez un numéro de téléphone ou une adresse e-mail.",
+            "Recevez le code de vérification à 4 chiffres (SMS ou e-mail).",
+            "Saisissez le code reçu.",
+            "Créez un code PIN."
+          ]
+        },
+        "3": {
+          "title": "Étape 3 : Vérification du statut étudiant",
+          "points": [
+            "Rendez-vous dans le Menu.",
+            "Cliquez sur “Verify Student Registration”.",
+            "Sélectionnez Near East University.",
+            "Saisissez le numéro étudiant.",
+            "Confirmez.",
+            "Choisissez le mode de réception du code (e-mail ou téléphone).",
+            "Saisissez le code à 6 chiffres reçu."
+          ]
+        },
+        "4": {
+          "title": "Étape 4 : Activation de la carte Adakart étudiante",
+          "points": [
+            "Après confirmation, la carte Adakart étudiante est automatiquement activée."
+          ]
+        },
+        "5": {
+          "title": "Étape 5 : Utilisation de l'application",
+          "points": [
+            "Pour afficher le QR Code, cliquez sur le bouton central.",
+            "Pour consulter les itinéraires et positions des bus, cliquez sur “Routes”."
+          ]
+        },
+        "6": {
+          "title": "Étape 6 : Problèmes possibles",
+          "points": [
+            "Si l'inscription échoue :",
+            "vérifiez le numéro étudiant,",
+            "ou rendez-vous au Bureau International si le système universitaire est verrouillé."
+          ]
+        }
+      },
+      "notes": []
+    },
+    "residence": {
+      "title": "PROCÉDURE DE PERMIS DE SÉJOUR (İKAMET) – ÉTUDIANTS NEU",
+      "description": "Guides et procédures pratiques pour faciliter votre parcours académique",
+      "steps": {
+        "1": {
+          "title": "Étape 1 : Inscription à Near East University",
+          "points": [
+            "Finalisez votre inscription académique à Near East University",
+            "Déposez tous vos documents au Bureau International",
+            "Obtenez votre statut étudiant officiel",
+            "IMPORTANT : Sans inscription universitaire valide, aucune demande de permis n'est possible."
+          ]
+        },
+        "2": {
+          "title": "Étape 2 : Période accordée par l'immigration",
+          "points": [
+            "Le service de l'immigration accorde entre 30 et 90 jours aux nouveaux étudiants",
+            "En général : 60 à 90 jours",
+            "Certains reçoivent 30 jours, d'autres 60 ou 90, cela dépend du cas",
+            "IMPORTANT : Durant cette période, vous devez absolument initier et finaliser la procédure de permis de séjour."
+          ]
+        },
+        "3": {
+          "title": "Étape 3 : Demande en ligne de permis de séjour",
+          "points": [
+            "Cliquez sur le lien officiel du permis de séjour : https://permissions.gov.ct.tr/login",
+            "Choisissez Sign Up",
+            "Remplissez toutes les informations demandées (passeport, adresse, université, etc.)",
+            "Créez votre compte et connectez-vous",
+            "Une fois connecté : sélectionnez “Student Residence Permit” (Permis de séjour étudiant)",
+            "À cette étape, votre demande sera d'environ 40 %."
+          ]
+        },
+        "4": {
+          "title": "Étape 4 : Paiement des examens médicaux",
+          "points": [
+            "Vous devez payer les frais des examens médicaux",
+            "Le montant varie selon le service de l'immigration",
+            "Après paiement : le système indique l'hôpital où passer les examens",
+            "En général, c'est l'hôpital de Near East University"
+          ]
+        },
+        "5": {
+          "title": "Étape 5 : Examens médicaux obligatoires",
+          "points": [
+            "À l'hôpital, vous devez obligatoirement passer deux examens : le bilan sanguin et la radiographie",
+            "IMPORTANT : Si vous ne faites qu'un seul examen, vos résultats ne seront pas validés. Les deux sont obligatoires."
+          ]
+        },
+        "6": {
+          "title": "Étape 6 : Attente des résultats médicaux",
+          "points": [
+            "Après les examens, vous devez attendre",
+            "Une fois les résultats disponibles et validés : votre dossier passe de 40 % à 60 %"
+          ]
+        },
+        "7": {
+          "title": "Étape 7 : Paiement de la taxe du permis de séjour",
+          "points": [
+            "Vous devez ensuite payer la taxe finale du permis",
+            "Le montant varie à nouveau selon le service de l'immigration",
+            "Après paiement de cette taxe : votre dossier passe automatiquement à 100 % et votre demande de permis est complète"
+          ]
+        },
+        "8": {
+          "title": "Étape 8 : En cas de problèmes (60 %, 80 %, blocage…)",
+          "points": [
+            "Il peut arriver que : le dossier reste à 60 % ou 80 % ou que le système soit bloqué ou qu'un document manque ou ne soit pas validé",
+            "Dans ce cas : rendez-vous directement au Bureau International de Near East University",
+            "Ils vérifieront votre dossier et vous expliqueront exactement ce qui manque ou corrigera le problème"
+          ]
+        },
+        "9": {
+          "title": "RÉSUMÉ RAPIDE DES POURCENTAGES",
+          "points": [
+            "40 % : Demande en ligne complétée",
+            "60 % : Examens médicaux effectués et validés",
+            "100 % : Taxe du permis payée → dossier complété"
+          ]
+        }
+      },
+      "notes": [
+        "Conseil important : Ne tardez pas. Commencez la procédure dès votre inscription à l'université pour éviter tout problème avec l'immigration."
+      ]
+    },
+    "campus_shuttle": {
+      "title": "Navette de l'UNEV et transports de campus",
+      "description": "Transport planifié entre le campus de l'UNEV et les principales zones résidentielles et urbaines : Lefkoşa (Nicosia), Gönyeli, Yenikent, Kyrenia (Girne), Güzelyurt et Famagusta (Gazimağusa)."
+    }
+  },
+  "rdc_timeline": {
+    "hero": {
+      "title": "Chronologie de la RDC : figures historiques et emblématiques",
+      "description": "Découvrez les personnalités qui ont marqué l'histoire de la République Démocratique du Congo"
+    },
+    "presidents_title": "Présidents de la RDC",
+    "presidents_desc": "Les chefs d'État qui ont dirigé la République Démocratique du Congo depuis son indépendance.",
+    "figures_title": "Figures emblématiques",
+    "figures_desc": "Des personnalités influentes qui ont marqué la culture et la société congolaises.",
+    "people": {
+      "felix_tshisekedi": {
+        "name": "Félix Tshisekedi",
+        "title": "Président de la République (2019 – aujourd’hui)",
+        "description": "<p>Né en 1963, Félix Tshisekedi est devenu président de la République le 24 janvier 2019. Il est le fils d’Étienne Tshisekedi, figure historique de l’opposition congolaise, et a grandi dans un environnement politique marqué par la lutte pour le pluralisme démocratique et le respect des institutions constitutionnelles. Son accession à la magistrature suprême a représenté une <strong class=\"font-semibold\">alternance démocratique</strong> inédite en RDC et a ouvert un nouveau chapitre de l’histoire politique contemporaine du pays.</p><p>Sa présidence s’exerce dans un environnement complexe, marqué par la persistance des défis sécuritaires dans l’Est du pays, les urgences humanitaires, les attentes sociales et la nécessité de rétablir la confiance entre les citoyens et les institutions. L’instabilité qui touche plusieurs provinces exige un effort constant pour associer les réponses sécuritaires, l’aide humanitaire et le développement à long terme. Ces défis ont également placé les questions d’unité nationale, d’intégrité territoriale et de protection des civils au centre du débat public.</p><p>Félix Tshisekedi œuvre au renforcement des relations diplomatiques régionales et internationales de la RDC et à la présentation du pays comme un acteur engagé dans les efforts de paix et de coopération en Afrique centrale. Son action politique reflète l’équilibre difficile entre la réforme institutionnelle, les attentes économiques et sociales, les impératifs de sécurité et la consolidation de la démocratie. Il incarne une nouvelle étape de la vie politique congolaise, axée sur la démocratie, la paix, la souveraineté nationale et le développement durable.</p>"
+      },
+      "joseph_kabila": {
+        "name": "Joseph Kabila",
+        "title": "Président de la République (2001 – 2019)",
+        "description": "<p>Né en 1971, Joseph Kabila a succédé à son père à la présidence en janvier 2001, devenant alors l’un des <strong class=\"font-semibold\">plus jeunes chefs d’État</strong> du monde. Son arrivée au pouvoir a ouvert une période de transition politique délicate.</p><p>Il a joué un rôle central dans les négociations de paix qui ont conduit à la <strong class=\"font-semibold\">fin officielle de la guerre</strong> et à la réunification du pays. En 2006, il est devenu le <strong class=\"font-semibold\">premier président élu au suffrage universel</strong> en RDC, puis a été réélu en 2011.</p><p>Son long mandat a été marqué par des efforts de reconstruction des institutions, des infrastructures et de l’armée, mais aussi par des critiques liées à la gouvernance, aux droits humains et à la prolongation controversée de son pouvoir au-delà des échéances constitutionnelles. En 2019, Joseph Kabila a cédé le pouvoir à la suite des élections générales, marquant la <strong class=\"font-semibold\">première alternance politique pacifique</strong> de l’histoire du pays. Son règne demeure un tournant majeur de la RDC post-conflit.</p>"
+      },
+      "laurent_desire_kabila": {
+        "name": "Laurent-Désiré Kabila",
+        "title": "Président de la République (1997 – 2001)",
+        "description": "<p>Né en 1939, Laurent-Désiré Kabila est devenu président de la République le 17 mai 1997, après la <strong class=\"font-semibold\">chute du régime de Mobutu</strong>. Il a mis fin au nom Zaïre et rétabli celui de <strong class=\"font-semibold\">République démocratique du Congo</strong>.</p><p>Son arrivée au pouvoir symbolisait une rupture avec plus de trois décennies de régime mobutiste. Il promettait la reconstruction de l’État, le rétablissement de la souveraineté nationale et la fin de la corruption. Toutefois, son régime a rapidement été confronté à de graves défis, notamment la <strong class=\"font-semibold\">Deuxième guerre du Congo</strong>, qui impliquait plusieurs pays africains.</p><p>Laurent-Désiré Kabila a été <strong class=\"font-semibold\">assassiné le 16 janvier 2001</strong> à Kinshasa, mettant brutalement fin à son mandat dans un contexte de fortes tensions politiques et militaires. Sa mort a ouvert la voie à la présidence de son fils, Joseph Kabila.</p>"
+      },
+      "mobutu_sese_seko": {
+        "name": "Mobutu Sese Seko",
+        "title": "Président de la République du Zaïre (1965 – 1997)",
+        "description": "<p>Né en 1930, Mobutu Sese Seko est arrivé au pouvoir le 24 novembre 1965 à la suite d’un <strong class=\"font-semibold\">coup d’État</strong>. Il a instauré un régime présidentiel fort et gouverné le pays pendant <strong class=\"font-semibold\">32 ans</strong>, ce qui en fait l’un des dirigeants africains ayant exercé le plus longtemps.</p><p>En 1971, il a rebaptisé le pays <strong class=\"font-semibold\">République du Zaïre</strong> et lancé la politique de l’<strong class=\"font-semibold\">« authenticité »</strong>, encourageant l’abandon des noms occidentaux au profit de noms africains. Il a centralisé le pouvoir, instauré un <strong class=\"font-semibold\">parti unique, le MPR</strong>, et est devenu la figure dominante de la vie politique zaïroise.</p><p>Son régime a été marqué par une stabilité institutionnelle relative, mais aussi par un <strong class=\"font-semibold\">autoritarisme prononcé</strong>, des violations des droits humains, une <strong class=\"font-semibold\">corruption systémique</strong> et une grave détérioration de l’économie nationale. Malgré le soutien de certaines puissances occidentales pendant la guerre froide, son pouvoir s’est affaibli dans les années 1990.</p><p>En 1997, affaibli politiquement et militairement, Mobutu a été renversé par l’Alliance des forces démocratiques pour la libération du Congo (AFDL). Il est mort la même année en exil. Son règne a profondément marqué l’histoire politique et sociale du pays.</p>"
+      },
+      "joseph_kasavubu": {
+        "name": "Joseph Kasavubu",
+        "title": "Premier président de la République (1960 – 1965)",
+        "description": "<p>Joseph Kasa-Vubu est le <strong class=\"font-semibold\">premier président</strong> de la République du Congo, l’actuelle République démocratique du Congo, après l’accession du pays à l’<strong class=\"font-semibold\">indépendance le 30 juin 1960</strong>. Né en 1917, il est une figure majeure du mouvement nationaliste congolais et l’un des fondateurs de l’<strong class=\"font-semibold\">ABAKO</strong>, l’Alliance des Bakongo, un parti politique influent dans la lutte pour l’indépendance.</p><p>Son accession à la présidence a marqué la naissance de l’État congolais souverain. Toutefois, son mandat s’est déroulé dans un contexte extrêmement instable : <strong class=\"font-semibold\">crise institutionnelle</strong> entre le président et le Premier ministre Patrice Lumumba, sécessions du Katanga et du Sud-Kasaï, mutineries militaires et fortes pressions internationales liées à la guerre froide.</p><p>Joseph Kasa-Vubu a tenté d’incarner l’autorité morale et constitutionnelle d’un pays en construction. Malgré ses efforts, l’instabilité politique persistante a affaibli son pouvoir. En 1965, il a été renversé par un <strong class=\"font-semibold\">coup d’État militaire</strong> dirigé par le général Mobutu. Il demeure dans l’histoire comme le premier chef de l’État congolais indépendant.</p>"
+      },
+      "therese_kayikwamba": {
+        "name": "Thérèse Kayikwamba Wagner",
+        "title": "Ministre des Affaires étrangères",
+        "description": "<p>Thérèse Kayikwamba Wagner est une diplomate et femme politique congolaise reconnue pour son <strong class=\"font-semibold\">engagement en faveur de la paix</strong>, de la gouvernance et de la coopération internationale. Elle est née en 1982 à Bukavu, dans l’Est de la République démocratique du Congo, une région profondément marquée par les conflits armés.</p><p>Elle a effectué une grande partie de ses études à l’étranger, notamment en Europe et aux États-Unis, où elle s’est spécialisée dans les relations internationales et les politiques publiques. Cette formation internationale lui a permis d’acquérir une vision globale des défis politiques, sécuritaires et diplomatiques auxquels la RDC est confrontée.</p><p>Avant d’occuper des fonctions gouvernementales, Thérèse Wagner a travaillé au sein d’organisations internationales, notamment des Nations unies, où elle a contribué à des missions liées à la prévention des conflits et à la consolidation de la paix. En 2023, elle a été nommée <strong class=\"font-semibold\">ministre des Affaires étrangères</strong> de la RDC, devenant ainsi l’une des figures centrales de la diplomatie congolaise.</p><p>Son action se concentre sur le renforcement de la position de la RDC sur la scène internationale, la défense de l’intégrité territoriale du pays et la recherche de solutions diplomatiques aux conflits dans l’Est du Congo. Elle incarne une <strong class=\"font-semibold\">nouvelle génération de dirigeants congolais</strong>, technocrates et ouverts sur le monde.</p>"
+      },
+      "denis_mukwege": {
+        "name": "Dr Denis Mukwege",
+        "title": "Prix Nobel de la paix",
+        "description": "<p>Le Dr Denis Mukwege est l’une des personnalités congolaises les plus respectées à l’échelle internationale. Il est né le 1er mars 1955 à Bukavu. Gynécologue, il est mondialement reconnu pour son combat en faveur des <strong class=\"font-semibold\">femmes victimes de violences sexuelles</strong> en temps de guerre.</p><p>Après des études de médecine au Burundi et une spécialisation en gynécologie en France, Denis Mukwege est retourné en RDC où il a fondé l’<strong class=\"font-semibold\">hôpital de Panzi</strong> à Bukavu en 1999. Cet hôpital est devenu un centre de référence pour la prise en charge médicale, psychologique et sociale des femmes victimes de viol, souvent utilisé comme arme de guerre dans les conflits de l’Est du Congo.</p><p>Au-delà de son travail médical, Denis Mukwege est un ardent défenseur des droits humains. Il dénonce sans relâche l’impunité, l’exploitation illégale des ressources naturelles et les violences commises contre les civils. Son engagement lui a valu de nombreuses menaces, mais aussi une grande reconnaissance internationale.</p><p>En 2018, il a reçu le <strong class=\"font-semibold\">prix Nobel de la paix</strong>, conjointement avec Nadia Murad, pour ses efforts visant à mettre fin à l’utilisation des violences sexuelles comme arme de guerre. Denis Mukwege est aujourd’hui une figure morale et politique influente, souvent cité comme une voix essentielle pour l’avenir et la justice en RDC.</p>"
+      },
+      "patrice_lumumba": {
+        "name": "Patrice Emery Lumumba",
+        "title": "Héros de l’indépendance",
+        "description": "<p>Patrice Emery Lumumba est l’une des figures les plus emblématiques de l’histoire de la République démocratique du Congo et du <strong class=\"font-semibold\">panafricanisme</strong>. Il est né le 2 juillet 1925 à Onalua, dans l’actuelle province du Sankuru.</p><p>Autodidacte brillant, Lumumba s’est très tôt engagé dans la lutte politique contre le colonialisme belge. En 1958, il a fondé le Mouvement national congolais (MNC), un parti politique qui défendait l’unité nationale, l’indépendance immédiate et la souveraineté du peuple congolais.</p><p>En 1960, après l’indépendance du Congo, Patrice Lumumba est devenu le <strong class=\"font-semibold\">premier chef du gouvernement</strong> du pays. Son célèbre discours du 30 juin 1960, prononcé devant le roi des Belges, a marqué l’histoire par sa dénonciation courageuse des abus du colonialisme.</p><p>Toutefois, son mandat a été de courte durée. Victime de rivalités internes et d’ingérences étrangères dans le contexte de la guerre froide, Lumumba a été arrêté puis <strong class=\"font-semibold\">assassiné le 17 janvier 1961</strong>. Sa mort a fait de lui un <strong class=\"font-semibold\">martyr de la lutte pour l’indépendance</strong> et la dignité africaine.</p><p>Aujourd’hui, Patrice Emery Lumumba demeure un puissant symbole de résistance, de nationalisme africain et de lutte pour la justice et la souveraineté des peuples.</p>"
+      }
+    }
+  },
+  "census": {
+    "hero": {
+      "title": "Portail de recensement communautaire",
+      "description": "Aidez-nous à constituer une base de données sécurisée et complète pour mieux servir et représenter la communauté congolaise à l'étranger."
+    },
+    "steps": {
+      "personal": "Personnel",
+      "personal_desc": "Détails d'identité",
+      "residence": "Résidence",
+      "residence_desc": "Contact et localisation",
+      "occupation": "Profession",
+      "occupation_desc": "Profession et passeport",
+      "health": "Santé",
+      "health_desc": "Urgences et santé"
+    },
+    "titles": {
+      "personal": "Identité personnelle",
+      "residence": "Résidence et contact",
+      "occupation": "Profession et voyage",
+      "health": "Santé et urgences"
+    },
+    "labels": {
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "post_name": "Post-nom",
+      "place_of_birth": "Lieu de naissance",
+      "date_of_birth": "Date de naissance",
+      "gender": "Sexe",
+      "male": "Masculin",
+      "female": "Féminin",
+      "current_status": "Statut actuel",
+      "specify_status": "Veuillez préciser le statut",
+      "student_number": "Numéro d'étudiant",
+      "address_drc": "Adresse en RDC (pays d'origine)",
+      "current_residence": "Résidence actuelle (à l'étranger)",
+      "street_name": "Nom de la rue",
+      "city": "Ville",
+      "building": "Nom/n° du bâtiment",
+      "apartment": "N° d'appartement/porte",
+      "direct_contact": "Contact direct",
+      "email": "Adresse email",
+      "phone": "Numéro de téléphone",
+      "whatsapp": "Numéro WhatsApp",
+      "current_activity": "Activité actuelle",
+      "field_of_study": "Domaine d'études",
+      "level_of_study": "Niveau d'études",
+      "profession": "Profession / Occupation",
+      "company": "Entreprise / Organisation",
+      "arrival_date": "Date d'arrivée dans le pays d'accueil",
+      "passport_id": "Identification du passeport",
+      "passport_number": "Numéro de passeport",
+      "passport_expiration": "Date d'expiration du passeport",
+      "health_monitoring": "Suivi des conditions de santé",
+      "health_question": "Êtes-vous actuellement malade ou suivi(e) pour une maladie chronique ? Cela nous aide à mieux soutenir la communauté.",
+      "yes_managing": "Oui, je suis suivi pour une condition médicale",
+      "no": "Non",
+      "condition_category": "Catégorie de la condition",
+      "specify": "Veuillez préciser",
+      "parental_contact": "Contact parental (urgence)",
+      "father_name": "Nom complet du père",
+      "father_phone": "Numéro de téléphone du père",
+      "mother_name": "Nom complet de la mère",
+      "mother_phone": "Numéro de téléphone de la mère"
+    },
+    "placeholders": {
+      "student_number": "ex. 20241234",
+      "address_drc": "Commune, Quartier, Avenue...",
+      "phone_90": "+90 ...",
+      "phone_243": "+243 ...",
+      "field_of_study": "ex. Génie civil",
+      "level_of_study": "ex. Licence (2e année)",
+      "profession": "ex. Ingénieur logiciel, Chef d'entreprise...",
+      "optional": "Facultatif",
+      "passport_number": "ex. OP001234",
+      "date": "Sélectionner une date",
+      "select_type": "Sélectionner un type"
+    },
+    "conditions": {
+      "diabetes": "Diabète",
+      "asthma": "Asthme",
+      "hypertension": "Hypertension",
+      "sickle_cell": "Drépanocytose",
+      "other": "Autre"
+    },
+    "statuses": {
+      "student": "Étudiant"
+    },
+    "buttons": {
+      "previous": "Précédent",
+      "next": "Étape suivante",
+      "complete": "Terminer l'inscription",
+      "submitting": "Envoi en cours...",
+      "return_home": "Retour à l'accueil"
+    },
+    "success": {
+      "title": "Inscription terminée !",
+      "description": "Merci d'avoir contribué à la base de données officielle de la Communauté Congolaise. Vos informations ont été enregistrées en toute sécurité."
+    },
+    "errors": {
+      "incomplete_title": "Détails incomplets",
+      "incomplete_step": "Veuillez compléter tous les champs obligatoires de cette étape avant de continuer.",
+      "incomplete": "Veuillez compléter tous les champs obligatoires.",
+      "submission_failed": "Échec de l'envoi",
+      "submission_desc": "Veuillez vérifier vos informations et réessayer."
+    },
+    "security": "Vos données sont protégées par un chiffrement conforme aux normes de l'industrie et resteront confidentielles.",
+    "intros": {
+      "personal": "Veuillez fournir vos noms légaux et votre situation de base.",
+      "residence": "Comment vous joindre et où vous résidez.",
+      "occupation": "Détails professionnels ou académiques et documentation.",
+      "health": "Informations essentielles pour votre sécurité et votre soutien."
+    }
+  },
+  "faculties": {
+    "hero": {
+      "title": "Facultés de l'Université du Proche-Orient",
+      "description": "Explorez les 20 facultés et trouvez votre parcours académique à l'Université du Proche-Orient"
+    },
+    "search": "Rechercher une faculté...",
+    "filters": {
+      "all": "Tout",
+      "sciences": "Sciences",
+      "technology": "Technologie",
+      "business": "Commerce",
+      "humanities": "Sciences humaines",
+      "social": "Sciences sociales",
+      "arts": "Arts",
+      "health": "Santé"
+    },
+    "modal": {
+      "description": "Description",
+      "direction": "Direction",
+      "learn_more": "En savoir plus"
+    },
+    "empty": "Aucune faculté trouvée pour cette recherche.",
+    "directions": {
+      "not_found": "Aucune information pour le moment",
+      "go_back": "Retour"
+    }
+  },
+  "marketplace": {
+    "loading_brands": "Chargement des marques...",
+    "error_loading_brands": "Échec du chargement des marques. Veuillez réessayer plus tard.",
+    "error_title": "Erreur",
+    "retry": "Réessayer",
+    "hero": {
+      "title": "Notre Marketplace Congolaise",
+      "description": "Découvrez et soutenez les marques gérées par notre communauté."
+    },
+    "section_title": "Nos marques congolaises",
+    "section_description": "Une sélection de produits et services authentiques issus de notre communauté.",
+    "all_brands": "Toutes les marques",
+    "search": "Rechercher par nom ou description...",
+    "default_photos_section": {
+      "title": "À la une de nos talents entrepreneuriaux",
+      "photos": {
+        "restaurant_title": "Restaurant congolais",
+        "restaurant_description": "Les saveurs authentiques du Congo.",
+        "tech_consulting_title": "Consulting technologique",
+        "tech_consulting_description": "Solutions informatiques pour les entreprises.",
+        "financial_services_title": "Services financiers",
+        "financial_services_description": "Conseils en investissement et gestion de patrimoine.",
+        "african_clothing_title": "Boutique de vêtements africains",
+        "african_clothing_description": "Une mode éclatante inspirée du Congo."
+      }
+    },
+    "no_brands_found": "Aucune marque trouvée. Revenez plus tard !",
+    "empty_description": "Essayez d’ajuster vos filtres ou vos termes de recherche.",
+    "visit_website": "Visiter le site",
+    "email_us": "Envoyer un email",
+    "call_us": "Appeler",
+    "back_to_marketplace": "Retour à la Marketplace",
+    "about_this_brand": "À propos de cette marque",
+    "contact_details": "Coordonnées",
+    "contact_on_whatsapp": "Contacter sur WhatsApp",
+    "our_articles": "Nos articles",
+    "description": "Description",
+    "interested_message": "Bonjour, je suis intéressé par votre article",
+    "contact_via_whatsapp": "Contacter via WhatsApp",
+    "brand_not_found": "Marque introuvable.",
+    "error_loading_brand_details": "Impossible de charger les détails de la marque.",
+    "connect_with_brand": "Contacter la marque",
+    "our_story": "Notre histoire",
+    "leadership": "Direction",
+    "communication": "Communication",
+    "whatsapp_business": "WhatsApp Business",
+    "instagram_profile": "Profil Instagram",
+    "tiktok_profile": "Profil TikTok",
+    "the_collection": "La collection",
+    "selected_articles": "Articles sélectionnés",
+    "product_details": "Détails du produit",
+    "inquire_whatsapp": "Demander via WhatsApp"
+  },
+  "partners": {
+    "hero": {
+      "title": "Nos partenaires",
+      "description": "Les institutions et organisations qui soutiennent la communauté congolaise à l'Université du Proche-Orient."
+    },
+    "no_partners": "Aucun partenaire disponible pour le moment.",
+    "error": "Impossible de charger les partenaires pour le moment.",
+    "visit_website": "Visiter le site"
+  },
+  "alumni": {
+    "hero": {
+      "title": "Nos anciens membres",
+      "description": "Rencontrez nos anciens membres qui continuent d'inspirer la communauté à travers le monde."
+    },
+    "no_alumni": "Aucun ancien membre enregistré pour le moment.",
+    "error": "Impossible de charger les anciens membres pour le moment.",
+    "search": "Rechercher un ancien membre...",
+    "class_of": "Promotion {{year}}"
+  },
+  "not_found": {
+    "title": "Page introuvable",
+    "description": "La page que vous recherchez n’existe pas ou a été déplacée.",
+    "back_home": "Retour à l’accueil"
+  },
+  "terms": {
+    "title": "Conditions générales",
+    "placeholder": "Ceci est un espace réservé pour les conditions générales."
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "placeholder": "Ceci est un espace réservé pour la politique de confidentialité."
+  },
+  "chatbot": {
+    "open": "Ouvrir le chat Nika",
+    "close": "Fermer le chat",
+    "send": "Envoyer le message",
+    "name": "Nika",
+    "typing": "En train d'écrire...",
+    "online": "En ligne",
+    "welcome_title": "Bonjour ! Je suis Nika",
+    "welcome_desc": "Votre assistante pour l'Association Congolaise de la NEU. Comment puis-je vous aider ?",
+    "error_response": "Je suis désolée, je n'ai pas pu obtenir de réponse. Veuillez réessayer.",
+    "error_connection": "Désolé, je n'ai pas pu me connecter au serveur. Veuillez réessayer plus tard.",
+    "placeholder": "Posez votre question...",
+    "powered_by": "Propulsé par Nika · Développé par Christian Malonga"
+  }
+}

@@ -1,0 +1,69 @@
+from django.contrib import admin
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+from rest_framework.routers import DefaultRouter
+
+from core.views import (
+    RegisterView, CsrfTokenView, LoginView, GoogleAuthView, LogoutView, MeView,
+    PendingAccountsView, ApproveAccountView, AssignPresidentView, MembershipPaymentsView,
+    MandateManagementView, TransferMemberToAlumniView, PassportAlertsView,
+    CensusAdminViewSet, NotificationListView
+)
+
+router = DefaultRouter()
+router.register(r'census-admin', CensusAdminViewSet, basename='census-admin')
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+
+    # Auth endpoints
+    path('api/auth/csrf/', CsrfTokenView.as_view(), name='auth-csrf'),
+    path('api/auth/register/', RegisterView.as_view(), name='auth-register'),
+    path('api/auth/login/', LoginView.as_view(), name='auth-login'),
+    path('api/auth/google/', GoogleAuthView.as_view(), name='auth-google'),
+    path('api/auth/logout/', LogoutView.as_view(), name='auth-logout'),
+    path('api/auth/me/', MeView.as_view(), name='auth-me'),
+    path('api/notifications/', NotificationListView.as_view(), name='notifications'),
+    path('api/membership/payments/', MembershipPaymentsView.as_view(), name='membership-payments'),
+
+    # President & Admin endpoints
+    path('api/admin/pending-accounts/', PendingAccountsView.as_view(), name='pending-accounts'),
+    path('api/admin/approve-account/<int:user_id>/', ApproveAccountView.as_view(), name='approve-account'),
+    path('api/admin/assign-president/', AssignPresidentView.as_view(), name='assign-president'),
+    path('api/admin/mandates/', MandateManagementView.as_view(), name='mandates-management'),
+    path('api/admin/members/<int:member_id>/transfer-alumni/', TransferMemberToAlumniView.as_view(), name='transfer-alumni'),
+    path('api/admin/passport-alerts/', PassportAlertsView.as_view(), name='passport-alerts'),
+
+    path('api/', include(router.urls)),
+    path('api/marketplace/', include('marketplace.urls')),
+    path('api/', include('communications.urls')),
+    path('api/', include('census.urls')),
+    path('api/gallery/', include('gallery.urls')),
+    path('api/chatbot/', include('chatbot.urls')),
+    path('api/', include('content.urls')),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+# Public gallery/member media are included in the Render image and served by Django.
+# A durable object store or persistent disk should be added later for newly uploaded files.
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+# Protected presidency database explorer and management-command endpoints.
+from core.database_console import DatabaseHealthView, DatabaseRecordsView, DatabaseSchemaView, PassportReminderCommandView
+
+urlpatterns += [
+    path('_app/health', DatabaseHealthView.as_view(), name='app-health'),
+    path('api/admin/database/', DatabaseSchemaView.as_view(), name='admin-database-schema'),
+    path('api/admin/database/commands/passport-reminders/', PassportReminderCommandView.as_view(), name='admin-passport-reminders-command'),
+    path('api/admin/database/<str:model_name>/', DatabaseRecordsView.as_view(), name='admin-database-records'),
+    path('api/admin/database/<str:model_name>/<int:pk>/', DatabaseRecordsView.as_view(), name='admin-database-record-detail'),
+]
+
+from core.views import AuthProviderConfigView
+urlpatterns += [
+    path('api/auth/providers/', AuthProviderConfigView.as_view(), name='auth-providers'),
+]

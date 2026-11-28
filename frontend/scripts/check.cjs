@@ -1,0 +1,12 @@
+const fs = require('fs');
+const path = require('path');
+const p = path.join(__dirname, '..', 'src', 'pages', 'FacultiesPage.tsx');
+const c = fs.readFileSync(p, 'utf8');
+const re = /description: '((?:[^'\\]|\\.)*)'/g;
+let i = 0;
+let m;
+while ((m = re.exec(c)) !== null) i++;
+console.log('description matches:', i);
+console.log('has useTranslation:', c.includes('useTranslation'));
+console.log('has modal.t:', c.includes('faculties.modal.'));
+console.log('has facultyTypes label:', c.includes('facultyTypes.find'));
