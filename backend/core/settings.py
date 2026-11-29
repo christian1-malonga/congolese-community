@@ -177,7 +177,7 @@ if DEBUG:
     SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-local-development-only-change-me')
 else:
     SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
-    if not SECRET_KEY or len(SECRET_KEY) < 50:
+    if not SECRET_KEY or len(SECRET_KEY) < 32:
         raise RuntimeError('DJANGO_SECRET_KEY must be set to a strong value in production.')
 
 _default_hosts = 'localhost,127.0.0.1' if DEBUG else ''
@@ -211,8 +211,8 @@ if DEBUG:
     SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get('SECRET_KEY') or 'django-insecure-local-development-only-change-me'
 else:
     SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
-    if len(SECRET_KEY) < 50:
-        raise RuntimeError('DJANGO_SECRET_KEY must contain at least 50 characters in a managed/production runtime.')
+    if len(SECRET_KEY) < 32:
+        raise RuntimeError('DJANGO_SECRET_KEY must contain at least 32 characters in a managed/production runtime.')
 
 _allowed_host_value = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '*')
 ALLOWED_HOSTS = [value.strip() for value in _allowed_host_value.split(',') if value.strip()] or ['*']
