@@ -52,6 +52,8 @@ INSTALLED_APPS = [
     'census',
     'gallery',
     'chatbot',
+    'content',
+    'core',
 ]
 
 MIDDLEWARE = [
@@ -66,8 +68,9 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:8080').split(',')
+CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:8080,http://localhost:5173').split(',')
 CORS_ALLOW_ALL_ORIGINS = DEBUG
+CORS_ALLOW_CREDENTIALS = True
 
 ROOT_URLCONF = 'core.urls'
 
@@ -122,7 +125,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fr-fr'
 
 TIME_ZONE = 'UTC'
 
@@ -138,7 +141,6 @@ STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-import os
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -155,3 +157,107 @@ IMAGE_CROPPING_BACKEND_PARAMS = {}
 IMAGE_CROPPING_JQUERY_URL = "https://code.jquery.com/jquery-3.6.0.min.js"
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Email (contact form)
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'neucongoleseassociation@gmail.com')
+CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', 'neucongoleseassociation@gmail.com')
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
+
+# Environment-aware production hardening.
+_existing_debug = globals().get('DEBUG', True)
+DEBUG = os.environ.get('DJANGO_DEBUG', os.environ.get('DEBUG', str(_existing_debug))).lower() in {'1', 'true', 'yes', 'on'}
+if DEBUG:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-local-development-only-change-me')
+else:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+    if not SECRET_KEY or len(SECRET_KEY) < 32:
+        raise RuntimeError('DJANGO_SECRET_KEY must be set to a strong value in production.')
+
+_default_hosts = 'localhost,127.0.0.1' if DEBUG else ''
+ALLOWED_HOSTS = [value.strip() for value in os.environ.get('DJANGO_ALLOWED_HOSTS', _default_hosts).split(',') if value.strip()]
+if not DEBUG and not ALLOWED_HOSTS:
+    raise RuntimeError('DJANGO_ALLOWED_HOSTS must be set in production.')
+
+CORS_ALLOWED_ORIGINS = [value.strip().rstrip('/') for value in os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://localhost:8080,http://localhost:8081,http://127.0.0.1:8081' if DEBUG else '').split(',') if value.strip()]
+CSRF_TRUSTED_ORIGINS = [value.strip().rstrip('/') for value in os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173,http://localhost:8080,http://localhost:8081,http://127.0.0.1:8081').split(',') if value.strip()]
+SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', str(not DEBUG)).lower() in {'1', 'true', 'yes', 'on'}
+SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get('SECURE_HSTS_INCLUDE_SUBDOMAINS', str(not DEBUG)).lower() in {'1', 'true', 'yes', 'on'}
+SECURE_HSTS_PRELOAD = os.environ.get('SECURE_HSTS_PRELOAD', str(not DEBUG)).lower() in {'1', 'true', 'yes', 'on'}
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'same-origin'
+
+
+# Presidency portal deployment hardening and durable file storage.
+# Local .env overrides are respected; managed runtimes default to DEBUG off.
+_managed_runtime = bool(os.environ.get('MANUS_PROJECT_ID')) or os.environ.get('DATABASE_URL', '').startswith(('mysql://', 'mysql+pymysql://'))
+_debug_override = os.environ.get('DJANGO_DEBUG', os.environ.get('DEBUG'))
+if _debug_override is not None:
+    DEBUG = _debug_override.strip().lower() in {'1', 'true', 'yes', 'on'}
+else:
+    DEBUG = False if _managed_runtime else bool(globals().get('_existing_debug', True))
+
+if DEBUG:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get('SECRET_KEY') or 'django-insecure-local-development-only-change-me'
+else:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+    if len(SECRET_KEY) < 32:
+        raise RuntimeError('DJANGO_SECRET_KEY must contain at least 32 characters in a managed/production runtime.')
+
+_allowed_host_value = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '*')
+ALLOWED_HOSTS = [value.strip() for value in _allowed_host_value.split(',') if value.strip()] or ['*']
+CORS_ALLOW_CREDENTIALS = True
+_csrf_origins = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', os.environ.get('CSRF_TRUSTED_ORIGINS', ''))
+CSRF_TRUSTED_ORIGINS = [value.strip().rstrip('/') for value in _csrf_origins.split(',') if value.strip()]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'False').strip().lower() in {'1', 'true', 'yes', 'on'}
+SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_HSTS_PRELOAD = not DEBUG
+_secure_browser_cookies = _managed_runtime or not DEBUG
+SESSION_COOKIE_SECURE = _secure_browser_cookies
+CSRF_COOKIE_SECURE = _secure_browser_cookies
+SESSION_COOKIE_SAMESITE = 'None' if _secure_browser_cookies else 'Lax'
+CSRF_COOKIE_SAMESITE = 'None' if _secure_browser_cookies else 'Lax'
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = os.environ.get('X_FRAME_OPTIONS', 'SAMEORIGIN')
+SECURE_REFERRER_POLICY = 'same-origin'
+
+# The platform DSN is MySQL-compatible. Require encrypted DB transport and verify its server
+# certificate using the container's system trust bundle; preserve any explicit DSN options.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'core.authentication.CsrfEnforcedSessionAuthentication',
+    ],
+}
+
+if DATABASES['default']['ENGINE'].endswith('.mysql'):
+    _mysql_options = DATABASES['default'].setdefault('OPTIONS', {})
+    _mysql_options.setdefault('ssl', {'ca': '/etc/ssl/certs/ca-certificates.crt'})
+
+# Use the platform's durable object store only when both runtime credentials are present.
+# Plain local development falls back to the project's normal MEDIA_ROOT.
+if os.environ.get('MANUS_API_URL') and os.environ.get('MANUS_API_KEY'):
+    STORAGES = {
+        'default': {'BACKEND': 'core.storage_backends.ManusObjectStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    }
+else:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    }
+MEDIA_UPLOAD_MAX_BYTES = 20 * 1024 * 1024
