@@ -840,7 +840,7 @@ const ChangeFormScreen = ({ app, model, pk, nav, appName }: { app: string; model
         {readOnly ? (
           <Button variant="outline" onClick={() => nav({ type: 'changelist', app, model, qs: '' })}>Fermer</Button>
         ) : (
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
             {form.perms.add && <Button type="button" variant="outline" disabled={saving} onClick={() => save('add')}>Enregistrer et ajouter un nouveau</Button>}
             <Button type="button" variant="outline" disabled={saving} onClick={() => save('continue')}>Enregistrer et continuer les modifications</Button>
             <Button type="button" variant="hero" disabled={saving} onClick={() => save('list')}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Enregistrer'}</Button>

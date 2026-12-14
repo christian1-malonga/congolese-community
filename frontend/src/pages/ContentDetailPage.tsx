@@ -98,8 +98,8 @@ export default function ContentDetailPage({ kind }: Props) {
   const event = kind === "event" && content ? content as Event : null;
   const title = content?.title?.trim() || "";
   const description = kind === "news"
-    ? "Stay informed about the life and progress of our community."
-    : "Discover the meetings and activities that bring our community together.";
+    ? t("news.hero.description")
+    : t("events.hero.description");
   const body = article?.content || event?.description || "";
   const source = content && (content.image_url || content.image);
   const image = source ? getMediaUrl(source) : null;
@@ -150,7 +150,7 @@ export default function ContentDetailPage({ kind }: Props) {
                 ) : registration?.registered ? (
                   <div className="mt-3 space-y-3">
                     <p className="rounded-xl bg-[#e8f7ee] p-3 text-sm font-semibold text-[#176b3a]">Vous êtes inscrit(e) à cet événement.</p>
-                    <button type="button" onClick={cancelRegistration} disabled={registrationLoading} className="text-sm font-semibold text-[#b4232d] underline disabled:opacity-50">Annuler mon inscription</button>
+                    {registration.registration && <button type="button" onClick={cancelRegistration} disabled={registrationLoading} className="text-sm font-semibold text-[#b4232d] underline disabled:opacity-50">Annuler mon inscription</button>}
                   </div>
                 ) : (
                   <>

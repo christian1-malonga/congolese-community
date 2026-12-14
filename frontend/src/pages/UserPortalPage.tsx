@@ -186,7 +186,7 @@ export const UserPortalPage = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
       {/* Sidebar Navigation */}
-      <aside className={cn('relative flex w-full shrink-0 flex-col overflow-hidden border-r border-white/10 bg-[var(--gradient-hero)] text-primary-foreground transition-all duration-300 md:min-h-screen', isSidebarOpen ? 'p-6 md:w-64' : 'max-h-20 p-3 md:w-[76px] md:p-3')}>
+      <aside className={cn('relative flex w-full shrink-0 flex-col overflow-hidden border-r border-white/10 bg-hero text-primary-foreground transition-all duration-300 md:min-h-screen', isSidebarOpen ? 'p-6 md:w-64' : 'max-h-20 p-3 md:w-[76px] md:p-3')}>
         <div className="space-y-6">
           <div className={cn('flex items-center gap-3', isSidebarOpen ? 'px-2' : 'justify-center')}>
             <img src={neuCaLogo} alt="Logo NEUCA" className="h-11 w-11 rounded-full bg-white object-contain p-1 shadow-md" />
@@ -353,7 +353,7 @@ export const UserPortalPage = () => {
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground uppercase font-semibold">Statut Recensement</p>
-                    <p className="text-lg font-bold text-foreground capitalize">{census?.status || 'Validé'}</p>
+                    <p className="text-lg font-bold text-foreground capitalize">{census ? (census.status || 'Validé') : 'Non renseigné'}</p>
                   </div>
                 </div>
               </Card>

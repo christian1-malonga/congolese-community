@@ -72,7 +72,7 @@ export const Navbar = () => {
                         </Link>
 
                         {/* Desktop Navigation */}
-                        <div className="hidden lg:flex items-center gap-1">
+                        <div className="hidden xl:flex items-center gap-1">
                             {allNavLinks.map((link) => {
                                 if (link.variant === 'hero') {
                                     return (
@@ -87,7 +87,7 @@ export const Navbar = () => {
                                     <Link
                                         key={link.path}
                                         to={link.path}
-                                        className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-lg ${location.pathname === link.path
+                                        className={`relative whitespace-nowrap px-3 py-2 text-sm font-medium transition-colors duration-200 rounded-lg ${location.pathname === link.path
                                                 ? (isDarkHeader ? 'text-congo-yellow' : 'text-congo-blue')
                                                 : (isDarkHeader ? 'text-primary-foreground/80 hover:text-primary-foreground hover:bg-white/10' : 'text-foreground/80 hover:text-foreground hover:bg-accent')
                                             }`}
@@ -108,7 +108,7 @@ export const Navbar = () => {
                         {/* Mobile Menu Button */}
                         <button
                             onClick={() => setIsOpen(!isOpen)}
-                            className={`lg:hidden p-2 rounded-lg transition-colors ${isDarkHeader ? 'hover:bg-white/10' : 'hover:bg-accent'}`}
+                            className={`xl:hidden p-2 rounded-lg transition-colors ${isDarkHeader ? 'hover:bg-white/10' : 'hover:bg-accent'}`}
                             aria-label={t('navbar.menu')}
                         >
                             {isOpen ? (
@@ -127,7 +127,7 @@ export const Navbar = () => {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            className="lg:hidden bg-card border-t border-border overflow-hidden"
+                            className="xl:hidden bg-card border-t border-border overflow-hidden"
                         >
                             <div className="section-container py-4 space-y-1">
                                 {allNavLinks.map((link, index) => (
