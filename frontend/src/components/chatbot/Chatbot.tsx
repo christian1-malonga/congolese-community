@@ -98,7 +98,7 @@ export function Chatbot() {
       {/* The floating launcher is intentionally unchanged. */}
       <motion.div
         key="chatbot-button"
-        className="fixed bottom-4 right-4 z-[1000] h-16 w-16 cursor-pointer sm:bottom-6 sm:right-6"
+        className={`fixed bottom-4 right-4 z-[1000] h-16 w-16 cursor-pointer sm:bottom-6 sm:right-6 ${isOpen ? 'hidden sm:block' : ''}`}
         onClick={() => setIsOpen((previous) => !previous)}
         aria-label={t("chatbot.open")}
         animate={isOpen ? { rotate: 360 } : { rotate: 0 }}

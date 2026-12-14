@@ -7,6 +7,7 @@ from rest_framework.routers import DefaultRouter
 from core.views import (
     RegisterView, CsrfTokenView, LoginView, GoogleAuthView, LogoutView, MeView,
     PendingAccountsView, ApproveAccountView, AssignPresidentView, MembershipPaymentsView,
+    MandateDetailView,
     MandateManagementView, TransferMemberToAlumniView, PassportAlertsView,
     CensusAdminViewSet, NotificationListView
 )
@@ -32,6 +33,7 @@ urlpatterns = [
     path('api/admin/approve-account/<int:user_id>/', ApproveAccountView.as_view(), name='approve-account'),
     path('api/admin/assign-president/', AssignPresidentView.as_view(), name='assign-president'),
     path('api/admin/mandates/', MandateManagementView.as_view(), name='mandates-management'),
+    path('api/admin/mandates/<int:mandate_id>/', MandateDetailView.as_view(), name='mandate-detail'),
     path('api/admin/members/<int:member_id>/transfer-alumni/', TransferMemberToAlumniView.as_view(), name='transfer-alumni'),
     path('api/admin/passport-alerts/', PassportAlertsView.as_view(), name='passport-alerts'),
 

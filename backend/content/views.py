@@ -43,7 +43,10 @@ class ApprovedMemberPermission(permissions.BasePermission):
             profile = UserProfile.objects.get(user=request.user)
         except UserProfile.DoesNotExist:
             return False
-        return profile.approval_status == 'approved' and profile.census_record_id is not None
+        # Managers publish this content, so they can read it without a census record of their own.
+        return profile.approval_status == 'approved' and (
+            profile.census_record_id is not None or profile.role in {'president', 'admin'}
+        )
 
 
 class EventViewSet(viewsets.ModelViewSet):
@@ -179,6 +182,17 @@ class MemberViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]
+
+    def _save(self, serializer):
+        mandate = serializer.validated_data.get('mandate', getattr(serializer.instance, 'mandate', None))
+        values = {'academic_year': mandate.academic_year} if mandate else {}
+        if serializer.instance is None and 'is_active' not in self.request.data:
+            # Multipart forms turn a missing checkbox into False, which would hide the new member.
+            values['is_active'] = True
+        serializer.save(**values)
+
+    perform_create = _save
+    perform_update = _save
 
     def destroy(self, request, *args, **kwargs):
         member = self.get_object()

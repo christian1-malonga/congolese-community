@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Database, FilePlus2, RefreshCw, Search, ShieldCheck, TerminalSquare } from 'lucide-react';
+import { Activity, AlertTriangle, ChevronLeft, ChevronRight, FilePlus2, RefreshCw, Search, ShieldCheck, TerminalSquare } from 'lucide-react';
 import {
   createDatabaseRecord,
   deleteDatabaseRecord,
@@ -257,22 +257,17 @@ const DatabaseExplorer = () => {
 
   return (
     <section className="space-y-6">
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div><div className="mb-2 flex items-center gap-2"><Database className="h-6 w-6 text-primary" /><Badge variant="outline">Schéma en direct</Badge></div><h2 className="text-2xl font-heading font-bold">Base de données et commandes</h2><p className="mt-1 max-w-3xl text-sm text-muted-foreground">Catalogue généré à partir des modèles et tables réellement installés dans Django. Les validations et règles métier restent appliquées côté serveur.</p></div>
-        <Button variant="outline" onClick={() => { void loadSchema(); void loadRecords(); }}><RefreshCw className="mr-2 h-4 w-4" />Actualiser</Button>
-      </header>
-
-      <div className="grid gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
         <Card className="h-fit overflow-hidden border-border/60">
-          <div className="border-b p-4"><div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Tables réelles</h3><Badge variant="secondary">{schema.tables.length}</Badge></div><div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={tableFilter} onChange={(event) => setTableFilter(event.target.value)} placeholder="Filtrer les tables…" className="pl-9" /></div></div>
+          <div className="border-b p-4"><div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Tables réelles</h3><div className="flex items-center gap-2"><Badge variant="secondary">{schema.tables.length}</Badge><Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Actualiser" onClick={() => { void loadSchema(); void loadRecords(); }}><RefreshCw className="h-4 w-4" /></Button></div></div><div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={tableFilter} onChange={(event) => setTableFilter(event.target.value)} placeholder="Filtrer les tables…" className="pl-9" /></div></div>
           <div className="max-h-[560px] divide-y overflow-y-auto">{visibleTables.map((table) => <button key={table.table} type="button" onClick={() => selectTable(table)} className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60 ${table.model_slug === selectedTableName ? 'bg-primary/5' : ''}`}><span className="min-w-0"><span className="block truncate text-sm font-medium">{table.table}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{table.model ?? table.category}</span></span><span className="flex shrink-0 items-center gap-1"><Badge variant={table.category === 'application' ? 'default' : 'outline'} className="text-[10px]">{table.fields.length}</Badge></span></button>)}{visibleTables.length === 0 && <p className="p-5 text-sm text-muted-foreground">Aucune table correspondante.</p>}</div>
           <div className="border-t bg-muted/30 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mr-1 inline h-4 w-4 text-emerald-600" />{schema.application_models} modèles applicatifs répertoriés. Les comptes, mots de passe, sessions et tables système ne donnent jamais accès à une console SQL.</div>
         </Card>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {selectedTable ? <Card className="border-border/60 p-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start"><div><div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold">{selectedTable.table}</h3><Badge variant="outline">{selectedTable.category}</Badge>{selectedTable.app && <Badge variant="secondary">{selectedTable.app}</Badge>}</div><p className="mt-1 text-sm text-muted-foreground">{selectedTable.model ?? 'Table interne'} · {selectedTable.fields.length} champ(s) · {selectedTable.operations.length ? selectedTable.operations.join(' · ') : 'Schéma seulement'}</p></div>{writable && <Button onClick={beginCreate}><FilePlus2 className="mr-2 h-4 w-4" />Nouveau</Button>}</div>
-            <div className="mt-4 flex flex-wrap gap-2">{selectedTable.fields.map((field) => <span key={field.name} title={field.help_text} className="rounded-md border bg-background px-2 py-1 text-xs"><span className="font-medium">{field.name}</span><span className="ml-1 text-muted-foreground">{field.type}{field.relation ? ` → ${field.relation}` : ''}{field.sensitive ? ' · protégé' : ''}</span></span>)}</div>
+            <div className="mt-4 flex flex-wrap gap-2">{selectedTable.fields.map((field) => <span key={field.name} title={field.help_text} className="max-w-full break-all rounded-md border bg-background px-2 py-1 text-xs"><span className="font-medium">{field.name}</span><span className="ml-1 text-muted-foreground">{field.type}{field.relation ? ` → ${field.relation}` : ''}{field.sensitive ? ' · protégé' : ''}</span></span>)}</div>
             {selectedTable.operations.includes('use-existing-presidency-workflow') && <p className="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Les lignes de cette table s’administrent par les workflows sécurisés existants (comptes, notifications ou cotisations), et ne sont pas modifiables en SQL libre.</p>}
             {!selectedTable.operations.includes('list') && !selectedTable.operations.includes('use-existing-presidency-workflow') && <p className="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Cette table est inventoriée dans son schéma réel, mais ses lignes système ne sont pas exposées au navigateur.</p>}
           </Card> : <Card className="p-8 text-sm text-muted-foreground">Sélectionnez une table pour inspecter son schéma et les opérations autorisées.</Card>}

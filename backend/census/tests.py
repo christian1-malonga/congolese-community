@@ -112,12 +112,17 @@ class CensusDataApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('city_of_residence', response.data)
 
+    def test_location_is_optional(self):
+        payload = self.valid_payload(latitude=None, longitude=None)
+        response = self.client.post(reverse('census-create'), payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+
     def test_every_common_required_field_is_rejected_when_missing(self):
         required_fields = (
             'first_name', 'last_name', 'post_name', 'gender', 'place_of_birth',
             'date_of_birth', 'home_country_residence', 'street_name', 'building_name',
-            'apartment_number', 'door_number', 'city_of_residence', 'latitude',
-            'longitude', 'email', 'phone_number', 'whatsapp_number', 'field_of_study',
+            'apartment_number', 'door_number', 'city_of_residence',
+            'email', 'phone_number', 'whatsapp_number', 'field_of_study',
             'year_of_arrival', 'passport_number', 'passport_expiration_date',
             'father_name', 'father_phone', 'mother_name', 'mother_phone',
         )

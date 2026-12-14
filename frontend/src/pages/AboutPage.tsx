@@ -99,7 +99,7 @@ export const AboutPage = () => {
       {/* Mission Section */}
       <section className="py-16 lg:py-24">
         <div className="section-container">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -138,7 +138,7 @@ export const AboutPage = () => {
       {/* President Section */}
       <section className="bg-secondary/30 py-16 lg:py-24">
         <div className="section-container">
-          <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -181,7 +181,7 @@ export const AboutPage = () => {
                 <p className="text-sm text-muted-foreground">{t('about_page.president_section.role')}</p>
               </div>
               <Link to="/committee">
-                <Button variant="hero" size="lg">{t('about_page.president_section.button')}</Button>
+                <Button variant="hero" size="lg" className="h-auto min-h-11 whitespace-normal py-2">{t('about_page.president_section.button')}</Button>
               </Link>
             </motion.div>
           </div>

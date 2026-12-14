@@ -24,6 +24,10 @@ class UserProfile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     debt_reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    dues_start_date = models.DateField(
+        null=True, blank=True, verbose_name='Cotise depuis',
+        help_text="Premier mois de cotisation dû. Vide : mois de création du compte.",
+    )
 
     class Meta:
         app_label = 'core'
