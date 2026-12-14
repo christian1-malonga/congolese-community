@@ -360,16 +360,3 @@ class PassportReminderCommandView(APIView):
             'action': action,
             'output': output.getvalue().strip(),
         })
-
-
-class DatabaseHealthView(APIView):
-    authentication_classes = []
-    permission_classes = [permissions.AllowAny]
-
-    def get(self, request):
-        from django.db import connection
-
-        with connection.cursor() as cursor:
-            cursor.execute('SELECT 1')
-            cursor.fetchone()
-        return Response({'status': 'ok'})

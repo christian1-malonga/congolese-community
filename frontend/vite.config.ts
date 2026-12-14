@@ -11,13 +11,6 @@ export default defineConfig(({ mode }) => ({
     proxy: Object.fromEntries(['/api', '/media'].map((prefix) => [prefix, {
       target: 'http://127.0.0.1:8000',
       changeOrigin: false,
-      configure: (proxy) => proxy.on('proxyReq', (proxyRequest, request) => {
-        const forwarded = request.headers['x-forwarded-proto'];
-        const protocol = (Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(',')[0])?.trim()
-          || request.headers.origin?.split('://')[0]
-          || 'http';
-        proxyRequest.setHeader('X-Forwarded-Proto', protocol);
-      }),
     }])),
   },
   plugins: [react()].filter(Boolean),

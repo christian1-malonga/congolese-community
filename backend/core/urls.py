@@ -47,16 +47,14 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
-# Public gallery/member media are included in the Render image and served by Django.
-# A durable object store or persistent disk should be added later for newly uploaded files.
+# Uploaded media is served from the local MEDIA_ROOT folder (DEBUG only).
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 
 # Protected presidency database explorer and management-command endpoints.
-from core.database_console import DatabaseHealthView, DatabaseRecordsView, DatabaseSchemaView, PassportReminderCommandView
+from core.database_console import DatabaseRecordsView, DatabaseSchemaView, PassportReminderCommandView
 
 urlpatterns += [
-    path('_app/health', DatabaseHealthView.as_view(), name='app-health'),
     path('api/admin/database/', DatabaseSchemaView.as_view(), name='admin-database-schema'),
     path('api/admin/database/commands/passport-reminders/', PassportReminderCommandView.as_view(), name='admin-passport-reminders-command'),
     path('api/admin/database/<str:model_name>/', DatabaseRecordsView.as_view(), name='admin-database-records'),
