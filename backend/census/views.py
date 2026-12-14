@@ -9,5 +9,7 @@ class CensusDataCreateView(generics.CreateAPIView):
     throttle_scope = 'census'
 
     def perform_create(self, serializer):
-        user = self.request.user if self.request.user.is_authenticated else None
-        serializer.save(user=user)
+        # Imported here because core.views already depends on this app.
+        from core.views import save_census_for
+
+        save_census_for(serializer, self.request.user)

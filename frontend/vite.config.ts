@@ -5,8 +5,10 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // Loaded on demand; prepared at startup so the first PDF works in development.
+  optimizeDeps: { include: ['jspdf'] },
   server: {
-    host: "::",
+    host: "localhost",
     port: 8080,
     proxy: Object.fromEntries(['/api', '/media'].map((prefix) => [prefix, {
       target: 'http://127.0.0.1:8000',
@@ -31,6 +33,8 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
           if (/(^|\/node_modules\/)(react|react-dom|react-router|react-router-dom|scheduler|use-sync-external-store)(\/|$)/.test(id)) return 'react-vendor';
+          // Loaded only when a member asks for a PDF.
+          if (/node_modules\/(jspdf|fflate|fast-png|iobuffer|pako|html2canvas|canvg|dompurify|core-js|rgbcolor|stackblur-canvas|svg-pathdata|raf|performance-now|regenerator-runtime)\//.test(id)) return undefined;
           if (/framer-motion/.test(id)) return 'motion-vendor';
           if (/recharts|d3-/.test(id)) return 'charts-vendor';
           if (/react-icons|lucide-react/.test(id)) return 'icons-vendor';

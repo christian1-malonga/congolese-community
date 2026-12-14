@@ -65,7 +65,7 @@ const Spinner = ({ label = 'Chargement…' }: { label?: string }) => (
 );
 
 const Panel = ({ className, children }: { className?: string; children: React.ReactNode }) => (
-  <div className={cn('overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[var(--shadow-card)]', className)}>{children}</div>
+  <div className={cn('overflow-hidden rounded-xl bg-card shadow-[var(--shadow-card)]', className)}>{children}</div>
 );
 
 const PanelHeader = ({ title, children }: { title: React.ReactNode; children?: React.ReactNode }) => (
@@ -230,7 +230,7 @@ const IndexScreen = ({ nav }: { nav: Nav }) => {
   if (error) return <Panel className="p-8 text-center text-sm text-congo-red">{error}</Panel>;
   if (!data) return <Spinner />;
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-5">
         {data.app_list.length === 0 && <Panel className="p-8 text-center text-sm text-muted-foreground">Vous n'avez la permission de voir aucune table.</Panel>}
         {data.app_list.map((app) => (
@@ -978,17 +978,7 @@ export const AdminSite = () => {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl bg-hero p-6 text-white shadow-[var(--shadow-xl)] md:p-8">
-        <div className="absolute inset-x-0 top-0 congo-stripe" />
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-congo-yellow">Administration du site</p>
-            <h1 className="mt-1 font-heading text-2xl font-bold md:text-3xl">Toutes les tables de l’administration Django</h1>
-            <p className="mt-1 max-w-2xl text-sm text-white/75">Mêmes tables, colonnes, filtres, recherches, actions, formulaires et historique que l’administration Django — avec le design du site.</p>
-          </div>
-          {view.type !== 'index' && <Button variant="hero-outline" className="gap-2 self-start" onClick={() => nav({ type: 'index' })}><Database className="h-4 w-4" /> Toutes les tables</Button>}
-        </div>
-      </div>
+      {view.type !== 'index' && <Button variant="outline" className="gap-2 shadow-[var(--shadow-card)]" onClick={() => nav({ type: 'index' })}><Database className="h-4 w-4" /> Toutes les tables</Button>}
 
       {view.type === 'index' && <IndexScreen nav={nav} />}
       {view.type === 'changelist' && <ChangeListScreen key={`${view.app}.${view.model}`} app={view.app} model={view.model} qs={view.qs} nav={nav} appName={appName} />}

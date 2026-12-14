@@ -11,6 +11,13 @@ import { User, Home, BookOpen, Heart, CheckCircle2, ArrowRight, ArrowLeft, Shiel
 import api from '../api/api';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '../components/ui/card';
+import { isAxiosError } from 'axios';
+import { fetchCurrentUser } from '../api/api';
+import { CensusDetails } from '../components/portal/CensusDetails';
+import { CensusPdfButtons } from '../components/portal/CensusPdfButtons';
+import { censusSections, passportDaysLeft } from '../components/portal/censusFields';
+import { formatDate } from '../components/portal/labels';
+import type { CensusData, User as Account } from '../types';
 
 const MONTHS_FR = [
   { value: '01', label: 'Janvier' },
@@ -107,7 +114,8 @@ const DateSelector = ({
 const CensusPage = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [savedCensus, setSavedCensus] = useState<CensusData | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -148,6 +156,16 @@ const CensusPage = () => {
     mother_name: '',
     mother_phone: '',
   });
+
+  useEffect(() => {
+    fetchCurrentUser().then(({ user }) => {
+      setAccount(user);
+      if (user?.email) setFormData((previous) => ({ ...previous, email: previous.email || user.email }));
+    }).catch(() => undefined);
+  }, []);
+
+  // Merges into the latest state, so a phone filling several fields at once loses nothing.
+  const updateForm = (values: Partial<typeof formData>) => setFormData((previous) => ({ ...previous, ...values }));
 
   const handleStatusChange = (status: 'student' | 'worker') => {
     setFormData((previous) => ({ ...previous, status }));
@@ -198,7 +216,7 @@ const CensusPage = () => {
           && isCompleteDate(formData.date_of_birth)
           && (formData.status !== 'student' || hasValue(formData.student_number));
       case 2:
-        return [formData.home_country_residence, formData.street_name, formData.building_name, formData.apartment_number, formData.door_number, formData.city_of_residence, formData.phone_number, formData.whatsapp_number, formData.latitude, formData.longitude].every(hasValue)
+        return [formData.home_country_residence, formData.street_name, formData.building_name, formData.apartment_number, formData.door_number, formData.city_of_residence, formData.phone_number, formData.whatsapp_number].every(hasValue)
           && hasValue(formData.email)
           && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
       case 3:
@@ -286,14 +304,19 @@ const CensusPage = () => {
     };
 
     try {
-      await api.post('/api/censusdata/', dataToSend);
-      setIsSuccess(true);
+      const response = await api.post<CensusData>('/api/censusdata/', dataToSend);
+      setSavedCensus(response.data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       console.error('Error submitting census data:', error);
+      const data: unknown = isAxiosError(error) && error.response?.status === 400 ? error.response.data : null;
+      const labels = Object.fromEntries(censusSections.flatMap((section) => section.fields.map(([field, label]) => [field, label])));
+      const problems = data && typeof data === 'object'
+        ? Object.entries(data).map(([field, message]) => `${labels[field] ?? field} : ${Array.isArray(message) ? message.join(' ') : message}`)
+        : [];
       toast({
         title: 'Échec de l\'enregistrement',
-        description: 'Une erreur s\'est produite lors de l\'enregistrement de vos données. Veuillez réessayer.',
+        description: problems.length ? problems.join(' ') : 'Une erreur s\'est produite lors de l\'enregistrement de vos données. Veuillez réessayer.',
         variant: 'destructive',
       });
     } finally {
@@ -301,23 +324,46 @@ const CensusPage = () => {
     }
   };
 
-  if (isSuccess) {
+  if (savedCensus) {
+    const daysLeft = passportDaysLeft(savedCensus.passport_expiration_date);
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-md w-full text-center">
-          <div className="bg-card p-10 rounded-3xl shadow-xl border border-border">
-            <div className="w-20 h-20 bg-congo-green/10 text-congo-green rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="w-12 h-12" />
+      <div className="min-h-screen bg-background px-4 py-10 md:py-16">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-4xl space-y-6">
+          <div className="rounded-xl bg-card p-6 text-center shadow-[var(--shadow-card)] md:p-10">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700">
+              <CheckCircle2 className="h-9 w-9" />
             </div>
-            <h2 className="text-3xl font-heading font-bold mb-4">Recensement Effectué !</h2>
-            <p className="text-muted-foreground mb-8">
-              Vos informations ont été enregistrées dans la base officielle de la Communauté Congolaise NEUCA. Vous pouvez dès à présent créer votre compte pour accéder au portail.
-            </p>
-            <Button className="w-full h-12 text-lg" onClick={() => (window.location.href = '/')}>
-              Retour à l'Accueil
-            </Button>
+            <h1 className="text-2xl md:text-3xl">Merci, {savedCensus.first_name}. Votre recensement est enregistré.</h1>
+            <p className="mx-auto mt-3 max-w-xl text-muted-foreground">Téléchargez votre fiche maintenant pour la garder sur votre téléphone ou l’imprimer.</p>
+            <CensusPdfButtons census={savedCensus} className="mt-6 justify-center" />
+            {savedCensus.passport_expiration_date && daysLeft !== null && (
+              <p className="mt-6 rounded-lg bg-accent/60 p-4 text-sm">
+                Votre passeport {daysLeft <= 0 ? 'a expiré' : 'expire'} le <strong>{formatDate(savedCensus.passport_expiration_date)}</strong>{daysLeft > 0 ? `, dans ${daysLeft} ${daysLeft === 1 ? 'jour' : 'jours'}` : ''}.
+              </p>
+            )}
+            <div className="mt-6 border-t border-border pt-6">
+              <p className="text-sm text-muted-foreground">{account ? 'Votre fiche est aussi dans votre espace membre.' : `Créez votre compte avec ${savedCensus.email} pour retrouver cette fiche et suivre vos cotisations.`}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <Button onClick={() => (window.location.href = account ? '/portal#recensement' : '/login#inscription')}>{account ? 'Ouvrir mon espace' : 'Créer mon compte'}</Button>
+                <Button variant="outline" onClick={() => (window.location.href = '/')}>Retour à l’accueil</Button>
+              </div>
+            </div>
           </div>
+          <CensusDetails census={savedCensus} />
         </motion.div>
+      </div>
+    );
+  }
+
+  if (account?.census_record) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-background p-4">
+        <div className="w-full max-w-lg rounded-xl bg-card p-6 text-center shadow-[var(--shadow-card)] md:p-10">
+          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" />
+          <h1 className="mt-4 text-2xl">Votre recensement est déjà fait</h1>
+          <p className="mt-2 text-muted-foreground">Consultez, modifiez ou téléchargez votre fiche depuis votre espace membre.</p>
+          <Button className="mt-6" onClick={() => (window.location.href = '/portal#recensement')}>Voir ma fiche</Button>
+        </div>
       </div>
     );
   }
@@ -343,7 +389,14 @@ const CensusPage = () => {
       <section className="py-16 lg:py-24 relative z-10 px-4">
         <div className="max-w-5xl mx-auto">
           {/* Stepper */}
-          <div className="bg-card/50 backdrop-blur-xl rounded-2xl p-6 mb-8 border border-border/50 shadow-lg overflow-x-auto no-scrollbar">
+          <div className="mb-6 rounded-xl border border-border/50 bg-card p-5 shadow-lg md:hidden">
+            <p className="text-sm text-muted-foreground">Étape {currentStep} sur {steps.length}</p>
+            <p className="font-heading text-lg font-bold">{steps[currentStep - 1].title}</p>
+            <div className="mt-3 flex gap-1.5">
+              {steps.map((step) => <span key={step.number} className={cn('h-1.5 flex-1 rounded-full', step.number <= currentStep ? 'bg-primary' : 'bg-muted')} />)}
+            </div>
+          </div>
+          <div className="hidden md:block bg-card/50 backdrop-blur-xl rounded-2xl p-6 mb-8 border border-border/50 shadow-lg overflow-x-auto no-scrollbar">
             <div className="flex justify-between items-center min-w-[600px] px-4">
               {steps.map((step, index) => (
                 <React.Fragment key={step.number}>
@@ -413,7 +466,7 @@ const CensusPage = () => {
                             className="h-11"
                             id="lastName"
                             value={formData.lastName}
-                            onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                            onChange={(e) => updateForm({ lastName: e.target.value })}
                             placeholder="Nom de famille"
                           />
                         </div>
@@ -423,7 +476,7 @@ const CensusPage = () => {
                               className="h-11"
                               id="postName"
                               value={formData.postName}
-                              onChange={(e) => setFormData({ ...formData, postName: e.target.value })}
+                              onChange={(e) => updateForm({ postName: e.target.value })}
                               placeholder="Post-nom"
                             />
                         </div>
@@ -433,7 +486,7 @@ const CensusPage = () => {
                             className="h-11"
                             id="firstName"
                             value={formData.firstName}
-                            onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                            onChange={(e) => updateForm({ firstName: e.target.value })}
                             placeholder="Prénom"
                           />
                         </div>
@@ -443,7 +496,7 @@ const CensusPage = () => {
                             className="h-11"
                             id="place_of_birth"
                             value={formData.place_of_birth}
-                            onChange={(e) => setFormData({ ...formData, place_of_birth: e.target.value })}
+                            onChange={(e) => updateForm({ place_of_birth: e.target.value })}
                             placeholder="Ex: Kinshasa, Lubumbashi..."
                           />
                         </div>
@@ -454,7 +507,7 @@ const CensusPage = () => {
                           <DateSelector
                             id="date_of_birth"
                             value={formData.date_of_birth}
-                            onChange={(val) => setFormData({ ...formData, date_of_birth: val })}
+                            onChange={(val) => updateForm({ date_of_birth: val })}
                             startYear={1950}
                             endYear={new Date().getFullYear()}
                           />
@@ -465,7 +518,7 @@ const CensusPage = () => {
                           <Label className="text-base font-bold">Genre <span className="text-congo-red">*</span></Label>
                           <RadioGroup
                             value={formData.gender}
-                            onValueChange={(val) => setFormData({ ...formData, gender: val })}
+                            onValueChange={(val) => updateForm({ gender: val })}
                             className="flex gap-8"
                           >
                             <div className="flex items-center space-x-2">
@@ -530,7 +583,7 @@ const CensusPage = () => {
                               id="student_number"
                               placeholder="Ex: 20234567"
                               value={formData.student_number}
-                              onChange={(e) => setFormData({ ...formData, student_number: e.target.value })}
+                              onChange={(e) => updateForm({ student_number: e.target.value })}
                             />
                           </div>
                         )}
@@ -554,7 +607,7 @@ const CensusPage = () => {
                             id="home_country_residence"
                             placeholder="Ex: Kinshasa, Gombe, Av. de la Justice N°12"
                             value={formData.home_country_residence}
-                            onChange={(e) => setFormData({ ...formData, home_country_residence: e.target.value })}
+                            onChange={(e) => updateForm({ home_country_residence: e.target.value })}
                           />
                         </div>
 
@@ -568,14 +621,14 @@ const CensusPage = () => {
                                 id="street_name"
                                 placeholder="Nom de l'avenue"
                                 value={formData.street_name}
-                                onChange={(e) => setFormData({ ...formData, street_name: e.target.value })}
+                                onChange={(e) => updateForm({ street_name: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="city_of_residence">Ville <span className="text-congo-red">*</span></Label>
                               <Select
                                 value={formData.city_of_residence}
-                                onValueChange={(val) => setFormData({ ...formData, city_of_residence: val })}
+                                onValueChange={(val) => updateForm({ city_of_residence: val })}
                               >
                                 <SelectTrigger className="h-11 bg-background">
                                   <SelectValue placeholder="Sélectionnez la ville" />
@@ -596,7 +649,7 @@ const CensusPage = () => {
                                 id="building_name"
                                 placeholder="Nom de la résidence / bâtiment"
                                 value={formData.building_name}
-                                onChange={(e) => setFormData({ ...formData, building_name: e.target.value })}
+                                onChange={(e) => updateForm({ building_name: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
@@ -606,7 +659,7 @@ const CensusPage = () => {
                                 id="apartment_number"
                                 placeholder="N° d’appartement"
                                 value={formData.apartment_number}
-                                onChange={(e) => setFormData({ ...formData, apartment_number: e.target.value })}
+                                onChange={(e) => updateForm({ apartment_number: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
@@ -616,7 +669,7 @@ const CensusPage = () => {
                                 id="door_number"
                                 placeholder="N° Appartement / Porte"
                                 value={formData.door_number}
-                                onChange={(e) => setFormData({ ...formData, door_number: e.target.value })}
+                                onChange={(e) => updateForm({ door_number: e.target.value })}
                               />
                             </div>
                           </div>
@@ -624,10 +677,10 @@ const CensusPage = () => {
 
                         {/* Optional Geolocation */}
                         <div className="md:col-span-2 p-4 bg-muted/40 rounded-xl border border-border/60 space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
                               <p className="text-sm font-bold flex items-center gap-2">
-                                <MapPin className="w-4 h-4 text-congo-red" />
+                                <MapPin className="w-4 h-4 shrink-0 text-congo-red" />
                                 Géolocalisation du domicile (Facultatif)
                               </p>
                               <p className="text-xs text-muted-foreground mt-0.5">
@@ -663,7 +716,7 @@ const CensusPage = () => {
                                 type="email"
                                 placeholder="exemple@gmail.com"
                                 value={formData.email}
-                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                onChange={(e) => updateForm({ email: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
@@ -674,7 +727,7 @@ const CensusPage = () => {
                                 type="tel"
                                 placeholder="+90 533 ..."
                                 value={formData.phone_number}
-                                onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
+                                onChange={(e) => updateForm({ phone_number: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
@@ -685,7 +738,7 @@ const CensusPage = () => {
                                 type="tel"
                                 placeholder="+243 ..."
                                 value={formData.whatsapp_number}
-                                onChange={(e) => setFormData({ ...formData, whatsapp_number: e.target.value })}
+                                onChange={(e) => updateForm({ whatsapp_number: e.target.value })}
                               />
                             </div>
                           </div>
@@ -716,7 +769,7 @@ const CensusPage = () => {
                                 id="faculty"
                                 placeholder="Ex: Faculté d'Ingénierie, Faculté de Médecine..."
                                 value={formData.faculty}
-                                onChange={(e) => setFormData({ ...formData, faculty: e.target.value })}
+                                onChange={(e) => updateForm({ faculty: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
@@ -726,7 +779,7 @@ const CensusPage = () => {
                                 id="department"
                                 placeholder="Ex: Genie Informatique, Pharmacie..."
                                 value={formData.department}
-                                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                onChange={(e) => updateForm({ department: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2 md:col-span-2">
@@ -736,7 +789,7 @@ const CensusPage = () => {
                                 id="level_of_study"
                                 placeholder="Ex: Licence (Bachelor) 2ème année, Master, Doctorat"
                                 value={formData.level_of_study}
-                                onChange={(e) => setFormData({ ...formData, level_of_study: e.target.value })}
+                                onChange={(e) => updateForm({ level_of_study: e.target.value })}
                               />
                             </div>
                           </>
@@ -748,7 +801,7 @@ const CensusPage = () => {
                               id="profession"
                               placeholder="Ex: Enseignant, Indépendant, Consultant, Employé..."
                               value={formData.profession}
-                              onChange={(e) => setFormData({ ...formData, profession: e.target.value })}
+                              onChange={(e) => updateForm({ profession: e.target.value })}
                             />
                           </div>
                         )}
@@ -759,7 +812,7 @@ const CensusPage = () => {
                           <DateSelector
                             id="year_of_arrival"
                             value={formData.year_of_arrival}
-                            onChange={(val) => setFormData({ ...formData, year_of_arrival: val })}
+                            onChange={(val) => updateForm({ year_of_arrival: val })}
                             startYear={1990}
                             endYear={new Date().getFullYear()}
                           />
@@ -776,7 +829,7 @@ const CensusPage = () => {
                                 id="passport_number"
                                 placeholder="Ex: OB1234567"
                                 value={formData.passport_number}
-                                onChange={(e) => setFormData({ ...formData, passport_number: e.target.value })}
+                                onChange={(e) => updateForm({ passport_number: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
@@ -784,7 +837,7 @@ const CensusPage = () => {
                               <DateSelector
                                 id="passport_expiration_date"
                                 value={formData.passport_expiration_date}
-                                onChange={(val) => setFormData({ ...formData, passport_expiration_date: val })}
+                                onChange={(val) => updateForm({ passport_expiration_date: val })}
                                 startYear={new Date().getFullYear()}
                                 endYear={new Date().getFullYear() + 15}
                               />
@@ -809,7 +862,7 @@ const CensusPage = () => {
                           <p className="text-sm text-muted-foreground">Avez-vous une condition médicale ou un traitement régulier ?</p>
                           <RadioGroup
                             value={formData.is_ill}
-                            onValueChange={(val) => setFormData({ ...formData, is_ill: val })}
+                            onValueChange={(val) => updateForm({ is_ill: val })}
                             className="flex gap-8"
                           >
                             <div className="flex items-center space-x-2">
@@ -828,7 +881,7 @@ const CensusPage = () => {
                                 <Label htmlFor="illness_type">Catégorie</Label>
                                 <Select
                                   value={formData.illness_type}
-                                  onValueChange={(val) => setFormData({ ...formData, illness_type: val })}
+                                  onValueChange={(val) => updateForm({ illness_type: val })}
                                 >
                                   <SelectTrigger className="h-11 bg-card">
                                     <SelectValue placeholder="Sélectionnez la catégorie" />
@@ -849,7 +902,7 @@ const CensusPage = () => {
                                     className="h-11 bg-card"
                                     id="other_illness"
                                     value={formData.other_illness}
-                                    onChange={(e) => setFormData({ ...formData, other_illness: e.target.value })}
+                                    onChange={(e) => updateForm({ other_illness: e.target.value })}
                                   />
                                 </div>
                               )}
@@ -868,7 +921,7 @@ const CensusPage = () => {
                                   className="h-11"
                                   id="father_name"
                                   value={formData.father_name}
-                                  onChange={(e) => setFormData({ ...formData, father_name: e.target.value })}
+                                  onChange={(e) => updateForm({ father_name: e.target.value })}
                                 />
                               </div>
                               <div className="space-y-2">
@@ -879,7 +932,7 @@ const CensusPage = () => {
                                   type="tel"
                                   placeholder="+243 ..."
                                   value={formData.father_phone}
-                                  onChange={(e) => setFormData({ ...formData, father_phone: e.target.value })}
+                                  onChange={(e) => updateForm({ father_phone: e.target.value })}
                                 />
                               </div>
                             </div>
@@ -890,7 +943,7 @@ const CensusPage = () => {
                                   className="h-11"
                                   id="mother_name"
                                   value={formData.mother_name}
-                                  onChange={(e) => setFormData({ ...formData, mother_name: e.target.value })}
+                                  onChange={(e) => updateForm({ mother_name: e.target.value })}
                                 />
                               </div>
                               <div className="space-y-2">
@@ -901,7 +954,7 @@ const CensusPage = () => {
                                   type="tel"
                                   placeholder="+243 ..."
                                   value={formData.mother_phone}
-                                  onChange={(e) => setFormData({ ...formData, mother_phone: e.target.value })}
+                                  onChange={(e) => updateForm({ mother_phone: e.target.value })}
                                 />
                               </div>
                             </div>
@@ -914,21 +967,21 @@ const CensusPage = () => {
               </AnimatePresence>
 
               {/* Actions Footer */}
-              <div className="flex items-center justify-between p-6 md:p-10 pt-0 border-t border-border/10 bg-muted/5">
+              <div className="flex flex-col-reverse gap-3 border-t border-border/10 bg-muted/5 p-6 sm:flex-row sm:items-center sm:justify-between md:p-10">
                 {currentStep > 1 ? (
-                  <Button type="button" variant="outline" size="lg" className="h-12 px-8" onClick={prevStep}>
+                  <Button type="button" variant="outline" size="lg" className="h-12 w-full px-8 sm:w-auto" onClick={prevStep}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Précédent
                   </Button>
                 ) : (
-                  <div />
+                  <div className="hidden sm:block" />
                 )}
 
                 <Button
                   type={currentStep === steps.length ? 'submit' : 'button'}
                   size="lg"
                   className={cn(
-                    'h-12 px-10 text-lg transition-all duration-300',
+                    'h-auto min-h-12 w-full whitespace-normal px-6 py-2 text-base transition-all duration-300 sm:w-auto sm:px-10 sm:text-lg',
                     currentStep === steps.length ? 'bg-congo-green hover:bg-congo-green/90' : ''
                   )}
                   onClick={currentStep < steps.length ? nextStep : undefined}

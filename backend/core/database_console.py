@@ -228,7 +228,11 @@ class DatabaseRecordsView(APIView):
             (DatabaseModelSerializer,),
             {'Meta': meta},
         )
-        return serializer_class(instance=instance, data=data, partial=partial, many=many, context=context or {})
+        options = {'instance': instance, 'partial': partial, 'many': many, 'context': context or {}}
+        # DRF requires validation as soon as `data` is passed, even when it is None.
+        if data is not None:
+            options['data'] = data
+        return serializer_class(**options)
 
     def get(self, request, model_name, pk=None):
         model, identity = self._context(model_name)

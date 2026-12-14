@@ -68,12 +68,13 @@ export const CommitteePage = () => {
 
   const currentMembers = members.filter((m) => m.is_current);
   const historicalMembers = members.filter((m) => !m.is_current);
-  const historicalGroups = historicalMembers.reduce<Record<string, MemberApi[]>>((acc, member) => {
+  const historicalGroups = historicalMembers.reduce<Record<string, { year: string; members: MemberApi[] }>>((acc, member) => {
     const year = member.academic_year || t('committee.historical.previous_mandate');
-    if (!acc[year]) acc[year] = [];
-    acc[year].push(member);
+    const key = member.mandate ? `mandate-${member.mandate}` : year;
+    (acc[key] ??= { year, members: [] }).members.push(member);
     return acc;
   }, {});
+  const historicalMandates = Object.entries(historicalGroups).sort(([, a], [, b]) => b.year.localeCompare(a.year));
 
   return (
     <div className="min-h-screen bg-background">
@@ -139,7 +140,7 @@ export const CommitteePage = () => {
       </section>
 
       {/* Historical Mandates Section */}
-      {Object.keys(historicalGroups).length > 0 && (
+      {historicalMandates.length > 0 && (
         <section className="py-16 lg:py-24 bg-secondary/20">
           <div className="section-container max-w-4xl">
             <div className="flex items-center gap-4 mb-12">
@@ -153,8 +154,8 @@ export const CommitteePage = () => {
             </div>
 
             <Accordion type="single" collapsible className="w-full space-y-4">
-              {Object.entries(historicalGroups).map(([year, groupMembers]) => (
-                <AccordionItem key={year} value={year} className="border border-border bg-card rounded-xl px-6">
+              {historicalMandates.map(([key, { year, members: groupMembers }]) => (
+                <AccordionItem key={key} value={key} className="border border-border bg-card rounded-xl px-6">
                   <AccordionTrigger className="hover:no-underline py-6">
                     <span className="text-xl font-bold font-heading">{t('committee.historical.mandate', { year })}</span>
                   </AccordionTrigger>

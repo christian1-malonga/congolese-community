@@ -2,7 +2,7 @@ import datetime
 import json
 import os
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from urllib.request import Request, urlopen
 
 from django.contrib.auth import authenticate, login, logout
@@ -53,6 +53,12 @@ def is_system_admin(user):
 
 def get_user_profile_data(user):
     profile = get_profile(user)
+    if not profile.census_record_id:
+        # Forms sent while signed in used to stay unattached to the account.
+        record = CensusData.objects.filter(user=user).first()
+        if record:
+            profile.census_record = record
+            profile.save(update_fields=['census_record', 'updated_at'])
     census_data = CensusDataSerializer(profile.census_record).data if profile.census_record else None
     return {
         'id': user.id,
@@ -268,93 +274,230 @@ class NotificationListView(APIView):
             for item in items
         ])
 
+    def post(self, request):
+        """Mark every notification of the signed-in user as read."""
+        if not request.user.is_authenticated:
+            return Response({'error': 'Non autorisé.'}, status=status.HTTP_401_UNAUTHORIZED)
+        Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+        return Response({'message': 'Notifications lues.'})
 
-def _membership_summary(user):
-    today = datetime.date.today().replace(day=1)
+
+MONTHLY_FEE = 200
+ALERT_AFTER_MONTHS = 3
+
+
+def _month_start(value):
+    return value.replace(day=1)
+
+
+def _shift_month(month, offset):
+    index = month.year * 12 + month.month - 1 + offset
+    return datetime.date(index // 12, index % 12 + 1, 1)
+
+
+def _dues(user, profile=None):
+    """Dues of one account, counted from the month the member started contributing.
+
+    The current month is payable but never counts as arrears, so a new member starts up to date.
+    """
+    profile = profile or get_profile(user)
+    current = _month_start(timezone.localdate())
+    start = _month_start(profile.dues_start_date or timezone.localtime(profile.created_at).date())
+    payments = list(MembershipPayment.objects.filter(user=user))
+    paid = {_month_start(payment.payment_month): payment.amount for payment in payments}
+
     months = []
-    cursor = today
-    for _ in range(12):
-        months.append(cursor)
-        cursor = (cursor - datetime.timedelta(days=1)).replace(day=1)
-    paid = {payment.payment_month: payment for payment in MembershipPayment.objects.filter(user=user, payment_month__in=months)}
+    debt = Decimal('0')
+    late_months = 0
+    month = min(start, _shift_month(current, -11))
+    while month <= current:
+        missing = max(Decimal('0'), MONTHLY_FEE - paid.get(month, Decimal('0')))
+        if missing == 0:
+            state = 'paid'
+        elif month < start:
+            state = 'not_due'
+        elif month == current:
+            state = 'current'
+        else:
+            state = 'partial' if month in paid else 'late'
+            debt += missing
+            late_months += 1
+        months.append({'month': month, 'status': state, 'missing': missing if state != 'not_due' else 0})
+        month = _shift_month(month, 1)
+
     consecutive_unpaid = 0
-    for month in months:
-        if month in paid:
-            break
-        consecutive_unpaid += 1
-    monthly_fee = 200
-    paid_amount = sum((payment.amount for payment in paid.values()), Decimal('0'))
-    due_months = len(months) - len(paid)
-    debt_amount = due_months * monthly_fee
-    profile = get_profile(user)
-    should_remind = consecutive_unpaid >= 3
-    if should_remind and (not profile.debt_reminder_sent_at or (timezone.now() - profile.debt_reminder_sent_at).days >= 7):
-        message = f"Bonjour {user.first_name or user.username}, votre cotisation NEUCA présente {consecutive_unpaid} mois impayés ({debt_amount} TL). Merci de régulariser votre situation."
-        Notification.objects.create(user=user, kind='community', title='Alerte cotisation impayée', body=message)
-        try:
-            if user.email:
-                send_mail('Rappel de cotisation NEUCA', message, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
-            webhook_url = os.environ.get('WHATSAPP_WEBHOOK_URL')
-            record = profile.census_record
-            if webhook_url and record and (record.whatsapp_number or record.phone_number):
-                number = ''.join(filter(str.isdigit, record.whatsapp_number or record.phone_number or ''))
-                payload = json.dumps({'to': number, 'message': message}).encode('utf-8')
-                headers = {'Content-Type': 'application/json'}
-                token = os.environ.get('WHATSAPP_WEBHOOK_TOKEN')
-                if token:
-                    headers['Authorization'] = f'Bearer {token}'
-                urlopen(Request(webhook_url, data=payload, headers=headers, method='POST'), timeout=15)
-        except Exception:
-            pass
-        profile.debt_reminder_sent_at = timezone.now()
-        profile.save(update_fields=['debt_reminder_sent_at', 'updated_at'])
+    if current not in paid:
+        month = _shift_month(current, -1)
+        while month >= start and month not in paid:
+            consecutive_unpaid += 1
+            month = _shift_month(month, -1)
+
     return {
-        'monthly_fee': monthly_fee,
+        'monthly_fee': MONTHLY_FEE,
         'currency': 'TL',
-        'paid_months': len(paid),
-        'due_months': due_months,
-        'paid_amount': paid_amount,
-        'debt_amount': debt_amount,
+        'dues_start': start,
+        'months': months,
+        'paid_months': sum(1 for item in months if item['status'] == 'paid'),
+        'due_months': late_months,
+        'paid_amount': sum((payment.amount for payment in payments), Decimal('0')),
+        'debt_amount': debt,
+        'up_to_date': debt == 0,
         'consecutive_unpaid_months': consecutive_unpaid,
-        'alert': should_remind,
+        'alert': consecutive_unpaid >= ALERT_AFTER_MONTHS,
         'payments': [
             {'id': payment.id, 'amount': payment.amount, 'payment_month': payment.payment_month, 'payment_date': payment.payment_date, 'note': payment.note}
-            for payment in MembershipPayment.objects.filter(user=user, payment_month__in=months)
+            for payment in payments
         ],
     }
 
 
+def _send_debt_reminder(user, profile, dues):
+    message = (
+        f"Bonjour {user.first_name or user.username}, votre cotisation NEUCA présente "
+        f"{dues['consecutive_unpaid_months']} mois impayés ({dues['debt_amount']:.0f} TL). Merci de régulariser votre situation."
+    )
+    Notification.objects.create(user=user, kind='community', title='Alerte cotisation impayée', body=message)
+    try:
+        if user.email:
+            send_mail('Rappel de cotisation NEUCA', message, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
+        webhook_url = os.environ.get('WHATSAPP_WEBHOOK_URL')
+        record = profile.census_record
+        if webhook_url and record and (record.whatsapp_number or record.phone_number):
+            number = ''.join(filter(str.isdigit, record.whatsapp_number or record.phone_number or ''))
+            payload = json.dumps({'to': number, 'message': message}).encode('utf-8')
+            headers = {'Content-Type': 'application/json'}
+            token = os.environ.get('WHATSAPP_WEBHOOK_TOKEN')
+            if token:
+                headers['Authorization'] = f'Bearer {token}'
+            urlopen(Request(webhook_url, data=payload, headers=headers, method='POST'), timeout=15)
+    except Exception:
+        pass
+    profile.debt_reminder_sent_at = timezone.now()
+    profile.save(update_fields=['debt_reminder_sent_at', 'updated_at'])
+
+
+def _membership_summary(user):
+    profile = get_profile(user)
+    dues = _dues(user, profile)
+    if dues['alert'] and (not profile.debt_reminder_sent_at or (timezone.now() - profile.debt_reminder_sent_at).days >= 7):
+        _send_debt_reminder(user, profile, dues)
+    return dues
+
+
+def _dues_sentence(dues):
+    return 'Vous êtes à jour.' if dues['up_to_date'] else f"Il reste {dues['debt_amount']:.0f} TL à régler."
+
+
 class MembershipPaymentsView(APIView):
+    def _parse_month(self, value):
+        """Accepts YYYY-MM or YYYY-MM-DD; returns the first day of that month or None."""
+        try:
+            month = _month_start(datetime.date.fromisoformat(f'{value}-01' if len(value) == 7 else value))
+        except (TypeError, ValueError):
+            return None
+        today = timezone.localdate()
+        return month if today.year - 10 <= month.year <= today.year + 2 else None
+
+    def _manager_target(self, request):
+        if not is_community_manager(request.user):
+            return None, Response({'error': 'Seul le président ou un administrateur peut modifier les cotisations.'}, status=status.HTTP_403_FORBIDDEN)
+        try:
+            target = User.objects.filter(id=request.data.get('user_id')).first()
+        except (TypeError, ValueError):
+            target = None
+        if not target:
+            return None, Response({'error': 'Membre introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        return target, None
+
     def get(self, request):
         if not request.user.is_authenticated:
             return Response({'error': 'Non autorisé.'}, status=status.HTTP_401_UNAUTHORIZED)
-        target_user = request.user
-        requested_user_id = request.query_params.get('user_id')
-        if requested_user_id and is_community_manager(request.user):
-            target_user = User.objects.filter(id=requested_user_id).first() or request.user
-        return Response(_membership_summary(target_user))
+        if is_community_manager(request.user):
+            if request.query_params.get('overview'):
+                return Response(self._overview())
+            requested_user_id = request.query_params.get('user_id', '')
+            if requested_user_id.isdigit():
+                target = User.objects.filter(id=requested_user_id).first()
+                if not target:
+                    return Response({'error': 'Membre introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+                return Response(_membership_summary(target))
+        return Response(_membership_summary(request.user))
+
+    def _overview(self):
+        profiles = UserProfile.objects.filter(approval_status='approved').select_related('user', 'census_record')
+        accounts = []
+        for profile in profiles:
+            record = profile.census_record
+            dues = _dues(profile.user, profile)
+            accounts.append({
+                'user_id': profile.user_id,
+                'name': f'{record.first_name} {record.last_name}' if record else (profile.user.get_full_name() or profile.user.username),
+                'email': profile.user.email,
+                'debt_amount': dues['debt_amount'],
+                'up_to_date': dues['up_to_date'],
+                'alert': dues['alert'],
+            })
+        return sorted(accounts, key=lambda account: account['name'].lower())
 
     def post(self, request):
-        if not is_community_manager(request.user):
-            return Response({'error': 'Seul le président ou un administrateur peut enregistrer une cotisation.'}, status=status.HTTP_403_FORBIDDEN)
-        user_id = request.data.get('user_id')
-        payment_month = request.data.get('payment_month')
-        target_user = User.objects.filter(id=user_id).first()
-        if not target_user or not payment_month:
-            return Response({'error': 'Utilisateur et mois de cotisation requis.'}, status=status.HTTP_400_BAD_REQUEST)
+        """Record the total paid for one month."""
+        target_user, error = self._manager_target(request)
+        if error:
+            return error
+        month = self._parse_month(request.data.get('payment_month') or '')
         try:
-            month = datetime.date.fromisoformat(payment_month).replace(day=1)
-            amount = request.data.get('amount', 200)
-            amount = float(amount)
-        except (TypeError, ValueError):
+            amount = Decimal(str(request.data.get('amount', MONTHLY_FEE)))
+            valid_amount = amount.is_finite() and Decimal('0') < amount < Decimal('1000000')
+        except InvalidOperation:
+            valid_amount = False
+        if not month or not valid_amount:
             return Response({'error': 'Le mois ou le montant est invalide.'}, status=status.HTTP_400_BAD_REQUEST)
         payment, _ = MembershipPayment.objects.update_or_create(
             user=target_user,
             payment_month=month,
             defaults={'amount': amount, 'note': request.data.get('note', ''), 'recorded_by': request.user},
         )
-        Notification.objects.create(user=target_user, kind='community', title='Cotisation enregistrée', body=f'Votre cotisation de {payment.amount} TL pour {month:%m/%Y} a été enregistrée par le bureau.')
-        return Response(_membership_summary(target_user), status=status.HTTP_201_CREATED)
+        dues = _dues(target_user)
+        Notification.objects.create(
+            user=target_user, kind='community', title='Cotisation enregistrée',
+            body=f'Votre cotisation de {payment.amount:.0f} TL pour {month:%m/%Y} a été enregistrée par le bureau. {_dues_sentence(dues)}',
+        )
+        return Response(dues, status=status.HTTP_201_CREATED)
+
+    def patch(self, request):
+        """Choose the first month a member owes, for instance for someone who just joined."""
+        target_user, error = self._manager_target(request)
+        if error:
+            return error
+        start = self._parse_month(request.data.get('dues_start') or '')
+        if not start:
+            return Response({'error': 'Choisissez un mois de départ valide.'}, status=status.HTTP_400_BAD_REQUEST)
+        profile = get_profile(target_user)
+        profile.dues_start_date = start
+        profile.debt_reminder_sent_at = None
+        profile.save(update_fields=['dues_start_date', 'debt_reminder_sent_at', 'updated_at'])
+        dues = _dues(target_user, profile)
+        Notification.objects.create(
+            user=target_user, kind='community', title='Compte de cotisation mis à jour',
+            body=f'Vos cotisations sont comptées à partir de {start:%m/%Y}. {_dues_sentence(dues)}',
+        )
+        return Response(dues)
+
+    def delete(self, request):
+        """Remove a payment recorded by mistake."""
+        target_user, error = self._manager_target(request)
+        if error:
+            return error
+        month = self._parse_month(request.data.get('payment_month') or '')
+        deleted, _ = MembershipPayment.objects.filter(user=target_user, payment_month=month).delete() if month else (0, None)
+        if not deleted:
+            return Response({'error': 'Versement introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        dues = _dues(target_user)
+        Notification.objects.create(
+            user=target_user, kind='community', title='Versement corrigé',
+            body=f'Le versement de {month:%m/%Y} a été retiré par le bureau. {_dues_sentence(dues)}',
+        )
+        return Response(dues)
 
 
 class PendingAccountsView(APIView):
@@ -385,7 +528,9 @@ class ApproveAccountView(APIView):
         target_profile = get_profile(target_user)
         action = request.data.get('action', 'approve')
         target_profile.approval_status = 'approved' if action == 'approve' else 'rejected'
-        target_profile.save(update_fields=['approval_status', 'updated_at'])
+        if action == 'approve' and not target_profile.dues_start_date:
+            target_profile.dues_start_date = _month_start(timezone.localdate())
+        target_profile.save(update_fields=['approval_status', 'dues_start_date', 'updated_at'])
         Notification.objects.create(
             user=target_user,
             kind='account',
@@ -452,9 +597,15 @@ class MandateManagementView(APIView):
         mandate_is_current = start_date <= today and (end_date is None or today <= end_date)
         with transaction.atomic():
             if mandate_is_current:
-                Mandate.objects.filter(is_current=True).update(is_current=False, end_date=start_date - datetime.timedelta(days=1))
+                last_day = start_date - datetime.timedelta(days=1)
+                for mandate in Mandate.objects.all():
+                    if mandate.is_in_current_period:
+                        mandate.end_date = max(last_day, mandate.start_date) if mandate.start_date else last_day
+                        mandate.save(update_fields=['end_date', 'is_current'])
+                Mandate.objects.filter(is_current=True).update(is_current=False)
                 Member.objects.filter(is_current=True).update(is_current=False)
-                UserProfile.objects.filter(role='president').update(role='user')
+                # The president who opens the mandate keeps access until an administrator appoints the next one.
+                UserProfile.objects.filter(role='president').exclude(user=request.user).update(role='user')
             new_mandate = Mandate.objects.create(
                 title=request.data.get('title', 'Nouveau Mandat'),
                 academic_year=academic_year,
@@ -467,6 +618,40 @@ class MandateManagementView(APIView):
         return Response(MandateSerializer(new_mandate).data, status=status.HTTP_201_CREATED)
 
 
+class MandateDetailView(APIView):
+    def _mandate(self, request, mandate_id):
+        if not is_community_manager(request.user):
+            return None, Response({'error': 'Permissions insuffisantes.'}, status=status.HTTP_403_FORBIDDEN)
+        mandate = Mandate.objects.filter(id=mandate_id).first()
+        if not mandate:
+            return None, Response({'error': 'Mandat introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        return mandate, None
+
+    def patch(self, request, mandate_id):
+        mandate, error = self._mandate(request, mandate_id)
+        if error:
+            return error
+        allowed = {'title', 'academic_year', 'start_date', 'end_date', 'description'}
+        data = {key: (value or None) if key.endswith('_date') else value for key, value in request.data.items() if key in allowed}
+        serializer = MandateSerializer(mandate, data=data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        start = serializer.validated_data.get('start_date', mandate.start_date)
+        end = serializer.validated_data.get('end_date', mandate.end_date)
+        if start and end and end < start:
+            return Response({'error': 'La date de fin doit être postérieure ou égale à la date de début.'}, status=status.HTTP_400_BAD_REQUEST)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request, mandate_id):
+        mandate, error = self._mandate(request, mandate_id)
+        if error:
+            return error
+        if mandate.members.filter(is_active=True).exists():
+            return Response({'error': 'Ce mandat contient encore des membres. Retirez-les ou changez leur mandat d’abord.'}, status=status.HTTP_400_BAD_REQUEST)
+        mandate.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class TransferMemberToAlumniView(APIView):
     def post(self, request, member_id):
         if not is_community_manager(request.user):
@@ -474,12 +659,13 @@ class TransferMemberToAlumniView(APIView):
         member = Member.objects.filter(id=member_id).first()
         if not member:
             return Response({'error': 'Membre introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        academic_year = member.mandate.academic_year if member.mandate else member.academic_year
         alumni, _ = Alumni.objects.get_or_create(
             name=member.name,
-            academic_year=member.academic_year,
+            academic_year=academic_year,
             defaults={
                 'role': member.role,
-                'bio': member.bio or f'Ancien membre du comité NEUCA ({member.academic_year})',
+                'bio': member.bio or f'Ancien membre du comité NEUCA ({academic_year})',
                 'image': member.image,
             },
         )
@@ -516,6 +702,18 @@ class PassportAlertsView(APIView):
         return Response(alerts)
 
 
+def save_census_for(serializer, user):
+    """Save a census form and attach it to the signed-in account when it has none yet."""
+    if not user.is_authenticated:
+        return serializer.save(user=None)
+    record = serializer.save(user=user)
+    profile = get_profile(user)
+    if not profile.census_record_id:
+        profile.census_record = record
+        profile.save(update_fields=['census_record', 'updated_at'])
+    return record
+
+
 class CensusAdminViewSet(viewsets.ModelViewSet):
     queryset = CensusData.objects.all()
     serializer_class = CensusDataSerializer
@@ -532,8 +730,7 @@ class CensusAdminViewSet(viewsets.ModelViewSet):
         return queryset.filter(user=self.request.user)
 
     def perform_create(self, serializer):
-        user = self.request.user if self.request.user.is_authenticated else None
-        serializer.save(user=user)
+        save_census_for(serializer, self.request.user)
 
     def destroy(self, request, *args, **kwargs):
         if not is_community_manager(request.user):

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { getAlumni, getMediaUrl, AlumniMember } from '@/api/api';
 
 const AlumniCard = ({ member }: { member: AlumniMember }) => {
+  const { t } = useTranslation();
   const imageUrl = getMediaUrl(member.image_url || member.image);
 
   return (

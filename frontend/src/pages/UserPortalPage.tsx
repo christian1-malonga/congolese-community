@@ -1,71 +1,54 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { isAxiosError } from 'axios';
 import {
-  User as UserIcon,
-  FileText,
-  Briefcase,
-  Bell,
-  Clock,
-  Shield,
-  LogOut,
-  Edit3,
-  CheckCircle,
   AlertTriangle,
-  ChevronRight,
-  ExternalLink,
-  PanelLeftClose,
-  PanelLeftOpen,
-  ChevronDown,
+  Bell,
+  Briefcase,
+  Building2,
+  CalendarClock,
+  CheckCircle,
   CreditCard,
-  PieChart,
-  Wallet
+  Edit3,
+  ExternalLink,
+  FileText,
+  LayoutDashboard,
+  MapPin,
+  User as UserIcon,
+  Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { PortalShell, type PortalNavGroup } from '@/components/portal/PortalShell';
+import { DuesCalendar, EmptyPanel, IconTile, Panel, PanelTitle, Pill, PortalGate, QuickCard, StatCard, type Tone } from '@/components/portal/PortalUI';
+import { CensusDetails } from '@/components/portal/CensusDetails';
+import { CensusPdfButtons } from '@/components/portal/CensusPdfButtons';
+import { censusChoices, censusSections, passportDaysLeft } from '@/components/portal/censusFields';
+import { censusStatusLabels, formatAmount, formatDate, formatMonth, opportunityTypeLabels } from '@/components/portal/labels';
 import { useToast } from '@/hooks/use-toast';
-import { fetchCurrentUser, logoutUser, getOpportunities, getDocuments, fetchNotifications, updateMyCensus, fetchMembershipSummary, Opportunity, Document, User, CensusData, Notification, MembershipSummary } from '@/api/api';
+import { fetchCurrentUser, logoutUser, getOpportunities, getDocuments, fetchNotifications, updateMyCensus, fetchMembershipSummary, markNotificationsRead, Opportunity, Document, Notification, MembershipSummary } from '@/api/api';
+import type { CensusData, User } from '@/types';
 import { cn } from '@/lib/utils';
-import neuCaLogo from '@/assets/logo-NEUCA.jpeg';
 
-const censusFields: Array<[keyof CensusData, string, string?]> = [
-  ['first_name', 'Prénom'], ['last_name', 'Nom'], ['post_name', 'Post-nom'], ['gender', 'Genre'],
-  ['place_of_birth', 'Lieu de naissance'], ['date_of_birth', 'Date de naissance', 'date'], ['status', 'Statut (étudiant / travailleur)'], ['other_status', 'Autre statut'],
-  ['student_number', 'Numéro étudiant'], ['faculty', 'Faculté'], ['department', 'Département'], ['profession', 'Profession'],
-  ['home_country_residence', 'Adresse dans le pays d’origine'], ['street_name', 'Avenue / rue'], ['building_name', 'Bâtiment'], ['apartment_number', 'Appartement'], ['door_number', 'Porte'], ['city_of_residence', 'Ville de résidence'], ['latitude', 'Latitude'], ['longitude', 'Longitude'],
-  ['email', 'Email'], ['phone_number', 'Téléphone'], ['whatsapp_number', 'WhatsApp'], ['field_of_study', 'Domaine d’étude / profession'], ['level_of_study', 'Niveau d’étude / entreprise'], ['year_of_arrival', 'Année d’arrivée', 'date'],
-  ['passport_number', 'Numéro du passeport'], ['passport_expiration_date', 'Expiration du passeport', 'date'], ['is_ill', 'Situation médicale'], ['illness_type', 'Type de maladie'], ['other_illness', 'Autre problème de santé'],
-  ['father_name', 'Nom du père'], ['father_phone', 'Téléphone du père'], ['mother_name', 'Nom de la mère'], ['mother_phone', 'Téléphone de la mère'],
-];
+type Tab = 'dashboard' | 'profile' | 'documents' | 'opportunities' | 'notifications' | 'account';
 
-const demoMembership: MembershipSummary = {
-  monthly_fee: 200,
-  currency: 'TL',
-  paid_months: 8,
-  due_months: 4,
-  paid_amount: '1600.00',
-  debt_amount: 800,
-  consecutive_unpaid_months: 1,
-  alert: false,
-  payments: [],
-};
+const roleLabels: Record<string, string> = { president: 'Président', admin: 'Administrateur' };
 
 export const UserPortalPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'profile' | 'documents' | 'opportunities' | 'notifications' | 'account'>('dashboard');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>(() => (window.location.hash === '#recensement' ? 'profile' : 'dashboard'));
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [selectedOpp, setSelectedOpp] = useState<Opportunity | null>(null);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [membership, setMembership] = useState<MembershipSummary | null>(null);
+  const [notificationsSeen, setNotificationsSeen] = useState(false);
   const [isEditingCensus, setIsEditingCensus] = useState(false);
   const [isSavingCensus, setIsSavingCensus] = useState(false);
   const [editForm, setEditForm] = useState<Partial<CensusData>>({});
+  const [censusErrors, setCensusErrors] = useState<Record<string, string>>({});
 
   const { toast } = useToast();
 
@@ -80,7 +63,7 @@ export const UserPortalPage = () => {
           res.authenticated && res.user?.approval_status === 'approved' ? getOpportunities().catch(() => []) : Promise.resolve([]),
           getDocuments().catch(() => []),
           res.authenticated ? fetchNotifications().catch(() => []) : Promise.resolve([]),
-          res.authenticated ? fetchMembershipSummary().catch(() => (import.meta.env.DEV ? demoMembership : null)) : Promise.resolve(null),
+          res.authenticated ? fetchMembershipSummary().catch(() => null) : Promise.resolve(null),
         ]);
         setOpportunities(opps);
         setDocuments(docs);
@@ -94,6 +77,38 @@ export const UserPortalPage = () => {
     };
     init();
   }, []);
+
+  // What the bureau records (payments, messages) appears here without reloading the page.
+  const userId = currentUser?.id;
+  const lastRefresh = useRef(Date.now());
+  useEffect(() => {
+    if (!userId) return;
+    const refresh = async () => {
+      if (document.hidden || Date.now() - lastRefresh.current < 5000) return;
+      lastRefresh.current = Date.now();
+      const [summary, messages] = await Promise.all([fetchMembershipSummary().catch(() => null), fetchNotifications().catch(() => null)]);
+      if (summary) setMembership(summary);
+      if (messages) {
+        setNotifications((previous) => {
+          if (messages.some((message) => !previous.some((item) => item.id === message.id))) setNotificationsSeen(false);
+          return messages;
+        });
+      }
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [userId]);
+
+  // Opening the list counts as reading it; the « Nouveau » labels stay until the next refresh.
+  useEffect(() => {
+    if (activeTab === 'notifications') markNotificationsRead().then(() => setNotificationsSeen(true)).catch(() => undefined);
+  }, [activeTab]);
 
   const handleLogout = async () => {
     try {
@@ -110,477 +125,340 @@ export const UserPortalPage = () => {
   const startEditingCensus = () => {
     if (!census?.id) return;
     setEditForm({ ...census });
+    setCensusErrors({});
     setIsEditingCensus(true);
   };
 
-  const saveCensus = async () => {
+  const saveCensus = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!census?.id) return;
     setIsSavingCensus(true);
+    setCensusErrors({});
     try {
-      const updated = await updateMyCensus(census.id, editForm);
+      const updated = await updateMyCensus(census.id, Object.fromEntries(Object.entries(editForm).map(([field, value]) => [field, value === '' ? null : value])));
       setCurrentUser((previous) => previous ? { ...previous, census_record: updated } : previous);
       setIsEditingCensus(false);
       toast({ title: 'Informations mises à jour', description: 'Votre fiche de recensement a été enregistrée.' });
     } catch (error) {
       console.error(error);
-      toast({ title: 'Erreur', description: 'Impossible d’enregistrer vos modifications.', variant: 'destructive' });
+      const data: unknown = isAxiosError(error) && error.response?.status === 400 ? error.response.data : null;
+      const errors = data && typeof data === 'object'
+        ? Object.fromEntries(Object.entries(data).map(([field, message]) => [field, Array.isArray(message) ? message.join(' ') : String(message)]))
+        : {};
+      setCensusErrors(errors);
+      const count = Object.keys(errors).length;
+      toast({
+        title: 'Modifications non enregistrées',
+        description: count ? `${count} ${count > 1 ? 'champs sont' : 'champ est'} à corriger, en rouge dans la fiche.` : 'Le serveur n’a pas répondu. Réessayez dans un instant.',
+        variant: 'destructive',
+      });
+      const first = document.getElementById(`edit-${Object.keys(errors)[0]}`);
+      first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      first?.focus({ preventScroll: true });
     } finally {
       setIsSavingCensus(false);
     }
   };
 
-  // Passport expiration calculation
-  const getPassportStatus = () => {
-    if (!census?.passport_expiration_date) {
-      return { daysLeft: null, status: 'unknown', text: 'Non renseigné' };
-    }
-    const today = new Date();
-    const expDate = new Date(census.passport_expiration_date);
-    const diffTime = expDate.getTime() - today.getTime();
-    const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (daysLeft <= 0) {
-      return { daysLeft: 0, status: 'expired', text: 'Passeport Expiré !' };
-    } else if (daysLeft <= 183) {
-      return { daysLeft, status: 'warning', text: `Expire dans ${daysLeft} jours` };
-    } else {
-      return { daysLeft, status: 'valid', text: `Expire dans ${daysLeft} jours` };
-    }
-  };
-
-  const passportStatus = getPassportStatus();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-muted-foreground">Chargement de votre espace personnel...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PortalGate loading title="Chargement de votre espace…" />;
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="max-w-md w-full text-center p-8">
-          <Shield className="w-16 h-16 text-congo-yellow mx-auto mb-4" />
-          <h2 className="text-2xl font-bold font-heading mb-2">Espace Réserve aux Membres</h2>
-          <p className="text-muted-foreground text-sm mb-6">
-            Vous devez être connecté et avoir un compte approuvé pour accéder au portail utilisateur.
-          </p>
-          <div className="space-y-3">
-            <Button className="w-full" onClick={() => (window.location.href = '/login')}>
-              Se Connecter
-            </Button>
-            <Button variant="outline" className="w-full" onClick={() => (window.location.href = '/census')}>
-              Faire mon Recensement d'abord
-            </Button>
-          </div>
-        </Card>
-      </div>
+      <PortalGate title="Espace réservé aux membres" description="Connectez-vous avec un compte approuvé pour accéder à votre espace personnel.">
+        <Button variant="hero" size="lg" className="w-full" onClick={() => (window.location.href = '/login')}>Se connecter</Button>
+        <Button variant="outline" size="lg" className="w-full" onClick={() => (window.location.href = '/census')}>Faire d’abord mon recensement</Button>
+      </PortalGate>
     );
   }
 
+  const passport = ((): { daysLeft: number | null; tone: Tone; title: string; advice: string } => {
+    const daysLeft = passportDaysLeft(census?.passport_expiration_date);
+    if (!census || daysLeft === null) {
+      return { daysLeft: null, tone: 'blue', title: census ? 'Date non renseignée' : 'Recensement à faire', advice: census ? 'Ajoutez la date d’expiration à votre fiche pour recevoir un rappel six mois avant.' : 'Remplissez le formulaire de recensement pour suivre l’expiration de votre passeport ici.' };
+    }
+    const date = formatDate(census.passport_expiration_date);
+    if (daysLeft <= 0) return { daysLeft: 0, tone: 'red', title: 'Passeport expiré', advice: `Il a expiré le ${date}. Commencez le renouvellement dès maintenant.` };
+    if (daysLeft <= 183) return { daysLeft, tone: 'yellow', title: 'Renouvellement recommandé', advice: `Il expire le ${date}. Commencez les démarches dès maintenant.` };
+    return { daysLeft, tone: 'green', title: 'Passeport valide', advice: `Il expire le ${date}. Vous recevrez un rappel six mois avant.` };
+  })();
+
+  const firstName = census?.first_name || currentUser.username.split('@')[0];
+  const fullName = census ? `${census.first_name} ${census.last_name}` : firstName;
+  const isManager = currentUser.role === 'president' || currentUser.role === 'admin' || Boolean(currentUser.is_superuser);
+  const unread = notificationsSeen ? 0 : notifications.filter((notification) => !notification.is_read).length;
+
+  const groups: PortalNavGroup<Tab>[] = [
+    { title: 'Mon espace', items: [
+      { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+      { id: 'profile', label: 'Mon recensement', icon: UserIcon },
+      { id: 'account', label: 'Mes cotisations', icon: CreditCard, count: membership?.alert ? membership.consecutive_unpaid_months : 0 },
+    ] },
+    { title: 'Communauté', items: [
+      { id: 'opportunities', label: 'Opportunités', icon: Briefcase },
+      { id: 'documents', label: 'Documents', icon: FileText },
+      { id: 'notifications', label: 'Notifications', icon: Bell, count: unread },
+    ] },
+  ];
+
+  const heroes: Record<Tab, { title: string; description: string }> = {
+    dashboard: { title: `Bonjour, ${firstName}`, description: 'Votre recensement, vos cotisations et les services de la communauté, au même endroit.' },
+    profile: { title: 'Mon recensement', description: 'Les informations que vous avez transmises à la communauté.' },
+    account: { title: 'Mes cotisations', description: membership ? `La cotisation communautaire est de ${membership.monthly_fee} ${membership.currency} par mois.` : 'Le suivi de vos versements mensuels.' },
+    opportunities: { title: 'Opportunités', description: 'Emplois, stages et bourses réservés aux membres.' },
+    documents: { title: 'Documents', description: 'Les statuts, règlements et procès-verbaux officiels.' },
+    notifications: { title: 'Notifications', description: 'Les rappels et les nouvelles du bureau.' },
+  };
+
+  const duesPanel = membership && (
+    <Panel>
+      <PanelTitle
+        title={membership.up_to_date ? 'Vous êtes à jour' : `Il vous reste ${formatAmount(membership.debt_amount)} ${membership.currency} à régler`}
+        description={`Vous avez versé ${formatAmount(membership.paid_amount)} ${membership.currency} au total. Cotisations comptées depuis ${formatMonth(membership.dues_start)}.`}
+        action={activeTab === 'dashboard'
+          ? <Button variant="outline" size="sm" onClick={() => setActiveTab('account')}>Voir l’historique</Button>
+          : membership.up_to_date ? <Pill tone="green">À jour</Pill> : <Pill tone="red">Pas à jour</Pill>}
+      />
+      <div className="px-5 pb-6 md:px-6"><DuesCalendar months={membership.months} /></div>
+    </Panel>
+  );
+
+  const duesAlert = membership?.alert && (
+    <div role="alert" className="dues-alert mb-6 flex flex-col gap-4 rounded-xl p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
+      <AlertTriangle className="h-8 w-8 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="font-heading text-lg font-bold">Cotisation en retard de {membership.consecutive_unpaid_months} mois</p>
+        <p className="mt-1 text-sm">Vous devez {formatAmount(membership.debt_amount)} {membership.currency}. Réglez vos frais auprès de la trésorerie.</p>
+      </div>
+      {activeTab !== 'account' && <Button className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => setActiveTab('account')}>Voir mes cotisations</Button>}
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row">
-      {/* Sidebar Navigation */}
-      <aside className={cn('relative flex w-full shrink-0 flex-col overflow-hidden border-r border-white/10 bg-hero text-primary-foreground transition-all duration-300 md:min-h-screen', isSidebarOpen ? 'p-6 md:w-64' : 'max-h-20 p-3 md:w-[76px] md:p-3')}>
+    <PortalShell<Tab>
+      spaceName="Espace membre"
+      groups={groups}
+      activeTab={activeTab}
+      onSelect={setActiveTab}
+      userName={fullName}
+      userRole={roleLabels[currentUser.role] ?? 'Membre'}
+      unreadCount={unread}
+      onOpenNotifications={() => setActiveTab('notifications')}
+      otherSpace={isManager ? { label: 'Espace président', to: '/president' } : undefined}
+      menuItems={[
+        { label: 'Mon recensement', icon: UserIcon, onSelect: () => setActiveTab('profile') },
+        { label: 'Mes cotisations', icon: CreditCard, onSelect: () => setActiveTab('account') },
+      ]}
+      onLogout={handleLogout}
+      hero={{
+        ...heroes[activeTab],
+        large: activeTab === 'dashboard',
+        actions: activeTab === 'dashboard' ? (
+          <>
+            <Button variant="hero" size="lg" onClick={() => setActiveTab('opportunities')}>Voir les opportunités</Button>
+            <Button variant="hero-outline" size="lg" onClick={() => setActiveTab('profile')}>Ma fiche de recensement</Button>
+          </>
+        ) : undefined,
+      }}
+    >
+      {duesAlert}
+
+      {activeTab === 'dashboard' && (
         <div className="space-y-6">
-          <div className={cn('flex items-center gap-3', isSidebarOpen ? 'px-2' : 'justify-center')}>
-            <img src={neuCaLogo} alt="Logo NEUCA" className="h-11 w-11 rounded-full bg-white object-contain p-1 shadow-md" />
-            <div className={cn('overflow-hidden', !isSidebarOpen && 'md:hidden')}>
-              <h3 className="truncate text-sm font-bold text-primary-foreground">NEUCA</h3>
-              <p className="truncate text-[10px] uppercase tracking-[0.16em] text-white/65">Espace membre</p>
-              <Badge variant="outline" className="capitalize border-white/20 bg-white/10 text-[10px] text-primary-foreground">
-                {currentUser.role === 'president' ? 'Président' : currentUser.role === 'admin' ? 'Administrateur' : 'Membre Recensé'}
-              </Badge>
-            </div>
-            <button type="button" onClick={() => setIsSidebarOpen((open) => !open)} aria-label={isSidebarOpen ? 'Réduire le menu' : 'Ouvrir le menu'} className={cn('rounded-lg p-2 text-primary-foreground/70 transition-colors hover:bg-white/10 hover:text-white', isSidebarOpen ? 'ml-auto' : 'absolute right-3 top-3')}>
-              {isSidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
-            </button>
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <StatCard label="Recensement" value={census ? 'Fait' : 'À faire'} icon={CheckCircle} tone="blue" onClick={() => setActiveTab('profile')} />
+            <StatCard label="Cotisations" value={!membership ? '—' : membership.up_to_date ? 'À jour' : `${formatAmount(membership.debt_amount)} ${membership.currency}`} icon={Wallet} tone="yellow" onClick={() => setActiveTab('account')} />
+            <StatCard label="Opportunités" value={opportunities.length} icon={Briefcase} tone="red" onClick={() => setActiveTab('opportunities')} />
+            <StatCard label="Documents" value={documents.length} icon={FileText} tone="blue" onClick={() => setActiveTab('documents')} />
           </div>
-          {isSidebarOpen && <div className="flex h-1 overflow-hidden rounded-full"><span className="w-1/3 bg-[#5374bd]" /><span className="w-1/3 bg-[#f2c51d]" /><span className="w-1/3 bg-[#e5262e]" /></div>}
 
-          <nav className="space-y-1.5 border-t border-white/10 pt-4">
-            <button
-              onClick={() => setActiveTab('dashboard')}
-              className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'dashboard' ? 'bg-white/10 font-semibold text-white shadow-sm' : 'text-primary-foreground/70 hover:bg-white/10 hover:text-white'
-              )}
-            >
-              <Clock className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Tableau de Bord</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('profile')}
-              className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'profile' ? 'bg-white/10 font-semibold text-white shadow-sm' : 'text-primary-foreground/70 hover:bg-white/10 hover:text-white'
-              )}
-            >
-              <UserIcon className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Mon Recensement</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('documents')}
-              className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'documents' ? 'bg-white/10 font-semibold text-white shadow-sm' : 'text-primary-foreground/70 hover:bg-white/10 hover:text-white'
-              )}
-            >
-              <FileText className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Mes Documents</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('opportunities')}
-              className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'opportunities' ? 'bg-white/10 font-semibold text-white shadow-sm' : 'text-primary-foreground/70 hover:bg-white/10 hover:text-white'
-              )}
-            >
-              <Briefcase className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Opportunités Privées</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('notifications')}
-              className={cn(
-                'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'notifications' ? 'bg-white/10 font-semibold text-white shadow-sm' : 'text-primary-foreground/70 hover:bg-white/10 hover:text-white'
-              )}
-            >
-              <Bell className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Notifications</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('account')}
-              className={cn(
-                'w-full flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all',
-                activeTab === 'account' ? 'bg-white/10 font-semibold text-white shadow-sm' : 'text-primary-foreground/70 hover:bg-white/10 hover:text-white'
-              )}
-            >
-              <CreditCard className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Mon compte & cotisations</span>
-            </button>
-          </nav>
-        </div>
-
-        <div className="mt-6 border-t border-white/10 pt-6">
-          <Button variant="ghost" className={cn('w-full gap-2 text-red-300 hover:bg-red-500/10 hover:text-red-200', isSidebarOpen ? 'justify-start' : 'justify-center')} onClick={handleLogout}>
-            <LogOut className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Se Déconnecter</span>
-          </Button>
-        </div>
-      </aside>
-
-      {/* Main Portal Content */}
-      <main className="flex-1 overflow-y-auto p-4 md:p-7">
-        <header className="mb-5 flex items-center justify-end border-b border-border/60 pb-4">
-          <div className="relative flex items-center gap-2">
-            <button type="button" onClick={() => setActiveTab('notifications')} aria-label="Ouvrir les notifications" className="relative rounded-xl border border-border bg-card p-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-              <Bell className="h-5 w-5" />
-              {notifications.length > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-congo-red px-1 text-[10px] font-bold text-white">{Math.min(notifications.length, 9)}</span>}
-            </button>
-            <button type="button" onClick={() => setIsProfileMenuOpen((open) => !open)} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-right transition-colors hover:bg-muted">
-              <div className="hidden sm:block"><p className="text-xs text-muted-foreground">Mon espace</p><p className="text-sm font-bold text-foreground">{census?.first_name || currentUser.username} {census?.last_name || ''}</p></div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">{(census?.first_name || currentUser.username).slice(0, 1).toUpperCase()}</div>
-              <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform', isProfileMenuOpen && 'rotate-180')} />
-            </button>
-            {isProfileMenuOpen && (
-              <div className="absolute right-0 top-full z-30 mt-2 w-48 rounded-2xl border border-border bg-card p-2 shadow-xl">
-                <button type="button" onClick={() => { setActiveTab('account'); setIsProfileMenuOpen(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-muted"><CreditCard className="h-4 w-4 text-primary" />Paramètres</button>
-                <button type="button" onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-congo-red transition-colors hover:bg-congo-red/10"><LogOut className="h-4 w-4" />Déconnexion</button>
-              </div>
-            )}
-          </div>
-        </header>
-        {/* DASHBOARD TAB */}
-        {activeTab === 'dashboard' && (
-          <div className="max-w-6xl space-y-5">
-            <div>
-              <h1 className="text-3xl font-heading font-bold text-foreground">
-                Bonjour, {census?.first_name || currentUser.username}
-              </h1>
-              <p className="text-muted-foreground text-sm mt-1">
-                Bienvenue dans votre portail membre de la Communauté Congolaise NEUCA.
-              </p>
+          <Panel className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center md:p-6">
+            <div className="flex h-28 w-full shrink-0 flex-col items-center justify-center rounded-xl bg-hero text-white sm:w-36">
+              <span className="font-heading text-4xl font-bold">{passport.daysLeft ?? '—'}</span>
+              <span className="text-sm text-white/80">{passport.daysLeft === 1 ? 'jour restant' : 'jours restants'}</span>
             </div>
-
-            {/* PASSPORT COUNTDOWN WIDGET */}
-            <Card className="overflow-hidden border-border/60 shadow-card">
-              <div className="h-2 bg-gradient-to-r from-congo-green via-congo-yellow to-congo-red" />
-              <CardContent className="flex flex-col items-center justify-between gap-4 p-5 md:flex-row">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      className={cn(
-                        'px-3 py-1 text-xs font-semibold uppercase',
-                        passportStatus.status === 'valid'
-                          ? 'bg-congo-green/10 text-congo-green border-congo-green/30'
-                          : passportStatus.status === 'warning'
-                          ? 'bg-congo-yellow/10 text-congo-yellow border-congo-yellow/30'
-                          : 'bg-congo-red/10 text-congo-red border-congo-red/30'
-                      )}
-                    >
-                      Passeport
-                    </Badge>
-                    {passportStatus.status === 'warning' && (
-                      <span className="text-xs text-congo-yellow font-medium flex items-center gap-1">
-                        <AlertTriangle className="w-3.5 h-3.5" /> Renouvellement Recommandé
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-2xl md:text-3xl font-heading font-bold">{passportStatus.text}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Date d'expiration enregistrée :{' '}
-                    <span className="font-semibold text-foreground">
-                      {census?.passport_expiration_date || 'Non renseignée'}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="flex flex-col items-center justify-center p-6 bg-muted/40 rounded-2xl border border-border/60 min-w-[200px] text-center">
-                  <Clock className="w-8 h-8 text-congo-yellow mb-2 animate-pulse" />
-                  <span className="text-3xl font-heading font-bold text-foreground">
-                    {passportStatus.daysLeft !== null ? passportStatus.daysLeft : '—'}
-                  </span>
-                  <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Jours Restants</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Quick Overview Cards */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <Card className="p-6 border-border/50 bg-card">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-congo-blue/10 flex items-center justify-center text-congo-blue font-bold">
-                    <CheckCircle className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase font-semibold">Statut Recensement</p>
-                    <p className="text-lg font-bold text-foreground capitalize">{census ? (census.status || 'Validé') : 'Non renseigné'}</p>
-                  </div>
-                </div>
-              </Card>
-
-              <Card className="p-6 border-border/50 bg-card">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-congo-green/10 flex items-center justify-center text-congo-green font-bold">
-                    <Briefcase className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase font-semibold">Opportunités Visibles</p>
-                    <p className="text-lg font-bold text-foreground">{opportunities.length || (import.meta.env.DEV ? 3 : 0)} Disponibles</p>
-                  </div>
-                </div>
-              </Card>
-
-              <Card className="p-6 border-border/50 bg-card">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-congo-yellow/10 flex items-center justify-center text-congo-yellow font-bold">
-                    <FileText className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase font-semibold">Documents Officiels</p>
-                    <p className="text-lg font-bold text-foreground">{documents.length || (import.meta.env.DEV ? 4 : 0)} Téléchargeables</p>
-                  </div>
-                </div>
-              </Card>
+            <div className="min-w-0 flex-1">
+              <Pill tone={passport.tone}><CalendarClock className="h-3.5 w-3.5" /> Mon passeport</Pill>
+              <h2 className="mt-2 text-xl md:text-2xl">{passport.title}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{passport.advice}</p>
             </div>
-            {membership && (
-              <Card className={cn('border-border/60 p-5 shadow-sm', membership.alert && 'border-congo-red/40 bg-congo-red/[0.03]')}>
-                <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                  <div>
-                    <div className="mb-1 flex items-center gap-2"><Wallet className="h-4 w-4 text-primary" /><p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Cotisation mensuelle</p></div>
-                    <h3 className="text-2xl font-heading font-bold">{membership.monthly_fee} {membership.currency} <span className="text-sm font-medium text-muted-foreground">par mois</span></h3>
-                    <p className={cn('mt-1 text-sm', membership.alert ? 'font-semibold text-congo-red' : 'text-muted-foreground')}>{membership.alert ? `Attention : ${membership.consecutive_unpaid_months} mois sans paiement.` : `${membership.paid_months} mois réglés sur les 12 derniers mois.`}</p>
-                  </div>
-                  <div className="flex items-center gap-5">
-                    <div className="relative h-28 w-28 shrink-0 rounded-full" style={{ background: `conic-gradient(#123b68 ${Math.min(100, (membership.paid_months / 12) * 100)}%, #c94d4d 0)` }}><div className="absolute inset-3 flex flex-col items-center justify-center rounded-full bg-card"><PieChart className="mb-1 h-4 w-4 text-primary" /><span className="text-lg font-bold">{Math.round((membership.paid_months / 12) * 100)}%</span></div></div>
-                    <div className="space-y-1.5 text-xs"><p className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#123b68]" /> Payé : {membership.paid_amount} TL</p><p className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#c94d4d]" /> Dette : {membership.debt_amount} TL</p><Button variant="outline" size="sm" onClick={() => setActiveTab('account')} className="mt-2">Voir le détail</Button></div>
-                  </div>
-                </div>
-              </Card>
-            )}
-            <div className="grid gap-4 md:grid-cols-2">
-              <Card className="border-border/60 p-5"><div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">À découvrir</p><h3 className="mt-1 text-lg font-bold">Votre espace communautaire</h3></div><Shield className="h-5 w-5 text-primary" /></div><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setActiveTab('profile')} className="rounded-xl bg-primary/5 p-3 text-left text-sm font-semibold text-primary transition-colors hover:bg-primary/10">Compléter mon recensement</button><button type="button" onClick={() => setActiveTab('opportunities')} className="rounded-xl bg-congo-green/5 p-3 text-left text-sm font-semibold text-congo-green transition-colors hover:bg-congo-green/10">Voir les opportunités</button><button type="button" onClick={() => setActiveTab('documents')} className="rounded-xl bg-congo-yellow/10 p-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-congo-yellow/20">Ouvrir mes documents</button><button type="button" onClick={() => setActiveTab('notifications')} className="rounded-xl bg-muted p-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted/80">Consulter les alertes</button></div></Card>
-              <Card className="border-border/60 p-5"><div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Activité récente</p><h3 className="mt-1 text-lg font-bold">Suivi de votre compte</h3></div><Clock className="h-5 w-5 text-primary" /></div><div className="space-y-3"><div className="flex items-start gap-3"><span className="mt-1 h-2.5 w-2.5 rounded-full bg-congo-green" /><div><p className="text-sm font-semibold">Compte membre actif</p><p className="text-xs text-muted-foreground">Votre accès aux services NEUCA est disponible.</p></div></div><div className="flex items-start gap-3"><span className="mt-1 h-2.5 w-2.5 rounded-full bg-primary" /><div><p className="text-sm font-semibold">Cotisation suivie</p><p className="text-xs text-muted-foreground">Le bureau met à jour votre historique chaque mois.</p></div></div><div className="flex items-start gap-3"><span className="mt-1 h-2.5 w-2.5 rounded-full bg-congo-yellow" /><div><p className="text-sm font-semibold">Passeport surveillé</p><p className="text-xs text-muted-foreground">Vous recevrez une alerte six mois avant expiration.</p></div></div></div></Card>
+            {census
+              ? <Button variant="outline" onClick={() => setActiveTab('profile')}>Voir ma fiche</Button>
+              : <Button variant="hero" onClick={() => (window.location.href = '/census')}>Faire mon recensement</Button>}
+          </Panel>
+
+          {duesPanel}
+
+          <div>
+            <h2 className="mb-4 text-xl md:text-2xl">Accès rapide</h2>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <QuickCard title="Opportunités" description="Emplois, stages et bourses publiés par le bureau." icon={Briefcase} tone="blue" onClick={() => setActiveTab('opportunities')} />
+              <QuickCard title="Documents" description="Consultez les statuts et règlements officiels." icon={FileText} tone="yellow" onClick={() => setActiveTab('documents')} />
+              <QuickCard title="Notifications" description="Les rappels et les nouvelles qui vous concernent." icon={Bell} tone="red" onClick={() => setActiveTab('notifications')} />
             </div>
           </div>
-        )}
-
-        {/* PROFILE & CENSUS EDIT TAB */}
-        {activeTab === 'profile' && (
-          <div className="space-y-6 max-w-4xl">
-            <div>
-              <h2 className="text-2xl font-heading font-bold">Mes Informations de Recensement</h2>
-              <p className="text-muted-foreground text-sm">Consultez et modifiez les données transmises à la communauté.</p>
-            </div>
-
-            {census ? (
-              <Card className="p-6 border-border/60 space-y-6">
-                {!isEditingCensus ? (
-                  <>
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wide">Fiche recensée</p>
-                        <h3 className="text-xl font-bold">{census.first_name} {census.last_name} {census.post_name || ''}</h3>
-                      </div>
-                      <Button variant="outline" size="sm" onClick={startEditingCensus} className="gap-2">
-                        <Edit3 className="w-4 h-4" /> Modifier
-                      </Button>
-                    </div>
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
-                      {censusFields.map(([field, label]) => <div key={field} className="rounded-xl bg-muted/40 p-3"><Label className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</Label><p className="mt-1 break-words text-sm font-semibold text-foreground">{field === 'is_ill' ? (census[field] ? 'Oui' : 'Non') : String(census[field] || 'Non renseigné')}</p></div>)}
-                    </div>
-                  </>
-                ) : (
-                  <div className="space-y-6">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                      {censusFields.map(([field, label, type = 'text']) => (
-                        <div key={field} className="space-y-2">
-                          <Label htmlFor={`edit-${field}`}>{label}</Label>
-                          {field === 'is_ill' ? <label className="flex h-10 items-center gap-3 rounded-lg border border-border px-3 text-sm"><input id={`edit-${field}`} type="checkbox" checked={Boolean(editForm[field])} onChange={(event) => setEditForm((previous) => ({ ...previous, [field]: event.target.checked }))} /> Oui, je suis concerné(e)</label> : <Input id={`edit-${field}`} type={type} value={String(editForm[field] ?? '')} onChange={(event) => setEditForm((previous) => ({ ...previous, [field]: event.target.value }))} />}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex justify-end gap-3">
-                      <Button variant="outline" onClick={() => setIsEditingCensus(false)}>Annuler</Button>
-                      <Button variant="hero" onClick={saveCensus} disabled={isSavingCensus}>{isSavingCensus ? 'Enregistrement…' : 'Enregistrer les modifications'}</Button>
-                    </div>
-                  </div>
-                )}
-              </Card>
-            ) : (
-              <p className="text-muted-foreground">Aucune fiche de recensement rattachée.</p>
-            )}
-          </div>
-        )}
-
-        {/* DOCUMENTS TAB */}
-        {activeTab === 'documents' && (
-          <div className="space-y-6 max-w-5xl">
-            <div>
-              <h2 className="text-2xl font-heading font-bold">Mes Documents Téléchargeables</h2>
-              <p className="text-muted-foreground text-sm">Consultez les statuts, règlements et PV officiels.</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {documents.map((doc) => (
-                <Card key={doc.id} className="p-6 border-border/60 hover:shadow-md transition-all flex flex-col justify-between">
-                  <div>
-                    <FileText className="w-8 h-8 text-congo-blue mb-3" />
-                    <h4 className="font-bold text-lg mb-1">{doc.title}</h4>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-4">{doc.description}</p>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={() => window.open(doc.file_url || doc.file, '_blank')} className="gap-2">
-                    <ExternalLink className="w-4 h-4" /> Consulter le fichier
-                  </Button>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* OPPORTUNITIES TAB */}
-        {activeTab === 'opportunities' && (
-          <div className="space-y-6 max-w-5xl">
-            <div>
-              <h2 className="text-2xl font-heading font-bold">Opportunités Exclusives Membres</h2>
-              <p className="text-muted-foreground text-sm">Emplois, stages et bourses réservés à la communauté.</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {opportunities.map((opp) => (
-                <Card key={opp.id} className="p-6 border-border/60 hover:shadow-md transition-all cursor-pointer" onClick={() => setSelectedOpp(opp)}>
-                  <div className="flex items-start justify-between mb-4">
-                    <Badge className="capitalize">{opp.opportunity_type}</Badge>
-                    <span className="text-xs text-muted-foreground">{opp.location || 'Chypre du Nord'}</span>
-                  </div>
-                  <h4 className="font-bold text-xl mb-2">{opp.title}</h4>
-                  <p className="text-sm font-medium text-congo-blue mb-3">{opp.company}</p>
-                  <p className="text-xs text-muted-foreground line-clamp-3 mb-4">{opp.description}</p>
-                  <Button variant="hero" size="sm" className="w-full">
-                    Voir les Détails <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* MEMBERSHIP ACCOUNT TAB */}
-        {activeTab === 'account' && membership && (
-          <div className="max-w-5xl space-y-5">
-            <div><h2 className="text-2xl font-heading font-bold">Mon compte & mes cotisations</h2><p className="text-sm text-muted-foreground">La cotisation communautaire est de {membership.monthly_fee} {membership.currency} par mois.</p></div>
-            {membership.alert && <div className="flex items-start gap-3 rounded-2xl border border-congo-red/30 bg-congo-red/10 p-4 text-congo-red"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" /><div><p className="font-bold">Régularisation nécessaire</p><p className="text-sm">Vous avez {membership.consecutive_unpaid_months} mois consécutifs impayés. Un rappel a été envoyé par email et sera renouvelé régulièrement.</p></div></div>}
-            <div className="grid gap-4 md:grid-cols-[220px_1fr]">
-              <Card className="flex flex-col items-center justify-center border-border/60 p-5"><div className="relative h-36 w-36 rounded-full" style={{ background: `conic-gradient(#123b68 ${Math.min(100, (membership.paid_months / 12) * 100)}%, #c94d4d 0)` }}><div className="absolute inset-4 flex flex-col items-center justify-center rounded-full bg-card"><PieChart className="mb-1 h-5 w-5 text-primary" /><span className="text-2xl font-bold">{Math.round((membership.paid_months / 12) * 100)}%</span><span className="text-[10px] text-muted-foreground">réglé</span></div></div><div className="mt-4 space-y-1 text-xs"><p className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#123b68]" /> Payé : {membership.paid_amount} TL</p><p className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#c94d4d]" /> Dette : {membership.debt_amount} TL</p></div></Card>
-              <Card className="overflow-hidden border-border/60"><div className="flex items-center gap-2 border-b border-border/60 px-5 py-4"><CreditCard className="h-4 w-4 text-primary" /><h3 className="font-bold">Historique des versements</h3></div><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-muted/50 text-xs uppercase text-muted-foreground"><tr><th className="px-5 py-3">Mois</th><th className="px-5 py-3">Montant</th><th className="px-5 py-3">Date enregistrée</th><th className="px-5 py-3">Statut</th></tr></thead><tbody>{membership.payments.map((payment) => <tr key={payment.id} className="border-t border-border/50"><td className="px-5 py-3 font-medium">{new Date(payment.payment_month).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</td><td className="px-5 py-3">{payment.amount} TL</td><td className="px-5 py-3 text-muted-foreground">{new Date(payment.payment_date).toLocaleDateString('fr-FR')}</td><td className="px-5 py-3"><Badge className="bg-congo-green/10 text-congo-green">Payé</Badge></td></tr>)}</tbody></table>{membership.payments.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">Aucun versement enregistré pour le moment.</p>}</div></Card>
-            </div>
-          </div>
-        )}
-
-        {/* NOTIFICATIONS TAB */}
-        {activeTab === 'notifications' && (
-          <div className="space-y-6 max-w-4xl">
-            <div>
-              <h2 className="text-2xl font-heading font-bold">Centre de Notifications</h2>
-              <p className="text-muted-foreground text-sm">Rappels importants de l'association.</p>
-            </div>
-
-            <Card className="p-6 border-border/60 space-y-4">
-              {notifications.map((notification) => (
-                <div key={notification.id} className="p-4 bg-congo-blue/10 rounded-xl border border-congo-blue/30 flex items-start gap-3">
-                  <Bell className="w-5 h-5 text-congo-blue shrink-0 mt-0.5" />
-                  <div>
-                    <h5 className="font-bold text-sm text-foreground">{notification.title}</h5>
-                    <p className="text-xs text-muted-foreground mt-1">{notification.body}</p>
-                  </div>
-                </div>
-              ))}
-              {passportStatus.status === 'warning' && (
-                <div className="p-4 bg-congo-yellow/10 rounded-xl border border-congo-yellow/30 flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-congo-yellow shrink-0 mt-0.5" />
-                  <div>
-                    <h5 className="font-bold text-sm text-foreground">Rappel Renouvellement Passeport</h5>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Votre passeport expire dans moins de 6 mois ({passportStatus.daysLeft} jours). Pensez à débuter les démarches de renouvellement.
-                    </p>
-                  </div>
-                </div>
-              )}
-              <div className="p-4 bg-congo-green/10 rounded-xl border border-congo-green/30 flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-congo-blue shrink-0 mt-0.5" />
-                <div>
-                  <h5 className="font-bold text-sm text-foreground">Compte Vérifié & Validé</h5>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Votre recensement a été validé par le bureau exécutif de la communauté.
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
-      </main>
-
-      {/* Opportunity Detail Modal */}
-      {selectedOpp && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="max-w-lg w-full p-6 space-y-4 bg-card">
-            <div className="flex items-center justify-between">
-              <Badge className="capitalize">{selectedOpp.opportunity_type}</Badge>
-              <Button variant="ghost" size="sm" onClick={() => setSelectedOpp(null)}>✕</Button>
-            </div>
-            <h3 className="text-2xl font-bold font-heading">{selectedOpp.title}</h3>
-            <p className="text-sm font-semibold text-congo-blue">{selectedOpp.company} — {selectedOpp.location}</p>
-            <div className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-              {selectedOpp.description}
-            </div>
-            {selectedOpp.link && (
-              <Button className="w-full gap-2" onClick={() => window.open(selectedOpp.link, '_blank')}>
-                Postuler / Voir le lien <ExternalLink className="w-4 h-4" />
-              </Button>
-            )}
-          </Card>
         </div>
       )}
-    </div>
+
+      {activeTab === 'profile' && (!census ? (
+        <EmptyPanel
+          icon={UserIcon}
+          title="Aucune fiche de recensement"
+          description="Votre compte n’est pas encore rattaché à une fiche. Remplissez le recensement pour que la communauté puisse vous accompagner."
+          action={<Button variant="hero" onClick={() => (window.location.href = '/census')}>Faire mon recensement</Button>}
+        />
+      ) : !isEditingCensus ? (
+        <div className="space-y-6">
+          <Panel className="flex flex-wrap items-center gap-4 p-5 md:p-6">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary font-heading text-xl font-bold text-primary-foreground">{census.first_name[0]}{census.last_name[0]}</span>
+            <div className="min-w-0 flex-1 basis-40">
+              <h2 className="break-words text-xl md:text-2xl">{census.first_name} {census.last_name} {census.post_name || ''}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{censusStatusLabels[census.status] ?? census.status}, {census.city_of_residence}</p>
+            </div>
+            <Button variant="outline" onClick={startEditingCensus}><Edit3 className="h-4 w-4" /> Modifier</Button>
+            <div className="w-full border-t border-border pt-4">
+              <p className="mb-3 text-sm text-muted-foreground">Gardez votre fiche sur votre téléphone ou imprimez-la.</p>
+              <CensusPdfButtons census={census} />
+            </div>
+          </Panel>
+          <CensusDetails census={census} />
+        </div>
+      ) : (
+        <form onSubmit={saveCensus} className="space-y-6">
+          {censusSections.map((section) => (
+            <Panel key={section.title}>
+              <PanelTitle title={section.title} />
+              <div className="grid gap-5 px-5 pb-6 sm:grid-cols-2 md:px-6">
+                {section.fields.map(([field, label, type = 'text']) => {
+                  const id = `edit-${field}`;
+                  const choices = censusChoices[field];
+                  const error = censusErrors[field];
+                  const invalid = { 'aria-invalid': Boolean(error), 'aria-describedby': error ? `${id}-error` : undefined };
+                  const setValue = (value: string | boolean) => setEditForm((previous) => ({ ...previous, [field]: value }));
+                  return (
+                    <div key={field} className="space-y-2">
+                      <Label htmlFor={id}>{label}</Label>
+                      {field === 'is_ill' ? (
+                        <label className="flex h-10 items-center gap-3 rounded-md border border-input px-3 text-sm"><input id={id} type="checkbox" className="h-4 w-4 accent-primary" checked={Boolean(editForm[field])} onChange={(event) => setValue(event.target.checked)} /> Oui, je suis concerné(e)</label>
+                      ) : choices ? (
+                        <select id={id} {...invalid} value={String(editForm[field] ?? '')} onChange={(event) => setValue(event.target.value)} className={cn('h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', error && 'border-congo-red')}>
+                          {!(String(editForm[field] ?? '') in choices) && <option value={String(editForm[field] ?? '')}>{String(editForm[field] ?? '') || 'Choisir…'}</option>}
+                          {Object.entries(choices).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+                        </select>
+                      ) : (
+                        <Input id={id} {...invalid} className={cn(error && 'border-congo-red')} type={type} value={String(editForm[field] ?? '')} onChange={(event) => setValue(event.target.value)} />
+                      )}
+                      {error && <p id={`${id}-error`} className="text-sm text-congo-red">{error}</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </Panel>
+          ))}
+          <div className="sticky bottom-4 z-10 flex flex-wrap justify-end gap-3 rounded-xl bg-card/95 p-3 pr-20 shadow-xl backdrop-blur">
+            <Button type="button" variant="outline" onClick={() => setIsEditingCensus(false)}>Annuler</Button>
+            <Button type="submit" variant="hero" disabled={isSavingCensus}>{isSavingCensus ? 'Enregistrement…' : 'Enregistrer'}</Button>
+          </div>
+        </form>
+      ))}
+
+      {activeTab === 'documents' && (documents.length === 0 ? (
+        <EmptyPanel icon={FileText} tone="yellow" title="Aucun document publié" description="Les statuts, règlements et procès-verbaux apparaîtront ici dès que le bureau les publiera." />
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {documents.map((doc, index) => (
+            <Panel key={doc.id} className="card-hover flex flex-col p-5 md:p-6">
+              <IconTile icon={FileText} tone={(['blue', 'yellow', 'red'] as const)[index % 3]} />
+              <h2 className="mt-4 text-lg">{doc.title}</h2>
+              <p className="mb-5 mt-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{doc.description}</p>
+              <Button variant="outline" className="mt-auto w-full" onClick={() => window.open(doc.file_url || doc.file, '_blank')}><ExternalLink className="h-4 w-4" /> Ouvrir le document</Button>
+            </Panel>
+          ))}
+        </div>
+      ))}
+
+      {activeTab === 'opportunities' && (opportunities.length === 0 ? (
+        <EmptyPanel icon={Briefcase} title="Aucune opportunité pour le moment" description="Les emplois, stages et bourses publiés par le bureau apparaîtront ici." />
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
+          {opportunities.map((opp) => (
+            <button key={opp.id} type="button" onClick={() => setSelectedOpp(opp)} className="card-hover flex flex-col rounded-xl bg-card p-5 text-left shadow-[var(--shadow-card)] md:p-6">
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <Pill>{opportunityTypeLabels[opp.opportunity_type] ?? opp.opportunity_type}</Pill>
+                {opp.deadline && <span className="text-sm text-muted-foreground">Jusqu’au {formatDate(opp.deadline)}</span>}
+              </span>
+              <span className="mt-4 font-heading text-xl font-bold text-foreground">{opp.title}</span>
+              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                {opp.company && <span className="flex items-center gap-1.5"><Building2 className="h-4 w-4 text-congo-blue" />{opp.company}</span>}
+                <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-congo-blue" />{opp.location || 'Chypre du Nord'}</span>
+              </span>
+              <span className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{opp.description}</span>
+              <span className="mt-4 text-sm font-semibold text-congo-blue">Voir les détails</span>
+            </button>
+          ))}
+        </div>
+      ))}
+
+      {activeTab === 'account' && (!membership ? (
+        <EmptyPanel icon={CreditCard} title="Cotisations indisponibles" description="Le suivi de vos cotisations n’a pas pu être chargé. Rechargez la page pour réessayer." />
+      ) : (
+        <div className="space-y-6">
+          {duesPanel}
+          <Panel className="overflow-hidden">
+            <PanelTitle title="Historique des versements" />
+            {membership.payments.length === 0 ? <p className="px-6 pb-8 text-sm text-muted-foreground">Aucun versement enregistré pour le moment.</p> : (
+              <ul className="divide-y divide-border border-t border-border">
+                {membership.payments.map((payment) => (
+                  <li key={payment.id} className="flex items-center justify-between gap-4 px-5 py-4 md:px-6">
+                    <div>
+                      <p className="font-semibold first-letter:uppercase">{formatMonth(payment.payment_month)}</p>
+                      <p className="text-sm text-muted-foreground">Enregistré le {formatDate(payment.payment_date)}</p>
+                    </div>
+                    <div className="flex items-center gap-3"><span className="font-heading font-bold">{formatAmount(payment.amount)} {membership.currency}</span><Pill tone="green">Reçu</Pill></div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      ))}
+
+      {activeTab === 'notifications' && (notifications.length === 0 && passport.tone !== 'yellow' && passport.tone !== 'red' ? (
+        <EmptyPanel icon={Bell} title="Aucune notification" description="Les rappels de cotisation, de passeport et les nouvelles du bureau apparaîtront ici." />
+      ) : (
+        <Panel className="divide-y divide-border overflow-hidden">
+          {(passport.tone === 'yellow' || passport.tone === 'red') && (
+            <div className="flex items-start gap-4 p-5 md:p-6">
+              <IconTile icon={AlertTriangle} tone={passport.tone} />
+              <div><h2 className="text-base">{passport.title}</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{passport.advice}</p></div>
+            </div>
+          )}
+          {notifications.map((notification) => (
+            <div key={notification.id} className="flex items-start gap-4 p-5 md:p-6">
+              <IconTile icon={Bell} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2"><h2 className="text-base">{notification.title}</h2>{!notification.is_read && <Pill tone="red">Nouveau</Pill>}</div>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{notification.body}</p>
+                <p className="mt-2 text-xs text-muted-foreground">{new Date(notification.created_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</p>
+              </div>
+            </div>
+          ))}
+        </Panel>
+      ))}
+
+      <Dialog open={Boolean(selectedOpp)} onOpenChange={(open) => !open && setSelectedOpp(null)}>
+        {selectedOpp && (
+          <DialogContent className="max-h-[85vh] overflow-y-auto rounded-xl">
+            <DialogHeader className="text-left">
+              <Pill className="mb-2 self-start">{opportunityTypeLabels[selectedOpp.opportunity_type] ?? selectedOpp.opportunity_type}</Pill>
+              <DialogTitle className="text-2xl leading-tight">{selectedOpp.title}</DialogTitle>
+              <DialogDescription>{[selectedOpp.company, selectedOpp.location || 'Chypre du Nord'].filter(Boolean).join(', ')}{selectedOpp.deadline ? `. Jusqu’au ${formatDate(selectedOpp.deadline)}` : ''}</DialogDescription>
+            </DialogHeader>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/80">{selectedOpp.description}</p>
+            {selectedOpp.link && <Button variant="hero" className="w-full" onClick={() => window.open(selectedOpp.link!, '_blank')}>Postuler <ExternalLink className="h-4 w-4" /></Button>}
+          </DialogContent>
+        )}
+      </Dialog>
+    </PortalShell>
   );
 };
 

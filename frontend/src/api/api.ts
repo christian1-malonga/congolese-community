@@ -102,16 +102,36 @@ export interface MembershipPayment {
   note: string;
 }
 
+export type DuesStatus = 'paid' | 'partial' | 'late' | 'current' | 'not_due';
+
+export interface DuesMonth {
+  month: string;
+  status: DuesStatus;
+  missing: number | string;
+}
+
 export interface MembershipSummary {
   monthly_fee: number;
   currency: string;
+  dues_start: string;
+  months: DuesMonth[];
   paid_months: number;
   due_months: number;
-  paid_amount: string;
-  debt_amount: number;
+  paid_amount: number | string;
+  debt_amount: number | string;
+  up_to_date: boolean;
   consecutive_unpaid_months: number;
   alert: boolean;
   payments: MembershipPayment[];
+}
+
+export interface DuesAccount {
+  user_id: number;
+  name: string;
+  email: string;
+  debt_amount: number | string;
+  up_to_date: boolean;
+  alert: boolean;
 }
 
 export interface Contribution {
@@ -310,6 +330,25 @@ export const recordMembershipPayment = async (data: { user_id: number; payment_m
   return response.data;
 };
 
+export const updateDuesStart = async (userId: number, month: string): Promise<MembershipSummary> => {
+  const response = await api.patch<MembershipSummary>("/api/membership/payments/", { user_id: userId, dues_start: month });
+  return response.data;
+};
+
+export const deleteMembershipPayment = async (userId: number, month: string): Promise<MembershipSummary> => {
+  const response = await api.delete<MembershipSummary>("/api/membership/payments/", { data: { user_id: userId, payment_month: month } });
+  return response.data;
+};
+
+export const fetchDuesOverview = async (): Promise<DuesAccount[]> => {
+  const response = await api.get<DuesAccount[]>("/api/membership/payments/", { params: { overview: 1 } });
+  return response.data;
+};
+
+export const markNotificationsRead = async () => {
+  await api.post("/api/notifications/");
+};
+
 // ── President & Admin Management API ─────────────────────────────────────────
 
 export const fetchPendingAccounts = async () => {
@@ -335,6 +374,15 @@ export const fetchMandates = async (): Promise<Mandate[]> => {
 export const createNewMandate = async (data: { title: string; academic_year: string; president_name?: string; start_date?: string; end_date?: string; description?: string }) => {
   const response = await api.post('/api/admin/mandates/', data);
   return response.data;
+};
+
+export const updateMandate = async (id: number, data: { title: string; academic_year: string; start_date: string; end_date: string }): Promise<Mandate> => {
+  const response = await api.patch<Mandate>(`/api/admin/mandates/${id}/`, data);
+  return response.data;
+};
+
+export const deleteMandate = async (id: number) => {
+  await api.delete(`/api/admin/mandates/${id}/`);
 };
 
 export const transferMemberToAlumni = async (memberId: number) => {

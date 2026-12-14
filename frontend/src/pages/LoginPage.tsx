@@ -6,10 +6,21 @@ import { useToast } from '@/hooks/use-toast';
 import { isAxiosError } from 'axios';
 import { fetchAuthProviderConfig, googleLoginUser, loginUser, registerUser } from '@/api/api';
 
+// Local development only: filled by `manage.py create_test_accounts`, removed from production builds.
+const testLogins = import.meta.env.DEV
+  ? [
+      { label: 'Membre', value: import.meta.env.VITE_TEST_MEMBER },
+      { label: 'Président', value: import.meta.env.VITE_TEST_PRESIDENT },
+    ].flatMap(({ label, value }) => {
+      const [email, password] = String(value ?? '').split(':');
+      return email && password ? [{ label, email, password }] : [];
+    })
+  : [];
+
 type AuthResponse = { user: { role: string }; message?: string };
 
 export const LoginPage = () => {
-  const [isRegister, setIsRegister] = useState(false);
+  const [isRegister, setIsRegister] = useState(() => window.location.hash === '#inscription');
   const [googleClientId, setGoogleClientId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -58,6 +69,17 @@ export const LoginPage = () => {
     }
   };
 
+  const handleTestLogin = async (testEmail: string, testPassword: string) => {
+    setLoading(true);
+    try {
+      redirectAfterAuth(await loginUser(testEmail, testPassword));
+    } catch (error) {
+      toast({ title: 'Authentification impossible', description: getErrorMessage(error), variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleGoogleSuccess = async (response: CredentialResponse) => {
     if (!response.credential) {
       toast({ title: 'Connexion Google impossible', description: 'Google n’a pas retourné de justificatif de connexion.', variant: 'destructive' });
@@ -93,6 +115,20 @@ export const LoginPage = () => {
             <div className="h-1 bg-gradient-to-r from-[#496fae] via-[#e8b94f] to-[#d55c4f]" />
             <div className="p-6 sm:p-8">
               <div className="mb-8"><div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#193762] text-[#e8b94f]"><ShieldCheck className="h-6 w-6" /></div><h2 className="font-heading text-2xl font-bold tracking-tight">{isRegister ? 'Créer votre compte' : 'Bienvenue dans votre espace'}</h2><p className="mt-2 text-sm leading-6 text-[#aebbd0]">{isRegister ? 'Votre recensement doit être complété avec cette même adresse email avant l’inscription.' : 'Connectez-vous à votre portail membre ou à votre espace présidentiel.'}</p></div>
+
+              {testLogins.length > 0 && !isRegister && (
+                <div className="mb-6 rounded-xl border border-dashed border-[#e8b94f]/50 p-4">
+                  <p className="text-sm font-semibold text-[#e8b94f]">Comptes de test (site local uniquement)</p>
+                  <div className="mt-3 space-y-3">
+                    {testLogins.map((account) => (
+                      <div key={account.email} className="flex items-center justify-between gap-3">
+                        <p className="min-w-0 break-words text-sm text-[#d9e2f0]">{account.email}<br /><span className="text-[#aebbd0]">{account.password}</span></p>
+                        <button type="button" disabled={loading} onClick={() => handleTestLogin(account.email, account.password)} className="h-11 shrink-0 rounded-lg bg-[#244875] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#2f5a91] disabled:opacity-50">{account.label}</button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#0b1930] p-1">
                 <button type="button" onClick={() => setIsRegister(false)} className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${!isRegister ? 'bg-[#244875] text-white shadow-sm' : 'text-[#91a3bf] hover:text-white'}`}>Se connecter</button>
