@@ -1,11 +1,22 @@
 from datetime import date, timedelta
+from unittest import mock
 
+from django.core.cache import cache
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from census.views import CensusDataCreateView
+
 
 class CensusDataApiTests(APITestCase):
+    def setUp(self):
+        # These tests check form validation, not rate limiting.
+        cache.clear()
+        patcher = mock.patch.object(CensusDataCreateView, 'throttle_scope', None)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def valid_payload(self, **overrides):
         payload = {
             'first_name': 'Amina',

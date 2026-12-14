@@ -1,12 +1,15 @@
-from rest_framework import permissions, status, viewsets
+from django.db import IntegrityError, transaction
+from rest_framework import permissions, serializers as drf_serializers, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
 from core.models import UserProfile
-from .models import Alumni, Document, Event, FAQ, Member, NewsArticle, Opportunity, Partner
+from .models import Alumni, Document, Event, EventRegistration, FAQ, Member, NewsArticle, Opportunity, Partner
 from .serializers import (
     AlumniSerializer,
     DocumentSerializer,
+    EventRegistrationSerializer,
     EventSerializer,
     FAQSerializer,
     MemberSerializer,
@@ -52,7 +55,82 @@ class EventViewSet(viewsets.ModelViewSet):
     ordering = ['date', '-created_at']
 
     def get_permissions(self):
-        return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]
+        if self.action in ['list', 'retrieve', 'registration']:
+            return [permissions.AllowAny()]
+        return [CommunityManagerPermission()]
+
+    def get_throttles(self):
+        if self.action == 'registration' and self.request.method == 'POST':
+            self.throttle_scope = 'event_registration'
+        return super().get_throttles()
+
+    def _registration_state(self, request, event):
+        count = event.registrations.count()
+        registration = None
+        if request.user.is_authenticated:
+            registration = event.registrations.filter(user=request.user).first() or (
+                event.registrations.filter(email__iexact=request.user.email).first() if request.user.email else None
+            )
+        return {
+            'event': event.pk,
+            'registrations_count': count,
+            'capacity': event.capacity,
+            'is_full': event.capacity is not None and count >= event.capacity,
+            'registered': registration is not None,
+            'registration': EventRegistrationSerializer(registration).data if registration else None,
+        }
+
+    @action(detail=True, methods=['get', 'post', 'delete'], url_path='registration')
+    def registration(self, request, pk=None):
+        """« Je participe » : GET = état, POST = s'inscrire, DELETE = se désinscrire (membre connecté)."""
+        event = self.get_object()
+        if request.method == 'GET':
+            return Response(self._registration_state(request, event))
+
+        if request.method == 'DELETE':
+            if not request.user.is_authenticated:
+                return Response({'detail': 'Connectez-vous pour annuler votre inscription.'}, status=status.HTTP_401_UNAUTHORIZED)
+            query = event.registrations.filter(user=request.user)
+            if request.user.email:
+                query = query | event.registrations.filter(email__iexact=request.user.email)
+            query.delete()
+            return Response(self._registration_state(request, event))
+
+        if not event.is_active:
+            return Response({'detail': "Les inscriptions à cet événement sont fermées."}, status=status.HTTP_400_BAD_REQUEST)
+        user = request.user if request.user.is_authenticated else None
+        data = {
+            'name': (request.data.get('name') or (user.get_full_name() if user else '') or (user.get_username() if user else '')).strip(),
+            'email': (request.data.get('email') or (user.email if user else '')).strip(),
+            'phone': (request.data.get('phone') or '').strip(),
+        }
+        serializer = EventRegistrationSerializer(data=data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data['email']
+        with transaction.atomic():
+            locked = Event.objects.select_for_update().get(pk=event.pk)
+            existing = locked.registrations.filter(email__iexact=email).first()
+            if existing:
+                if user and existing.user_id is None:
+                    existing.user = user
+                    existing.save(update_fields=['user'])
+                return Response({**self._registration_state(request, locked), 'detail': 'Vous êtes déjà inscrit(e) à cet événement.'})
+            if locked.capacity is not None and locked.registrations.count() >= locked.capacity:
+                return Response({'detail': 'Désolé, cet événement est complet.'}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                serializer.save(event=locked, user=user)
+            except IntegrityError:
+                raise drf_serializers.ValidationError({'email': 'Cette adresse e-mail est déjà inscrite.'})
+        state = self._registration_state(request, locked)
+        if not user:
+            state['registered'] = True
+        return Response({**state, 'detail': 'Votre inscription est enregistrée. Merci !'}, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['get'], url_path='registrations')
+    def registrations(self, request, pk=None):
+        """Liste des inscrits (présidence uniquement)."""
+        event = self.get_object()
+        return Response(EventRegistrationSerializer(event.registrations.all(), many=True).data)
 
 
 class NewsArticleViewSet(viewsets.ModelViewSet):

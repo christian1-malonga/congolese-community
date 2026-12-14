@@ -28,6 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { fetchCurrentUser, logoutUser, getOpportunities, getDocuments, fetchNotifications, updateMyCensus, fetchMembershipSummary, Opportunity, Document, User, CensusData, Notification, MembershipSummary } from '@/api/api';
 import { cn } from '@/lib/utils';
+import neuCaLogo from '@/assets/logo-NEUCA.jpeg';
 
 const censusFields: Array<[keyof CensusData, string, string?]> = [
   ['first_name', 'Prénom'], ['last_name', 'Nom'], ['post_name', 'Post-nom'], ['gender', 'Genre'],
@@ -185,14 +186,13 @@ export const UserPortalPage = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
       {/* Sidebar Navigation */}
-      <aside className={cn('relative flex w-full shrink-0 flex-col overflow-hidden border-r border-white/10 bg-primary text-primary-foreground transition-all duration-300 md:min-h-screen', isSidebarOpen ? 'p-6 md:w-64' : 'max-h-20 p-3 md:w-[76px] md:p-3')}>
+      <aside className={cn('relative flex w-full shrink-0 flex-col overflow-hidden border-r border-white/10 bg-[var(--gradient-hero)] text-primary-foreground transition-all duration-300 md:min-h-screen', isSidebarOpen ? 'p-6 md:w-64' : 'max-h-20 p-3 md:w-[76px] md:p-3')}>
         <div className="space-y-6">
           <div className={cn('flex items-center gap-3', isSidebarOpen ? 'px-2' : 'justify-center')}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center font-bold text-white">
-              {currentUser.username.substring(0, 2).toUpperCase()}
-            </div>
+            <img src={neuCaLogo} alt="Logo NEUCA" className="h-11 w-11 rounded-full bg-white object-contain p-1 shadow-md" />
             <div className={cn('overflow-hidden', !isSidebarOpen && 'md:hidden')}>
-              <h3 className="truncate text-sm font-bold text-primary-foreground">{census?.first_name || currentUser.username}</h3>
+              <h3 className="truncate text-sm font-bold text-primary-foreground">NEUCA</h3>
+              <p className="truncate text-[10px] uppercase tracking-[0.16em] text-white/65">Espace membre</p>
               <Badge variant="outline" className="capitalize border-white/20 bg-white/10 text-[10px] text-primary-foreground">
                 {currentUser.role === 'president' ? 'Président' : currentUser.role === 'admin' ? 'Administrateur' : 'Membre Recensé'}
               </Badge>
@@ -201,6 +201,7 @@ export const UserPortalPage = () => {
               {isSidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
             </button>
           </div>
+          {isSidebarOpen && <div className="flex h-1 overflow-hidden rounded-full"><span className="w-1/3 bg-[#5374bd]" /><span className="w-1/3 bg-[#f2c51d]" /><span className="w-1/3 bg-[#e5262e]" /></div>}
 
           <nav className="space-y-1.5 border-t border-white/10 pt-4">
             <button

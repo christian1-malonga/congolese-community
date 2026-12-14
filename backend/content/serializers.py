@@ -2,7 +2,7 @@ import datetime
 import re
 
 from rest_framework import serializers
-from .models import Event, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate
+from .models import Event, EventRegistration, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate
 
 
 class MandateSerializer(serializers.ModelSerializer):
@@ -80,12 +80,15 @@ class FAQSerializer(serializers.ModelSerializer):
 
 class EventSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
+    registrations_count = serializers.SerializerMethodField()
+    is_full = serializers.SerializerMethodField()
 
     class Meta:
         model = Event
         fields = [
             'id', 'title', 'description', 'category', 'date', 'time',
-            'location', 'image', 'image_url', 'is_active', 'created_at',
+            'location', 'image', 'image_url', 'capacity', 'registrations_count', 'is_full',
+            'is_active', 'created_at',
         ]
         read_only_fields = ('created_at',)
 
@@ -93,6 +96,19 @@ class EventSerializer(serializers.ModelSerializer):
         if obj.image:
             return obj.image.url
         return None
+
+    def get_registrations_count(self, obj):
+        return obj.registrations.count()
+
+    def get_is_full(self, obj):
+        return obj.capacity is not None and obj.registrations.count() >= obj.capacity
+
+
+class EventRegistrationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EventRegistration
+        fields = ['id', 'event', 'name', 'email', 'phone', 'user', 'created_at']
+        read_only_fields = ('event', 'user', 'created_at')
 
 
 class NewsArticleSerializer(serializers.ModelSerializer):

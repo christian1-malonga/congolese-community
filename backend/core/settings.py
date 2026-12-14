@@ -21,16 +21,42 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+def _env_bool(name, default):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-)zbk!)y%!+0+%x#y3_@4%b_o!xe(mxz*$gabmxg7at+719+_%1')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+def _env_list(*names, default=''):
+    for name in names:
+        value = os.environ.get(name)
+        if value is not None:
+            break
+    else:
+        value = default
+    return [item.strip().rstrip('/') for item in value.split(',') if item.strip()]
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+
+# --- Core security (single source of truth) ---
+# Local development: no variable needed (DEBUG on).  Render: DJANGO_DEBUG=false,
+# DJANGO_SECRET_KEY (32+ chars), DJANGO_ALLOWED_HOSTS, CORS_ALLOWED_ORIGINS,
+# DJANGO_CSRF_TRUSTED_ORIGINS.
+_managed_runtime = bool(os.environ.get('MANUS_PROJECT_ID')) or os.environ.get('DATABASE_URL', '').startswith(('mysql://', 'mysql+pymysql://'))
+_debug_override = os.environ.get('DJANGO_DEBUG', os.environ.get('DEBUG'))
+if _debug_override is not None:
+    DEBUG = _debug_override.strip().lower() in {'1', 'true', 'yes', 'on'}
+else:
+    DEBUG = not _managed_runtime
+
+if DEBUG:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get('SECRET_KEY') or 'django-insecure-local-development-only-change-me'
+else:
+    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+    if len(SECRET_KEY) < 32:
+        raise RuntimeError('DJANGO_SECRET_KEY must contain at least 32 characters in production.')
+
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', default='localhost,127.0.0.1' if DEBUG else '*') or ['*']
 
 
 # Application definition
@@ -68,9 +94,16 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:8080,http://localhost:5173').split(',')
+_local_origins = 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://localhost:8081,http://127.0.0.1:8081'
+CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS', default=_local_origins if DEBUG else '')
 CORS_ALLOW_ALL_ORIGINS = DEBUG
 CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = _env_list('DJANGO_CSRF_TRUSTED_ORIGINS', 'CSRF_TRUSTED_ORIGINS', default=_local_origins if DEBUG else '')
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'core.permission_backends.PresidencyPermissionBackend',
+]
 
 ROOT_URLCONF = 'core.urls'
 
@@ -139,7 +172,6 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -170,58 +202,10 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'ne
 CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', 'neucongoleseassociation@gmail.com')
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 
-# Environment-aware production hardening.
-_existing_debug = globals().get('DEBUG', True)
-DEBUG = os.environ.get('DJANGO_DEBUG', os.environ.get('DEBUG', str(_existing_debug))).lower() in {'1', 'true', 'yes', 'on'}
-if DEBUG:
-    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-local-development-only-change-me')
-else:
-    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
-    if not SECRET_KEY or len(SECRET_KEY) < 32:
-        raise RuntimeError('DJANGO_SECRET_KEY must be set to a strong value in production.')
-
-_default_hosts = 'localhost,127.0.0.1' if DEBUG else ''
-ALLOWED_HOSTS = [value.strip() for value in os.environ.get('DJANGO_ALLOWED_HOSTS', _default_hosts).split(',') if value.strip()]
-if not DEBUG and not ALLOWED_HOSTS:
-    raise RuntimeError('DJANGO_ALLOWED_HOSTS must be set in production.')
-
-CORS_ALLOWED_ORIGINS = [value.strip().rstrip('/') for value in os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://localhost:8080,http://localhost:8081,http://127.0.0.1:8081' if DEBUG else '').split(',') if value.strip()]
-CSRF_TRUSTED_ORIGINS = [value.strip().rstrip('/') for value in os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173,http://localhost:8080,http://localhost:8081,http://127.0.0.1:8081').split(',') if value.strip()]
-SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', str(not DEBUG)).lower() in {'1', 'true', 'yes', 'on'}
-SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get('SECURE_HSTS_INCLUDE_SUBDOMAINS', str(not DEBUG)).lower() in {'1', 'true', 'yes', 'on'}
-SECURE_HSTS_PRELOAD = os.environ.get('SECURE_HSTS_PRELOAD', str(not DEBUG)).lower() in {'1', 'true', 'yes', 'on'}
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
-SECURE_CONTENT_TYPE_NOSNIFF = True
-X_FRAME_OPTIONS = 'DENY'
-SECURE_REFERRER_POLICY = 'same-origin'
-
-
-# Presidency portal deployment hardening and durable file storage.
-# Local .env overrides are respected; managed runtimes default to DEBUG off.
-_managed_runtime = bool(os.environ.get('MANUS_PROJECT_ID')) or os.environ.get('DATABASE_URL', '').startswith(('mysql://', 'mysql+pymysql://'))
-_debug_override = os.environ.get('DJANGO_DEBUG', os.environ.get('DEBUG'))
-if _debug_override is not None:
-    DEBUG = _debug_override.strip().lower() in {'1', 'true', 'yes', 'on'}
-else:
-    DEBUG = False if _managed_runtime else bool(globals().get('_existing_debug', True))
-
-if DEBUG:
-    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get('SECRET_KEY') or 'django-insecure-local-development-only-change-me'
-else:
-    SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
-    if len(SECRET_KEY) < 32:
-        raise RuntimeError('DJANGO_SECRET_KEY must contain at least 32 characters in a managed/production runtime.')
-
-_allowed_host_value = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '*')
-ALLOWED_HOSTS = [value.strip() for value in _allowed_host_value.split(',') if value.strip()] or ['*']
-CORS_ALLOW_CREDENTIALS = True
-_csrf_origins = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', os.environ.get('CSRF_TRUSTED_ORIGINS', ''))
-CSRF_TRUSTED_ORIGINS = [value.strip().rstrip('/') for value in _csrf_origins.split(',') if value.strip()]
+# --- HTTPS / cookies (behind Render's proxy) ---
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
-SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'False').strip().lower() in {'1', 'true', 'yes', 'on'}
+SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', False)
 SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
 SECURE_HSTS_PRELOAD = not DEBUG
@@ -236,14 +220,31 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = os.environ.get('X_FRAME_OPTIONS', 'SAMEORIGIN')
 SECURE_REFERRER_POLICY = 'same-origin'
 
-# The platform DSN is MySQL-compatible. Require encrypted DB transport and verify its server
-# certificate using the container's system trust bundle; preserve any explicit DSN options.
+# --- Django REST Framework: anti-abuse throttling + opt-in pagination ---
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'core.authentication.CsrfEnforcedSessionAuthentication',
     ],
+    # Lists stay plain arrays unless the client asks for ?page=... (see core.pagination).
+    'DEFAULT_PAGINATION_CLASS': 'core.pagination.OptionalPageNumberPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+        'rest_framework.throttling.ScopedRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': os.environ.get('THROTTLE_ANON', '1000/hour'),
+        'user': os.environ.get('THROTTLE_USER', '3000/hour'),
+        'contact': os.environ.get('THROTTLE_CONTACT', '5/hour'),
+        'auth': os.environ.get('THROTTLE_AUTH', '20/hour'),
+        'chatbot': os.environ.get('THROTTLE_CHATBOT', '40/hour'),
+        'census': os.environ.get('THROTTLE_CENSUS', '20/hour'),
+        'event_registration': os.environ.get('THROTTLE_EVENT_REGISTRATION', '30/hour'),
+    },
 }
 
+# The platform DSN may be MySQL-compatible: require encrypted transport in that case.
 if DATABASES['default']['ENGINE'].endswith('.mysql'):
     _mysql_options = DATABASES['default'].setdefault('OPTIONS', {})
     _mysql_options.setdefault('ssl', {'ca': '/etc/ssl/certs/ca-certificates.crt'})
