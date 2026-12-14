@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import admin
 from .models import (
     Event,
+    EventRegistration,
     NewsArticle,
     Opportunity,
     Document,
@@ -43,13 +44,33 @@ class MemberAdminForm(forms.ModelForm):
         return member
 
 
+class EventRegistrationInline(admin.TabularInline):
+    model = EventRegistration
+    extra = 0
+    fields = ('name', 'email', 'phone', 'user', 'created_at')
+    readonly_fields = ('user', 'created_at')
+
+
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'date', 'location', 'is_active')
+    list_display = ('title', 'category', 'date', 'location', 'capacity', 'participants', 'is_active')
     list_filter = ('category', 'is_active')
     search_fields = ('title', 'description', 'location')
     date_hierarchy = 'date'
     list_editable = ('is_active',)
+    inlines = (EventRegistrationInline,)
+
+    @admin.display(description='Inscrits')
+    def participants(self, obj):
+        return obj.registrations.count()
+
+
+@admin.register(EventRegistration)
+class EventRegistrationAdmin(admin.ModelAdmin):
+    list_display = ('name', 'email', 'phone', 'event', 'user', 'created_at')
+    list_filter = ('event',)
+    search_fields = ('name', 'email', 'phone', 'event__title')
+    date_hierarchy = 'created_at'
 
 
 @admin.register(NewsArticle)

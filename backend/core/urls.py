@@ -67,3 +67,20 @@ from core.views import AuthProviderConfigView
 urlpatterns += [
     path('api/auth/providers/', AuthProviderConfigView.as_view(), name='auth-providers'),
 ]
+
+# React mirror of the Django admin site (same ModelAdmin behaviour, site design).
+from core.admin_mirror import (
+    AdminActionView, AdminChangeFormView, AdminChangeListView, AdminDeleteView,
+    AdminHistoryView, AdminIndexView, AdminUserPasswordView,
+)
+
+urlpatterns += [
+    path('api/admin-site/', AdminIndexView.as_view(), name='admin-site-index'),
+    path('api/admin-site/auth/user/<str:pk>/password/', AdminUserPasswordView.as_view(), name='admin-site-user-password'),
+    path('api/admin-site/<str:app_label>/<str:model_name>/', AdminChangeListView.as_view(), name='admin-site-changelist'),
+    path('api/admin-site/<str:app_label>/<str:model_name>/action/', AdminActionView.as_view(), name='admin-site-action'),
+    path('api/admin-site/<str:app_label>/<str:model_name>/add/', AdminChangeFormView.as_view(), name='admin-site-add'),
+    path('api/admin-site/<str:app_label>/<str:model_name>/<str:pk>/change/', AdminChangeFormView.as_view(), name='admin-site-change'),
+    path('api/admin-site/<str:app_label>/<str:model_name>/<str:pk>/delete/', AdminDeleteView.as_view(), name='admin-site-delete'),
+    path('api/admin-site/<str:app_label>/<str:model_name>/<str:pk>/history/', AdminHistoryView.as_view(), name='admin-site-history'),
+]

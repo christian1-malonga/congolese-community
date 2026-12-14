@@ -8,6 +8,8 @@ build/
 .env.*
 **/.env.*
 *.log
+*.bak
+frontend/public/locales/*.bak
 
 # Python
 __pycache__/

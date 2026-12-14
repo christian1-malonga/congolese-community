@@ -22,7 +22,8 @@ import {
   PanelLeftOpen,
   CreditCard,
   ChevronRight,
-  Database
+  Database,
+  Settings2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,8 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import DatabaseExplorer from '@/components/presidency/DatabaseExplorer';
+import AdminSite from '@/components/presidency/AdminSite';
+import neuCaLogo from '@/assets/logo-NEUCA.jpeg';
 import {
   fetchCurrentUser,
   fetchNotifications,
@@ -71,7 +74,7 @@ import {
 export const PresidentDashboardPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'pending' | 'committee' | 'opportunities' | 'mandates' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'database'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'committee' | 'opportunities' | 'mandates' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'database' | 'admin'>('pending');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const [pendingAccounts, setPendingAccounts] = useState<PendingAccount[]>([]);
@@ -343,27 +346,26 @@ export const PresidentDashboardPage = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
       {/* Sidebar */}
-      <aside className={cn('relative flex w-full shrink-0 flex-col justify-between overflow-hidden border-r border-border bg-card transition-all duration-300 md:min-h-screen', isSidebarOpen ? 'p-6 md:w-64' : 'max-h-20 p-3 md:w-[76px] md:p-3')}>
+      <aside className={cn('relative flex w-full shrink-0 flex-col justify-between overflow-hidden border-r border-white/10 bg-hero text-white shadow-xl transition-all duration-300 md:sticky md:top-0 md:h-screen md:overflow-y-auto', isSidebarOpen ? 'p-6 md:w-64' : 'max-h-20 p-3 md:w-[76px] md:p-3')}>
         <div className="space-y-6">
+          <div className="congo-stripe -mx-6 -mt-6 mb-2 w-auto rounded-none" />
           <div className={cn('flex items-center gap-3', isSidebarOpen ? 'px-2' : 'justify-center')}>
-            <div className="w-10 h-10 rounded-xl bg-congo-yellow text-white flex items-center justify-center font-bold">
-              P
-            </div>
+            <img src={neuCaLogo} alt="NEUCA" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5" />
             <div className={cn(!isSidebarOpen && 'md:hidden')}>
               <h3 className="font-bold text-sm">Espace Président</h3>
-              <p className="text-xs text-muted-foreground">Gestion Communautaire</p>
+              <p className="text-xs text-congo-yellow">Gestion Communautaire</p>
             </div>
-            <button type="button" onClick={() => setIsSidebarOpen((open) => !open)} aria-label={isSidebarOpen ? 'Réduire le menu' : 'Ouvrir le menu'} className={cn('rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', isSidebarOpen ? 'ml-auto' : 'absolute right-3 top-3')}>
+            <button type="button" onClick={() => setIsSidebarOpen((open) => !open)} aria-label={isSidebarOpen ? 'Réduire le menu' : 'Ouvrir le menu'} className={cn('rounded-lg p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white', isSidebarOpen ? 'ml-auto' : 'absolute right-3 top-3')}>
               {isSidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
             </button>
           </div>
 
-          <nav className="space-y-1.5 pt-4 border-t border-border">
+          <nav className="space-y-1.5 pt-4 border-t border-white/10">
             <button
               onClick={() => setActiveTab('pending')}
               className={cn(
                 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'pending' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'pending' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
                 <span className="flex items-center gap-3">
@@ -380,7 +382,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('committee')}
               className={cn(
                 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'committee' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'committee' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <Users className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Comité & Membres</span>
@@ -390,7 +392,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('notifications')}
               className={cn(
                 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'notifications' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'notifications' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <span className="flex items-center gap-3"><Bell className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Notifications</span></span>
@@ -401,7 +403,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('payments')}
               className={cn(
                 'w-full flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all',
-                activeTab === 'payments' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'payments' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <CreditCard className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Cotisations membres</span>
@@ -411,7 +413,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('opportunities')}
               className={cn(
                 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'opportunities' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'opportunities' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <Briefcase className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Opportunités</span>
@@ -421,7 +423,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('mandates')}
               className={cn(
                 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'mandates' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'mandates' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <History className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Mandats & Historique</span>
@@ -431,7 +433,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('census')}
               className={cn(
                 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'census' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'census' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <Shield className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Base du Recensement</span>
@@ -441,7 +443,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('passports')}
               className={cn(
                 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'passports' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'passports' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <span className="flex items-center gap-3">
@@ -458,7 +460,7 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('alumni')}
               className={cn(
                 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all',
-                activeTab === 'alumni' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'alumni' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <Award className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Anciens Membres</span>
@@ -468,10 +470,20 @@ export const PresidentDashboardPage = () => {
               onClick={() => setActiveTab('database')}
               className={cn(
                 'w-full flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all',
-                activeTab === 'database' ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                activeTab === 'database' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
               )}
             >
               <Database className="w-4 h-4 shrink-0" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Tables & commandes</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('admin')}
+              className={cn(
+                'w-full flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all',
+                activeTab === 'admin' ? 'bg-white text-primary font-semibold shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'
+              )}
+            >
+              <Settings2 className="w-4 h-4 shrink-0 text-congo-yellow" /><span className={cn(!isSidebarOpen && 'md:hidden')}>Administration</span>
             </button>
           </nav>
         </div>
@@ -482,9 +494,11 @@ export const PresidentDashboardPage = () => {
         {/* PENDING APPROVALS TAB */}
         {activeTab === 'pending' && (
           <div className="space-y-6 max-w-5xl">
-            <div>
-              <h1 className="text-3xl font-heading font-bold">Bonjour, espace présidentiel</h1>
-              <p className="text-muted-foreground text-sm mt-1">
+            <div className="relative overflow-hidden rounded-3xl bg-hero p-6 text-white shadow-xl md:p-8">
+              <div className="absolute inset-x-0 top-0 congo-stripe" />
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-congo-yellow">Espace présidentiel</p>
+              <h1 className="mt-1 text-2xl font-heading font-bold md:text-3xl">Bonjour, espace présidentiel</h1>
+              <p className="mt-1 text-sm text-white/75">
                 Pilotez la communauté, les membres et les services depuis ce tableau de bord.
               </p>
             </div>
@@ -495,10 +509,10 @@ export const PresidentDashboardPage = () => {
                 ['Membres recensés', censusList.length, Users],
                 ['Comité actif', committeeMembers.length, Shield],
                 ['Alertes passeport', passportAlerts.length, AlertTriangle],
-              ].map(([label, value, Icon]) => <Card key={String(label)} className="border-border/60 p-4"><div className="mb-3 flex items-center justify-between"><Icon className="h-5 w-5 text-primary" /><span className="text-2xl font-heading font-bold">{String(value)}</span></div><p className="text-xs font-semibold text-muted-foreground">{label}</p></Card>)}
+              ].map(([label, value, Icon]) => <Card key={String(label)} className="card-hover border-border/60 border-t-4 border-t-congo-blue p-4 shadow-[var(--shadow-card)]"><div className="mb-3 flex items-center justify-between"><Icon className="h-5 w-5 text-primary" /><span className="text-2xl font-heading font-bold">{String(value)}</span></div><p className="text-xs font-semibold text-muted-foreground">{label}</p></Card>)}
             </div>
 
-            <Card className="border-primary/20 bg-primary/[0.04] p-5"><div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Centre de pilotage NEUCA</p><h2 className="mt-1 text-xl font-bold">Les espaces de gestion sont prêts.</h2><p className="mt-1 text-sm text-muted-foreground">Utilisez le menu latéral pour administrer le comité, les mandats, les opportunités, les cotisations et les alertes.</p></div><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setActiveTab('census')}>Voir le recensement</Button><Button size="sm" variant="hero" onClick={() => setActiveTab('payments')}>Gérer les cotisations</Button></div></div></Card>
+            <Card className="border-primary/20 bg-primary/[0.04] p-5"><div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Centre de pilotage NEUCA</p><h2 className="mt-1 text-xl font-bold">Les espaces de gestion sont prêts.</h2><p className="mt-1 text-sm text-muted-foreground">Utilisez le menu latéral pour administrer le comité, les mandats, les opportunités, les cotisations et les alertes.</p></div><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setActiveTab('census')}>Voir le recensement</Button><Button size="sm" variant="hero" onClick={() => setActiveTab('payments')}>Gérer les cotisations</Button><Button size="sm" variant="default" onClick={() => setActiveTab('admin')}>Administration</Button></div></div></Card>
 
             {pendingAccounts.length === 0 ? (
               <Card className="p-12 text-center border-border/50">
@@ -544,7 +558,7 @@ export const PresidentDashboardPage = () => {
         {/* NOTIFICATIONS TAB */}
         {activeTab === 'notifications' && (
           <div className="space-y-6 max-w-5xl">
-            <div><h2 className="text-2xl font-heading font-bold">Notifications importantes</h2><p className="text-muted-foreground text-sm">Suivez les nouveaux comptes, les rappels de passeport et les alertes communautaires.</p></div>
+            <div><h2 className="text-2xl font-heading font-bold text-primary">Notifications importantes</h2><p className="text-muted-foreground text-sm">Suivez les nouveaux comptes, les rappels de passeport et les alertes communautaires.</p></div>
             <div className="space-y-4">
               {notifications.length === 0 ? <Card className="p-12 text-center"><Bell className="mx-auto mb-4 h-12 w-12 text-muted-foreground/30" /><p className="text-muted-foreground">Aucune notification pour le moment.</p></Card> : notifications.map((notification) => (
                 <Card key={notification.id} className={cn('p-5 border-border/60 flex items-start gap-3', !notification.is_read && 'border-congo-yellow/50 bg-congo-yellow/5')}>
@@ -558,7 +572,7 @@ export const PresidentDashboardPage = () => {
         {/* MEMBERSHIP PAYMENTS TAB */}
         {activeTab === 'payments' && (
           <div className="max-w-6xl space-y-6">
-            <div><h2 className="text-2xl font-heading font-bold">Cotisations des membres</h2><p className="text-sm text-muted-foreground">Enregistrez les versements mensuels de 200 TL et suivez les dettes.</p></div>
+            <div><h2 className="text-2xl font-heading font-bold text-primary">Cotisations des membres</h2><p className="text-sm text-muted-foreground">Enregistrez les versements mensuels de 200 TL et suivez les dettes.</p></div>
             <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
               <Card className="overflow-hidden border-border/60"><div className="border-b border-border/60 px-5 py-4"><h3 className="font-bold">Membres recensés</h3></div><div className="max-h-[520px] overflow-y-auto">{censusList.filter((census) => census.user).map((census) => <button key={census.id} type="button" onClick={() => census.user && loadPaymentSummary(census.user)} className={cn('flex w-full items-center justify-between border-b border-border/50 px-5 py-3 text-left transition-colors hover:bg-muted/50', selectedPaymentUser === census.user && 'bg-primary/5')}><span><span className="block text-sm font-semibold">{census.first_name} {census.last_name}</span><span className="text-xs text-muted-foreground">{census.email}</span></span><ChevronRight className="h-4 w-4 text-muted-foreground" /></button>)}{censusList.filter((census) => census.user).length === 0 && <p className="p-6 text-sm text-muted-foreground">Aucun compte rattaché à un recensement.</p>}</div></Card>
               <div className="space-y-5">{selectedPaymentUser && paymentSummary ? <><Card className="border-border/60 p-5"><div className="mb-4 flex items-center justify-between"><div><p className="text-xs uppercase tracking-wide text-muted-foreground">Compte sélectionné</p><h3 className="text-xl font-bold">{paymentSummary.paid_months} mois réglés · {paymentSummary.debt_amount} TL dus</h3></div><div className="relative h-20 w-20 rounded-full" style={{ background: `conic-gradient(#123b68 ${Math.min(100, (paymentSummary.paid_months / 12) * 100)}%, #c94d4d 0)` }}><div className="absolute inset-2 flex items-center justify-center rounded-full bg-card text-sm font-bold">{Math.round((paymentSummary.paid_months / 12) * 100)}%</div></div></div><form onSubmit={handleRecordPayment} className="grid gap-3 sm:grid-cols-[1fr_140px_auto]"><Input type="month" value={paymentMonth.slice(0, 7)} onChange={(event) => setPaymentMonth(`${event.target.value}-01`)} /><Input type="number" min="0" value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} /><Button type="submit" variant="hero">Enregistrer</Button></form></Card><Card className="overflow-hidden border-border/60"><div className="border-b border-border/60 px-5 py-4 font-bold">Historique des paiements</div><div className="divide-y divide-border/50">{paymentSummary.payments.map((payment) => <div key={payment.id} className="flex items-center justify-between px-5 py-3 text-sm"><span>{new Date(payment.payment_month).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</span><span className="font-semibold text-congo-green">{payment.amount} TL</span></div>)}</div></Card></> : <Card className="flex min-h-[260px] items-center justify-center border-dashed border-border/70 p-8 text-center"><div><CreditCard className="mx-auto mb-3 h-10 w-10 text-primary/40" /><p className="font-semibold">Sélectionnez un membre</p><p className="mt-1 text-sm text-muted-foreground">Son historique et son bouton de mise à jour apparaîtront ici.</p></div></Card>}</div>
@@ -571,7 +585,7 @@ export const PresidentDashboardPage = () => {
           <div className="space-y-6 max-w-5xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-heading font-bold">Gestion du Comité Exécutif</h2>
+                <h2 className="text-2xl font-heading font-bold text-primary">Gestion du Comité Exécutif</h2>
                 <p className="text-muted-foreground text-sm">Ajoutez, modifiez ou réorganisez les membres du bureau actuel.</p>
               </div>
             </div>
@@ -656,7 +670,7 @@ export const PresidentDashboardPage = () => {
         {activeTab === 'opportunities' && (
           <div className="space-y-6 max-w-5xl">
             <div>
-              <h2 className="text-2xl font-heading font-bold">Gestion des Opportunités</h2>
+              <h2 className="text-2xl font-heading font-bold text-primary">Gestion des Opportunités</h2>
               <p className="text-muted-foreground text-sm">Publiez et maintenez les emplois, stages, bourses et projets accessibles aux membres approuvés.</p>
             </div>
 
@@ -689,7 +703,7 @@ export const PresidentDashboardPage = () => {
         {activeTab === 'mandates' && (
           <div className="space-y-6 max-w-5xl">
             <div>
-              <h2 className="text-2xl font-heading font-bold">Gestion des Mandats & Historique</h2>
+              <h2 className="text-2xl font-heading font-bold text-primary">Gestion des Mandats & Historique</h2>
               <p className="text-muted-foreground text-sm">
                 Lors de la création d'un nouveau mandat, l'équipe actuelle est automatiquement archivée en mandat historique sans perte de données.
               </p>
@@ -749,7 +763,7 @@ export const PresidentDashboardPage = () => {
           <div className="space-y-6 max-w-5xl">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-heading font-bold">Base Générale du Recensement</h2>
+                <h2 className="text-2xl font-heading font-bold text-primary">Base Générale du Recensement</h2>
                 <p className="text-muted-foreground text-sm">Consultez, recherchez et gérez l'ensemble des membres recensés.</p>
               </div>
               <div className="relative max-w-xs">
@@ -847,7 +861,7 @@ export const PresidentDashboardPage = () => {
         {activeTab === 'alumni' && (
           <div className="space-y-6 max-w-5xl">
             <div>
-              <h2 className="text-2xl font-heading font-bold">Anciens Étudiants & Membres</h2>
+              <h2 className="text-2xl font-heading font-bold text-primary">Anciens Étudiants & Membres</h2>
               <p className="text-muted-foreground text-sm">Consultez l'historique des anciens membres de la communauté.</p>
             </div>
 
@@ -869,6 +883,8 @@ export const PresidentDashboardPage = () => {
         )}
 
         {activeTab === 'database' && <DatabaseExplorer />}
+
+        {activeTab === 'admin' && <div className="max-w-7xl"><AdminSite /></div>}
       </main>
     </div>
   );

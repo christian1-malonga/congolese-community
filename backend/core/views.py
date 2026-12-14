@@ -67,6 +67,7 @@ def get_user_profile_data(user):
 
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = 'auth'
 
     def post(self, request):
         email_value = request.data.get('email', '')
@@ -141,6 +142,7 @@ class CsrfTokenView(APIView):
 
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = 'auth'
 
     def post(self, request):
         email_value = request.data.get('email', '')
@@ -173,6 +175,7 @@ class LoginView(APIView):
 
 class GoogleAuthView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = 'auth'
 
     def post(self, request):
         credential = request.data.get('credential', '')

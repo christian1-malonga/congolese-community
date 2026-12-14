@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
-import { HiArrowLeft, HiCalendar, HiClock, HiLocationMarker } from "react-icons/hi";
+import { HiArrowLeft, HiCalendar, HiClock, HiLocationMarker, HiShare, HiClipboardCopy } from "react-icons/hi";
 import { useTranslation } from "react-i18next";
-import { getEventById, getMediaUrl, getNewsArticleById, type Event, type NewsArticle } from "@/api/api";
+import { getEventById, getEventRegistration, getMediaUrl, getNewsArticleById, registerForEvent, unregisterFromEvent, type Event, type EventRegistrationState, type NewsArticle } from "@/api/api";
 
 export type ContentDetailKind = "news" | "event";
 type Props = { kind: ContentDetailKind };
@@ -21,6 +21,11 @@ export default function ContentDetailPage({ kind }: Props) {
   const [content, setContent] = useState<Content | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [registration, setRegistration] = useState<EventRegistrationState | null>(null);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registrationForm, setRegistrationForm] = useState({ name: "", email: "", phone: "" });
+  const [registrationMessage, setRegistrationMessage] = useState("");
+  const [registrationLoading, setRegistrationLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -32,6 +37,55 @@ export default function ContentDetailPage({ kind }: Props) {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id, kind]);
+
+  useEffect(() => {
+    if (kind !== "event" || !id || !Number.isFinite(Number(id))) return;
+    getEventRegistration(Number(id)).then(setRegistration).catch(() => setRegistration(null));
+  }, [id, kind]);
+
+  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+  const shareText = content?.title ? `${content.title} — Communauté congolaise de NEU` : "Communauté congolaise de NEU";
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setRegistrationMessage("Lien copié dans le presse-papiers.");
+    } catch {
+      setRegistrationMessage("Impossible de copier le lien automatiquement.");
+    }
+  };
+
+  const submitRegistration = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!id) return;
+    setRegistrationLoading(true);
+    setRegistrationMessage("");
+    try {
+      const result = await registerForEvent(Number(id), registrationForm);
+      setRegistration(result);
+      setRegistrationOpen(false);
+      setRegistrationMessage(result.detail || "Votre inscription est enregistrée. Merci !");
+    } catch (requestError: any) {
+      const detail = requestError?.response?.data?.detail || requestError?.response?.data?.email?.[0] || "L'inscription n'a pas pu être enregistrée.";
+      setRegistrationMessage(detail);
+    } finally {
+      setRegistrationLoading(false);
+    }
+  };
+
+  const cancelRegistration = async () => {
+    if (!id) return;
+    setRegistrationLoading(true);
+    try {
+      const result = await unregisterFromEvent(Number(id));
+      setRegistration(result);
+      setRegistrationMessage("Votre inscription a été annulée.");
+    } catch (requestError: any) {
+      setRegistrationMessage(requestError?.response?.data?.detail || "Connectez-vous pour annuler votre inscription.");
+    } finally {
+      setRegistrationLoading(false);
+    }
+  };
 
   if (loading) return <main className="min-h-screen bg-[#f7f9fc]"><div className="mx-auto max-w-7xl px-5 py-32 text-center text-[#5d6573]">Chargement…</div></main>;
 
@@ -74,6 +128,39 @@ export default function ContentDetailPage({ kind }: Props) {
               {event?.time && <p className="flex gap-3"><HiClock className="mt-0.5 shrink-0 text-xl text-[#315ca8]" /><span><strong className="block text-xs uppercase tracking-wider text-[#5d6573]">Heure</strong>{event.time}</span></p>}
               {event?.location && <p className="flex gap-3"><HiLocationMarker className="mt-0.5 shrink-0 text-xl text-[#315ca8]" /><span><strong className="block text-xs uppercase tracking-wider text-[#5d6573]">Lieu</strong>{event.location}</span></p>}
             </div>
+            <div className="mt-8 border-t border-[#ece9e3] pt-6">
+              <h3 className="mb-3 font-heading text-lg font-bold">Partager</h3>
+              <div className="flex flex-wrap gap-2">
+                <a href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-3 py-2 text-xs font-bold text-white">WhatsApp</a>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#1877f2] px-3 py-2 text-xs font-bold text-white"><HiShare />Facebook</a>
+                <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 rounded-full bg-[#eef3fb] px-3 py-2 text-xs font-bold text-[#315ca8]"><HiClipboardCopy />Copier le lien</button>
+              </div>
+            </div>
+            {event && (
+              <div className="mt-8 border-t border-[#ece9e3] pt-6">
+                <h3 className="font-heading text-lg font-bold">Je participe</h3>
+                <p className="mt-2 text-sm text-[#5d6573]">{registration?.registrations_count ?? event.registrations_count} inscrit{(registration?.registrations_count ?? event.registrations_count) > 1 ? "s" : ""}{event.capacity ? ` sur ${event.capacity}` : ""}.</p>
+                {registration?.is_full && !registration.registered ? (
+                  <p className="mt-3 rounded-xl bg-[#fff4d6] p-3 text-sm font-semibold text-[#795d00]">Cet événement est complet.</p>
+                ) : registration?.registered ? (
+                  <div className="mt-3 space-y-3">
+                    <p className="rounded-xl bg-[#e8f7ee] p-3 text-sm font-semibold text-[#176b3a]">Vous êtes inscrit(e) à cet événement.</p>
+                    <button type="button" onClick={cancelRegistration} disabled={registrationLoading} className="text-sm font-semibold text-[#b4232d] underline disabled:opacity-50">Annuler mon inscription</button>
+                  </div>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => setRegistrationOpen(value => !value)} className="mt-4 w-full rounded-xl bg-[#315ca8] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#264b8c]">{registrationOpen ? "Fermer" : "S'inscrire à l'événement"}</button>
+                    {registrationOpen && <form onSubmit={submitRegistration} className="mt-4 space-y-3">
+                      <input required value={registrationForm.name} onChange={e => setRegistrationForm({ ...registrationForm, name: e.target.value })} placeholder="Nom complet" className="w-full rounded-lg border border-[#d9dfe8] px-3 py-2 text-sm outline-none focus:border-[#315ca8]" />
+                      <input required type="email" value={registrationForm.email} onChange={e => setRegistrationForm({ ...registrationForm, email: e.target.value })} placeholder="Adresse e-mail" className="w-full rounded-lg border border-[#d9dfe8] px-3 py-2 text-sm outline-none focus:border-[#315ca8]" />
+                      <input value={registrationForm.phone} onChange={e => setRegistrationForm({ ...registrationForm, phone: e.target.value })} placeholder="Téléphone (facultatif)" className="w-full rounded-lg border border-[#d9dfe8] px-3 py-2 text-sm outline-none focus:border-[#315ca8]" />
+                      <button type="submit" disabled={registrationLoading} className="w-full rounded-lg bg-[#e5262e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{registrationLoading ? "Enregistrement…" : "Confirmer ma participation"}</button>
+                    </form>}
+                  </>
+                )}
+              </div>
+            )}
+            {registrationMessage && <p className="mt-4 text-xs font-semibold text-[#315ca8]">{registrationMessage}</p>}
           </aside>
         </div>
       </section>
