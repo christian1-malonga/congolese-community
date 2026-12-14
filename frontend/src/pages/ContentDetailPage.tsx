@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { HiArrowLeft, HiCalendar, HiClock, HiLocationMarker, HiShare, HiClipboardCopy } from "react-icons/hi";
 import { useTranslation } from "react-i18next";
+import { isAxiosError } from "axios";
 import { getEventById, getEventRegistration, getMediaUrl, getNewsArticleById, registerForEvent, unregisterFromEvent, type Event, type EventRegistrationState, type NewsArticle } from "@/api/api";
 
 export type ContentDetailKind = "news" | "event";
@@ -14,6 +15,9 @@ const formatDate = (value?: string | null) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(date);
 };
+
+const getRequestError = (error: unknown) =>
+  isAxiosError<{ detail?: string; email?: string[] }>(error) ? error.response?.data : undefined;
 
 export default function ContentDetailPage({ kind }: Props) {
   const { id } = useParams<{ id: string }>();
@@ -65,8 +69,9 @@ export default function ContentDetailPage({ kind }: Props) {
       setRegistration(result);
       setRegistrationOpen(false);
       setRegistrationMessage(result.detail || "Votre inscription est enregistrée. Merci !");
-    } catch (requestError: any) {
-      const detail = requestError?.response?.data?.detail || requestError?.response?.data?.email?.[0] || "L'inscription n'a pas pu être enregistrée.";
+    } catch (requestError: unknown) {
+      const data = getRequestError(requestError);
+      const detail = data?.detail || data?.email?.[0] || "L'inscription n'a pas pu être enregistrée.";
       setRegistrationMessage(detail);
     } finally {
       setRegistrationLoading(false);
@@ -80,8 +85,8 @@ export default function ContentDetailPage({ kind }: Props) {
       const result = await unregisterFromEvent(Number(id));
       setRegistration(result);
       setRegistrationMessage("Votre inscription a été annulée.");
-    } catch (requestError: any) {
-      setRegistrationMessage(requestError?.response?.data?.detail || "Connectez-vous pour annuler votre inscription.");
+    } catch (requestError: unknown) {
+      setRegistrationMessage(getRequestError(requestError)?.detail || "Connectez-vous pour annuler votre inscription.");
     } finally {
       setRegistrationLoading(false);
     }
