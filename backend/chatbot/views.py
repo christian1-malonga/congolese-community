@@ -21,6 +21,7 @@ DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 
 class ChatbotView(APIView):
     permission_classes = [AllowAny]
+    throttle_scope = 'chatbot'
 
     def post(self, request):
         raw_message = request.data.get("message", "")

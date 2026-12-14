@@ -159,8 +159,31 @@ export interface Event {
   location: string;
   image: string | null;
   image_url?: string | null;
+  capacity: number | null;
+  registrations_count: number;
+  is_full: boolean;
   is_active: boolean;
   created_at: string;
+}
+
+export interface EventRegistration {
+  id: number;
+  event: number;
+  name: string;
+  email: string;
+  phone: string;
+  user: number | null;
+  created_at: string;
+}
+
+export interface EventRegistrationState {
+  event: number;
+  registrations_count: number;
+  capacity: number | null;
+  is_full: boolean;
+  registered: boolean;
+  registration: EventRegistration | null;
+  detail?: string;
 }
 
 export interface NewsArticle {
@@ -392,6 +415,21 @@ export const getEvents = async (): Promise<Event[]> => {
 
 export const getEventById = async (id: number): Promise<Event> => {
   const response = await api.get<Event>(`/api/events/${id}/`);
+  return response.data;
+};
+
+export const getEventRegistration = async (id: number): Promise<EventRegistrationState> => {
+  const response = await api.get<EventRegistrationState>(`/api/events/${id}/registration/`);
+  return response.data;
+};
+
+export const registerForEvent = async (id: number, data: { name: string; email: string; phone?: string }): Promise<EventRegistrationState> => {
+  const response = await api.post<EventRegistrationState>(`/api/events/${id}/registration/`, data);
+  return response.data;
+};
+
+export const unregisterFromEvent = async (id: number): Promise<EventRegistrationState> => {
+  const response = await api.delete<EventRegistrationState>(`/api/events/${id}/registration/`);
   return response.data;
 };
 

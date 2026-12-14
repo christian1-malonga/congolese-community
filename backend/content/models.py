@@ -21,6 +21,10 @@ class Event(models.Model):
     time = models.CharField(max_length=50, blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
     image = models.ImageField(upload_to='events/', blank=True, null=True)
+    capacity = models.PositiveIntegerField(
+        'Places disponibles', blank=True, null=True,
+        help_text="Nombre maximum de participants. Laisser vide pour un nombre illimité.",
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -29,6 +33,31 @@ class Event(models.Model):
 
     class Meta:
         ordering = ['-date']
+
+
+class EventRegistration(models.Model):
+    """A participant who clicked « Je participe » on an event."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='registrations', verbose_name='Événement')
+    user = models.ForeignKey(
+        'auth.User', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='event_registrations', verbose_name='Compte',
+    )
+    name = models.CharField('Nom complet', max_length=255)
+    email = models.EmailField('E-mail')
+    phone = models.CharField('Téléphone', max_length=50, blank=True)
+    created_at = models.DateTimeField('Inscrit le', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Inscription à un événement'
+        verbose_name_plural = 'Inscriptions aux événements'
+        constraints = [
+            models.UniqueConstraint(fields=['event', 'email'], name='unique_event_registration_email'),
+        ]
+
+    def __str__(self):
+        return f'{self.name} — {self.event}'
 
 
 class NewsArticle(models.Model):
