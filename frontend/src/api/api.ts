@@ -257,8 +257,6 @@ export const getMediaUrl = (path: string | null | undefined): string => {
   if (!path) return '/placeholder.svg';
   if (path.startsWith('http')) return path;
   const normalizedPath = path.startsWith('/') ? path.substring(1) : path;
-  if (normalizedPath.startsWith('manus-storage/')) return `/${normalizedPath}`;
-  if (normalizedPath.startsWith('congose/media/')) return `/manus-storage/${normalizedPath}`;
   if (normalizedPath.startsWith('media/')) {
     return `${API_BASE_URL}/${normalizedPath}`;
   }

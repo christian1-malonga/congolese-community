@@ -39,15 +39,9 @@ def _env_list(*names, default=''):
 
 
 # --- Core security (single source of truth) ---
-# Local development: no variable needed (DEBUG on).  Render: DJANGO_DEBUG=false,
-# DJANGO_SECRET_KEY (32+ chars), DJANGO_ALLOWED_HOSTS, CORS_ALLOWED_ORIGINS,
-# DJANGO_CSRF_TRUSTED_ORIGINS.
-_managed_runtime = bool(os.environ.get('MANUS_PROJECT_ID')) or os.environ.get('DATABASE_URL', '').startswith(('mysql://', 'mysql+pymysql://'))
-_debug_override = os.environ.get('DJANGO_DEBUG', os.environ.get('DEBUG'))
-if _debug_override is not None:
-    DEBUG = _debug_override.strip().lower() in {'1', 'true', 'yes', 'on'}
-else:
-    DEBUG = not _managed_runtime
+# Local development: no variable needed (DEBUG on).  If DJANGO_DEBUG=false is ever set,
+# DJANGO_SECRET_KEY (32+ chars) becomes mandatory and cookies require HTTPS.
+DEBUG = _env_bool('DJANGO_DEBUG', _env_bool('DEBUG', True))
 
 if DEBUG:
     SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get('SECRET_KEY') or 'django-insecure-local-development-only-change-me'
@@ -202,14 +196,12 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'ne
 CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', 'neucongoleseassociation@gmail.com')
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 
-# --- HTTPS / cookies (behind Render's proxy) ---
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-USE_X_FORWARDED_HOST = True
+# --- HTTPS / cookies ---
 SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', False)
 SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
 SECURE_HSTS_PRELOAD = not DEBUG
-_secure_browser_cookies = _managed_runtime or not DEBUG
+_secure_browser_cookies = not DEBUG
 SESSION_COOKIE_SECURE = _secure_browser_cookies
 CSRF_COOKIE_SECURE = _secure_browser_cookies
 SESSION_COOKIE_SAMESITE = 'None' if _secure_browser_cookies else 'Lax'
@@ -244,21 +236,9 @@ REST_FRAMEWORK = {
     },
 }
 
-# The platform DSN may be MySQL-compatible: require encrypted transport in that case.
-if DATABASES['default']['ENGINE'].endswith('.mysql'):
-    _mysql_options = DATABASES['default'].setdefault('OPTIONS', {})
-    _mysql_options.setdefault('ssl', {'ca': '/etc/ssl/certs/ca-certificates.crt'})
-
-# Use the platform's durable object store only when both runtime credentials are present.
-# Plain local development falls back to the project's normal MEDIA_ROOT.
-if os.environ.get('MANUS_API_URL') and os.environ.get('MANUS_API_KEY'):
-    STORAGES = {
-        'default': {'BACKEND': 'core.storage_backends.ManusObjectStorage'},
-        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
-    }
-else:
-    STORAGES = {
-        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
-    }
+# Uploads are stored in the local MEDIA_ROOT folder.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 MEDIA_UPLOAD_MAX_BYTES = 20 * 1024 * 1024
