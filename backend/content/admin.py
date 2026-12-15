@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin
 from .models import (
+    ContentMedia,
     Event,
     EventRegistration,
     NewsArticle,
@@ -11,6 +12,9 @@ from .models import (
     Partner,
     Alumni,
     FAQ,
+    Service,
+    ServiceStep,
+    ShuttleLine,
 )
 
 
@@ -51,6 +55,12 @@ class EventRegistrationInline(admin.TabularInline):
     readonly_fields = ('user', 'created_at')
 
 
+class ContentMediaInline(admin.TabularInline):
+    model = ContentMedia
+    extra = 0
+    fields = ('file', 'poster', 'order')
+
+
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     list_display = ('title', 'category', 'date', 'location', 'capacity', 'participants', 'is_active')
@@ -58,7 +68,7 @@ class EventAdmin(admin.ModelAdmin):
     search_fields = ('title', 'description', 'location')
     date_hierarchy = 'date'
     list_editable = ('is_active',)
-    inlines = (EventRegistrationInline,)
+    inlines = (ContentMediaInline, EventRegistrationInline)
 
     @admin.display(description='Inscrits')
     def participants(self, obj):
@@ -80,6 +90,7 @@ class NewsArticleAdmin(admin.ModelAdmin):
     search_fields = ('title', 'content')
     date_hierarchy = 'date'
     list_editable = ('is_active',)
+    inlines = (ContentMediaInline,)
 
 
 @admin.register(Opportunity)
@@ -145,3 +156,27 @@ class FAQAdmin(admin.ModelAdmin):
     list_filter = ('is_active',)
     search_fields = ('question', 'answer')
     list_editable = ('is_active', 'order')
+
+
+class ServiceStepInline(admin.StackedInline):
+    model = ServiceStep
+    extra = 0
+    fields = ('order', 'title', 'points')
+
+
+@admin.register(Service)
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ('title', 'icon', 'is_active', 'order', 'updated_at')
+    list_editable = ('is_active', 'order')
+    search_fields = ('title', 'summary')
+    fields = ('title', 'summary', 'icon', 'documents', 'notes', 'order', 'is_active')
+    inlines = [ServiceStepInline]
+
+
+@admin.register(ShuttleLine)
+class ShuttleLineAdmin(admin.ModelAdmin):
+    list_display = ('name', 'area', 'kind', 'is_active', 'order')
+    list_editable = ('is_active', 'order')
+    list_filter = ('kind', 'is_active')
+    search_fields = ('name', 'area', 'stops')
+    fields = ('name', 'area', 'kind', 'stops', 'weekday', 'saturday', 'sunday', 'city_to_campus', 'order', 'is_active')

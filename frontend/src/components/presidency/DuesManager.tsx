@@ -8,6 +8,7 @@ import { DuesCalendar, EmptyPanel, Panel, PanelTitle, Pill } from '@/components/
 import { formatAmount, formatMonth } from '@/components/portal/labels';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { TreasuryPanel } from './TreasuryPanel';
 import { deleteMembershipPayment, fetchDuesOverview, fetchMembershipSummary, recordMembershipPayment, updateDuesStart, type DuesAccount, type MembershipSummary } from '@/api/api';
 
 const thisMonth = () => {
@@ -26,6 +27,7 @@ export const DuesManager = () => {
   const [amount, setAmount] = useState('200');
   const [start, setStart] = useState('');
   const [busy, setBusy] = useState(false);
+  const [treasuryKey, setTreasuryKey] = useState(0);
   const [confirm, setConfirm] = useState<{ kind: 'clear' } | { kind: 'remove'; month: string } | null>(null);
   const detail = useRef<HTMLDivElement>(null);
 
@@ -60,6 +62,7 @@ export const DuesManager = () => {
       show(data);
       toast({ title, description: data.up_to_date ? 'Ce membre est à jour.' : `Il reste ${formatAmount(data.debt_amount)} TL à régler.` });
       void loadAccounts();
+      setTreasuryKey((key) => key + 1);
     } catch {
       toast({ title: 'Compte non modifié', description: 'Vérifiez le mois et le montant, puis réessayez.', variant: 'destructive' });
     } finally {
@@ -72,6 +75,8 @@ export const DuesManager = () => {
   const selected = accounts?.find((account) => account.user_id === selectedId);
 
   return (
+    <div className="space-y-6">
+    <TreasuryPanel refreshKey={treasuryKey} />
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
       <Panel className="min-w-0 overflow-hidden">
         <PanelTitle title="Membres" description="Choisissez un compte." />
@@ -165,6 +170,7 @@ export const DuesManager = () => {
           </AlertDialogContent>
         )}
       </AlertDialog>
+    </div>
     </div>
   );
 };

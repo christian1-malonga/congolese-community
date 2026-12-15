@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { FaFacebookF, FaInstagram, FaTwitter, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa';
+import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import { HiMail, HiLocationMarker, HiPhone } from 'react-icons/hi';
 import neuCaLogo from '@/assets/logo-NEUCA.jpeg';
 import { useTranslation } from 'react-i18next';
@@ -42,10 +42,7 @@ export const Footer = () => {
   ];
 
   const socialLinks = [
-    { icon: FaFacebookF, href: '#', label: 'Facebook' },
-    { icon: FaInstagram, href: '#', label: 'Instagram' },
-    { icon: FaTwitter, href: '#', label: 'Twitter' },
-    { icon: FaLinkedinIn, href: '#', label: 'LinkedIn' },
+    { icon: FaInstagram, href: 'https://www.instagram.com/neucongoleseassociation/', label: 'Instagram' },
     { icon: FaWhatsapp, href: 'https://wa.me/905338628497', label: 'WhatsApp' },
   ];
 
@@ -75,6 +72,8 @@ export const Footer = () => {
                   key={social.label}
                   href={social.href}
                   aria-label={social.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full bg-primary-foreground/10 flex items-center justify-center hover:bg-congo-blue transition-colors duration-300"
                 >
                   <social.icon className="w-4 h-4" />
@@ -170,9 +169,6 @@ export const Footer = () => {
             <div className="flex gap-6 text-sm">
               <Link to="/confidentialite" className="text-primary-foreground/60 hover:text-congo-yellow transition-colors">
                 {t('footer.privacy_policy')}
-              </Link>
-              <Link to="/conditions" className="text-primary-foreground/60 hover:text-congo-yellow transition-colors">
-                {t('footer.terms_and_conditions')}
               </Link>
             </div>
           </div>

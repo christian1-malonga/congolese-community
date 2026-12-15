@@ -2,7 +2,18 @@ from django.db import models
 from image_cropping import ImageRatioField
 
 class Brand(models.Model):
+    CATEGORY_CHOICES = [
+        ('food', 'Cuisine et traiteur'),
+        ('fashion', 'Mode et accessoires'),
+        ('beauty', 'Beauté et coiffure'),
+        ('services', 'Services'),
+        ('tech', 'Technologie'),
+        ('events', 'Événements et photo'),
+        ('other', 'Autre'),
+    ]
+
     name = models.CharField(max_length=200, verbose_name="Brand Name")
+    category = models.CharField('Catégorie', max_length=20, choices=CATEGORY_CHOICES, default='other')
     
     short_tagline = models.CharField(max_length=255, verbose_name="Short Tagline", default="")
     full_description = models.TextField(verbose_name="Full Description", default="")

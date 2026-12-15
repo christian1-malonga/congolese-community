@@ -4,9 +4,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 
+from core.media import serve_media
 from core.views import (
     RegisterView, CsrfTokenView, LoginView, GoogleAuthView, LogoutView, MeView,
-    PendingAccountsView, ApproveAccountView, AssignPresidentView, MembershipPaymentsView,
+    PendingAccountsView, ApproveAccountView, AssignPresidentView, MembershipPaymentsView, RemovePresidentView, TreasuryView,
     MandateDetailView,
     MandateManagementView, TransferMemberToAlumniView, PassportAlertsView,
     CensusAdminViewSet, NotificationListView
@@ -32,6 +33,8 @@ urlpatterns = [
     path('api/admin/pending-accounts/', PendingAccountsView.as_view(), name='pending-accounts'),
     path('api/admin/approve-account/<int:user_id>/', ApproveAccountView.as_view(), name='approve-account'),
     path('api/admin/assign-president/', AssignPresidentView.as_view(), name='assign-president'),
+    path('api/admin/remove-president/', RemovePresidentView.as_view(), name='remove-president'),
+    path('api/membership/treasury/', TreasuryView.as_view(), name='membership-treasury'),
     path('api/admin/mandates/', MandateManagementView.as_view(), name='mandates-management'),
     path('api/admin/mandates/<int:mandate_id>/', MandateDetailView.as_view(), name='mandate-detail'),
     path('api/admin/members/<int:member_id>/transfer-alumni/', TransferMemberToAlumniView.as_view(), name='transfer-alumni'),
@@ -50,7 +53,7 @@ if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
 # Uploaded media is served from the local MEDIA_ROOT folder (DEBUG only).
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += static(settings.MEDIA_URL, view=serve_media, document_root=settings.MEDIA_ROOT)
 
 
 # Protected presidency database explorer and management-command endpoints.

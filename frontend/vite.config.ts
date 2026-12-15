@@ -5,8 +5,6 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  // Loaded on demand; prepared at startup so the first PDF works in development.
-  optimizeDeps: { include: ['jspdf'] },
   server: {
     host: "localhost",
     port: 8080,
@@ -22,7 +20,8 @@ export default defineConfig(({ mode }) => ({
     },
   },
   optimizeDeps: {
-    include: ["@react-oauth/google"],
+    // jspdf is loaded on demand: preparing it at startup makes the first PDF work in development.
+    include: ["@react-oauth/google", "jspdf"],
   },
   build: {
     commonjsOptions: {

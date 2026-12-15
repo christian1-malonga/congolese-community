@@ -5,7 +5,7 @@ from .models import GalleryHighlight, GalleryImage
 from .serializers import GalleryHighlightSerializer, GalleryImageSerializer
 
 class GalleryHighlightViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = GalleryHighlight.objects.all()
+    queryset = GalleryHighlight.objects.filter(is_active=True).prefetch_related('images')
     serializer_class = GalleryHighlightSerializer
     permission_classes = [permissions.AllowAny]
 

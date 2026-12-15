@@ -30,6 +30,7 @@ import BusinessDetailPage from "./pages/BusinessDetailPage";
 import OpportunitiesPage from "./pages/OpportunitiesPage";
 import MarketplacePage from "./pages/MarketplacePage";
 import FAQPage from "./pages/FAQPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import LoginPage from "./pages/LoginPage";
 import UserPortalPage from "./pages/UserPortalPage";
 import PresidentDashboardPage from "./pages/PresidentDashboardPage";
@@ -48,7 +49,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <Routes>
           <Route
             path="/"
@@ -80,6 +81,7 @@ const App = () => (
             <Route path="census" element={<CensusPage />} />
             <Route path="opportunities" element={<OpportunitiesPage />} />
             <Route path="faq" element={<FAQPage />} />
+            <Route path="confidentialite" element={<PrivacyPage />} />
             <Route path="marketplace" element={<MarketplacePage />} />
             <Route path="marketplace/:id" element={<BusinessDetailPage />} />
             <Route path="login" element={<LoginPage />} />

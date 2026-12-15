@@ -3,7 +3,7 @@ import type { CensusData } from '@/types';
 import logoUrl from '@/assets/logo-NEUCA.jpeg';
 import regularUrl from '@/assets/fonts/Figtree-Regular.ttf?url';
 import boldUrl from '@/assets/fonts/Figtree-Bold.ttf?url';
-import { censusAnswers, passportDaysLeft } from './censusFields';
+import { censusAnswers } from './censusFields';
 import { censusStatusLabels, formatDate } from './labels';
 
 type Rgb = [number, number, number];
@@ -83,14 +83,14 @@ const buildCensusPdf = async (census: CensusData) => {
 
   // Passport summary
   let y = personBottom + 12;
-  const days = passportDaysLeft(census.passport_expiration_date);
   doc.setFillColor(...SOFT);
   doc.roundedRect(MARGIN, y, CONTENT, 18, 2.5, 2.5, 'F');
   text(doc, 'Expiration du passeport', MARGIN + 6, y + 7, 9.5, MUTED);
   text(doc, formatDate(census.passport_expiration_date), MARGIN + 6, y + 13.2, 13, INK, true);
-  if (days !== null) {
-    const color = days <= 0 ? RED : days <= 183 ? [160, 98, 0] as Rgb : NAVY;
-    text(doc, days <= 0 ? 'Passeport expiré' : `${days} ${days === 1 ? 'jour restant' : 'jours restants'}`, PAGE_WIDTH - MARGIN - 6, y + 11, 13, color, true, 'right');
+  // A printed sheet stays as it is: only the date is written, never the days left.
+  if (census.passport_number) {
+    text(doc, 'Numéro du passeport', PAGE_WIDTH - MARGIN - 6, y + 7, 9.5, MUTED, false, 'right');
+    text(doc, census.passport_number, PAGE_WIDTH - MARGIN - 6, y + 13.2, 13, INK, true, 'right');
   }
   y += 26;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { HiMail } from 'react-icons/hi';
 import { FaWhatsapp, FaFacebookF, FaInstagram, FaLinkedinIn } from 'react-icons/fa';
@@ -15,10 +15,10 @@ export interface Member {
   fullStory: string;
   email: string;
   social: {
-    whatsapp: string;
-    facebook: string;
-    instagram: string;
-    linkedin: string;
+    whatsapp?: string;
+    facebook?: string;
+    instagram?: string;
+    linkedin?: string;
   };
   focusPosition?: string;
 }
@@ -27,7 +27,7 @@ interface MemberCardProps {
   member: Member;
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
     initial: { opacity: 0, y: 20, scale: 0.98 },
     animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease: 'easeOut' } },
     exit: { opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.3, ease: 'easeIn' } },

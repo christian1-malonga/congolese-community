@@ -23,3 +23,9 @@ export function cleanText(text: string, wordLimit: number) {
   return truncateWords(cleaned, wordLimit);
 }
 
+/** « 11 août 2026 », or the same date in the visitor's language. */
+export const postDate = (value: string | undefined, language: string) => {
+  if (!value) return '';
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(language.startsWith('en') ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+};
