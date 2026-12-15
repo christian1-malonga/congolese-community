@@ -618,6 +618,31 @@ export interface ShuttleLine {
   order: number;
 }
 
+export interface FacultyDepartment {
+  id: number;
+  name: string;
+  description: string;
+  teaching_language: string;
+  duration: string;
+  head: string;
+  official_url: string;
+}
+
+export interface Faculty {
+  id: number;
+  name: string;
+  area: 'sciences' | 'technology' | 'business' | 'humanities' | 'social' | 'arts' | 'health';
+  icon: string;
+  description: string;
+  teaching_language: string;
+  duration: string;
+  dean: string;
+  official_url: string;
+  departments: FacultyDepartment[];
+  congolese_students: number;
+}
+
+export const getFaculties = async (): Promise<Faculty[]> => (await api.get<Faculty[]>('/api/faculties/')).data;
 export const getServiceGuides = async (): Promise<ServiceGuide[]> => (await api.get<ServiceGuide[]>('/api/services/')).data;
 export const getShuttleLines = async (): Promise<ShuttleLine[]> => (await api.get<ShuttleLine[]>('/api/shuttle-lines/')).data;
 

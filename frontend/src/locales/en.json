@@ -141,18 +141,6 @@
       "register_now": "Register Now",
       "contact_us": "Contact Us"
     },
-    "faculty_departments_page": {
-      "not_found_title": "Faculty or Departments Not Found",
-      "go_back_button": "Go Back to Faculties",
-      "back_button": "Back to Faculties"
-    },
-    "department_detail_page": {
-      "not_found_title": "Department Not Found",
-      "go_back_button": "Go Back to Faculties",
-      "back_button": "Back to Faculties",
-      "no_info_title": "No information available for now",
-      "no_info_description": "The details for this department are not yet available."
-    },
     "about_page": {
       "hero": {
         "title_fallback": "About Us",
@@ -714,5 +702,60 @@
       "other": "Other"
     },
     "error": "The documents cannot be loaded right now."
+  },
+  "faculties_page": {
+    "eyebrow": "Near East University",
+    "title": "The faculties of NEU",
+    "description": "Every faculty and its departments, to choose your field or find a friend’s from the community.",
+    "stats": {
+      "faculties": "Faculties",
+      "departments": "Departments",
+      "students": "Congolese students in the census"
+    },
+    "search": "Search for a faculty or a department…",
+    "clear": "Clear",
+    "all": "All",
+    "areas": {
+      "health": "Health",
+      "technology": "Technology and engineering",
+      "business": "Economics and management",
+      "sciences": "Sciences",
+      "social": "Social and education",
+      "humanities": "Law and letters",
+      "arts": "Arts and communication"
+    },
+    "departments_count_one": "{{count}} department",
+    "departments_count_other": "{{count}} departments",
+    "students_count_one": "{{count}} Congolese student",
+    "students_count_other": "{{count}} Congolese students",
+    "matching_one": "{{count}} department matches",
+    "matching_other": "{{count}} departments match",
+    "empty_title": "No results",
+    "empty_text": "Try another word: the official names are in English.",
+    "loading": "Loading the faculties…",
+    "error": "The faculties cannot be loaded right now.",
+    "official_note": "The names are the university’s. For deans, course programmes and fees, the official website remains the reference.",
+    "official_site": "NEU official website",
+    "census_title": "Do you study at NEU?",
+    "census_text": "Fill in the census with your faculty: the community will know how many of us study in each field, without ever showing your name.",
+    "census_action": "Fill in the census",
+    "back": "All faculties",
+    "not_found": "This faculty does not exist or is no longer shown.",
+    "about": "About",
+    "facts": {
+      "language": "Teaching language",
+      "duration": "Length of studies",
+      "dean": "Dean",
+      "head": "Head of department"
+    },
+    "departments_title": "Departments",
+    "search_departments": "Search for a department…",
+    "official_page": "Official page",
+    "official_courses": "Official programme",
+    "no_departments": "No department matches.",
+    "community_here_one": "{{count}} Congolese student in this faculty in the census.",
+    "community_here_other": "{{count}} Congolese students in this faculty in the census.",
+    "community_none": "No Congolese student in this faculty in the census yet.",
+    "open": "See the faculty"
   }
 }

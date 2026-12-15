@@ -18,6 +18,7 @@ import { CensusPdfButtons } from '../components/portal/CensusPdfButtons';
 import { censusSections } from '../components/portal/censusFields';
 import { PassportCountdown } from '../components/portal/PassportCountdown';
 import { formatDate } from '../components/portal/labels';
+import { FacultyPicker } from '../components/census/FacultyPicker';
 import type { CensusData, User as Account } from '../types';
 
 const MONTHS_FR = [
@@ -763,26 +764,7 @@ const CensusPage = () => {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {formData.status === 'student' ? (
                           <>
-                            <div className="space-y-2">
-                              <Label htmlFor="faculty">Faculté <span className="text-congo-red">*</span></Label>
-                              <Input
-                                className="h-11"
-                                id="faculty"
-                                placeholder="Ex: Faculté d'Ingénierie, Faculté de Médecine..."
-                                value={formData.faculty}
-                                onChange={(e) => updateForm({ faculty: e.target.value })}
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="department">Département <span className="text-congo-red">*</span></Label>
-                              <Input
-                                className="h-11"
-                                id="department"
-                                placeholder="Ex: Genie Informatique, Pharmacie..."
-                                value={formData.department}
-                                onChange={(e) => updateForm({ department: e.target.value })}
-                              />
-                            </div>
+                            <FacultyPicker faculty={formData.faculty} department={formData.department} onChange={updateForm} />
                             <div className="space-y-2 md:col-span-2">
                               <Label htmlFor="level_of_study">Niveau d’études <span className="text-congo-red">*</span></Label>
                               <Input

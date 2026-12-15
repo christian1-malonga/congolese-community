@@ -19,7 +19,7 @@ from html import unescape
 from django.conf import settings
 from django.utils import timezone
 
-from content.models import Alumni, Document, Event, FAQ, Mandate, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine
+from content.models import Alumni, Document, Event, FAQ, Faculty, Mandate, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine, faculty_key
 from gallery.models import GalleryHighlight
 from marketplace.models import Brand
 
@@ -123,6 +123,7 @@ def _published_sections(today, member):
         sections.append(Section(f'Guide: {service.title}', '/services', _service_text(service), SERVICE_KEYWORDS.get(service.icon, 'service guide procédure démarche')))
     for line in ShuttleLine.objects.filter(is_active=True):
         sections.append(Section(f'NEU shuttle: {line.name}', '/services', _shuttle_text(line), f'{SHUTTLE_KEYWORDS} {line.area}'))
+    sections += _faculty_sections()
     for question in FAQ.objects.filter(is_active=True):
         sections.append(Section(f'FAQ: {question.question}', '/faq', _clean(question.answer), 'faq question'))
     for brand in Brand.objects.prefetch_related('articles'):
@@ -256,35 +257,54 @@ def _page_sections(texts):
     return sections
 
 
-def _faculty_sections(source):
-    """Names only: the deans and addresses of that page are examples, not real people."""
-    faculties = []
-    for found in re.finditer(r"""\{ id: (?:(\d+)|departmentIdCounter\+\+), name: (?:'((?:\\.|[^'\\])*)'|"([^"]*)")""", source):
-        number, name = found[1], (found[2] or found[3] or '').replace("\\'", "'")
-        if number:
-            faculties.append((number, name, []))
-        elif faculties:
-            faculties[-1][2].append(name)
+FACULTY_KEYWORDS = 'faculté faculty université university étude study département department programme filière cours'
+
+
+def _faculty_sections():
+    """Faculties and departments kept in the admin, with how many Congolese students the census counts in each."""
+    from content.views import congolese_student_counts
+
+    counts = congolese_student_counts()
+    faculties = list(Faculty.objects.filter(is_active=True).prefetch_related('departments'))
     if not faculties:
         return []
-    keywords = 'faculté faculty université university étude study département department programme filière cours'
-    return [Section('Faculties of Near East University', '/faculties', '; '.join(name for _, name, _ in faculties), keywords)] + [
-        Section(name, f'/faculties/{number}/departments', 'Departments: ' + '; '.join(departments), 'département department') for number, name, departments in faculties
-    ]
+    sections = [Section('Faculties of Near East University', '/faculties', '; '.join(faculty.name for faculty in faculties), FACULTY_KEYWORDS)]
+    for faculty in faculties:
+        departments = [item for item in faculty.departments.all() if item.is_active]
+        students = counts.get(faculty_key(faculty.name), 0)
+        sections.append(Section(faculty.name, f'/faculties/{faculty.pk}', _join(
+            faculty.description,
+            faculty.dean and f'Dean: {faculty.dean}',
+            faculty.teaching_language and f'Teaching language: {faculty.teaching_language}',
+            faculty.duration and f'Length of studies: {faculty.duration}',
+            f'Congolese students of the community in the census: {students}',
+            faculty.official_url and f'Official page: {faculty.official_url}',
+            'Departments: ' + '; '.join(item.name for item in departments),
+        ), f'{FACULTY_KEYWORDS} {faculty.get_area_display()}'))
+        for item in departments:
+            if item.description or item.teaching_language or item.duration or item.head:
+                sections.append(Section(item.name, f'/faculties/{faculty.pk}#department-{item.pk}', _join(
+                    f'Department of the {faculty.name}', item.description,
+                    item.head and f'Head: {item.head}',
+                    item.teaching_language and f'Teaching language: {item.teaching_language}',
+                    item.duration and f'Length of studies: {item.duration}',
+                    item.official_url and f'Official programme: {item.official_url}',
+                ), 'département department filière programme cours'))
+    return sections
 
 
 @lru_cache(maxsize=2)
-def _read_pages(locale_modified, faculties_modified):
+def _read_pages(locale_modified):
     """The fixed pages, read again when one of their files changes."""
     texts = json.loads((FRONTEND / 'locales' / 'fr.json').read_text(encoding='utf-8-sig'))
     contact = texts['contact']['info']
-    sections = _page_sections(texts) + _faculty_sections((FRONTEND / 'pages' / 'FacultiesPage.tsx').read_text(encoding='utf-8-sig'))
+    sections = _page_sections(texts)
     return f"Address: {contact['address_value']}. Email: {contact['email_value']}. Phone: {contact['phone_value']}.", tuple(sections)
 
 
 def _pages():
     try:
-        return _read_pages(*((FRONTEND / name).stat().st_mtime for name in ('locales/fr.json', 'pages/FacultiesPage.tsx')))
+        return _read_pages((FRONTEND / 'locales' / 'fr.json').stat().st_mtime)
     except (OSError, ValueError, KeyError, TypeError):
         logger.exception('The fixed pages of the site cannot be read for the chatbot')
         return 'See the page /contact.', ()

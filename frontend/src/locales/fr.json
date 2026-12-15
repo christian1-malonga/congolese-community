@@ -167,18 +167,6 @@
       "past": "Passé",
       "empty_events": "Aucun événement pour le moment.",
       "empty_news": "Aucune actualité pour le moment."
-    },
-    "faculty_departments_page": {
-      "not_found_title": "Faculté ou département introuvable",
-      "go_back_button": "Retour aux facultés",
-      "back_button": "Retour aux facultés"
-    },
-    "department_detail_page": {
-      "not_found_title": "Département introuvable",
-      "go_back_button": "Retour aux facultés",
-      "back_button": "Retour aux facultés",
-      "no_info_title": "Aucune information disponible pour le moment",
-      "no_info_description": "Les détails de ce département ne sont pas encore disponibles."
     }
   },
   "about_page": {
@@ -555,33 +543,6 @@
       "residence": "Comment vous joindre et où vous résidez.",
       "occupation": "Détails professionnels ou académiques et documentation.",
       "health": "Informations essentielles pour votre sécurité et votre soutien."
-    }
-  },
-  "faculties": {
-    "hero": {
-      "title": "Facultés de l'Université du Proche-Orient",
-      "description": "Explorez les 20 facultés et trouvez votre parcours académique à l'Université du Proche-Orient"
-    },
-    "search": "Rechercher une faculté...",
-    "filters": {
-      "all": "Tout",
-      "sciences": "Sciences",
-      "technology": "Technologie",
-      "business": "Commerce",
-      "humanities": "Sciences humaines",
-      "social": "Sciences sociales",
-      "arts": "Arts",
-      "health": "Santé"
-    },
-    "modal": {
-      "description": "Description",
-      "direction": "Direction",
-      "learn_more": "En savoir plus"
-    },
-    "empty": "Aucune faculté trouvée pour cette recherche.",
-    "directions": {
-      "not_found": "Aucune information pour le moment",
-      "go_back": "Retour"
     }
   },
   "marketplace": {
@@ -1080,5 +1041,60 @@
       "other": "Autre"
     },
     "error": "Impossible de charger les documents pour le moment."
+  },
+  "faculties_page": {
+    "eyebrow": "Université du Proche-Orient",
+    "title": "Les facultés de NEU",
+    "description": "Toutes les facultés et leurs départements, pour choisir ta filière ou retrouver celle d’un ami de la communauté.",
+    "stats": {
+      "faculties": "Facultés",
+      "departments": "Départements",
+      "students": "Étudiants congolais recensés"
+    },
+    "search": "Chercher une faculté ou un département…",
+    "clear": "Effacer",
+    "all": "Toutes",
+    "areas": {
+      "health": "Santé",
+      "technology": "Technologie et ingénierie",
+      "business": "Économie et gestion",
+      "sciences": "Sciences",
+      "social": "Social et éducation",
+      "humanities": "Droit et lettres",
+      "arts": "Arts et communication"
+    },
+    "departments_count_one": "{{count}} département",
+    "departments_count_other": "{{count}} départements",
+    "students_count_one": "{{count}} étudiant congolais",
+    "students_count_other": "{{count}} étudiants congolais",
+    "matching_one": "{{count}} département correspond",
+    "matching_other": "{{count}} départements correspondent",
+    "empty_title": "Aucun résultat",
+    "empty_text": "Essaie un autre mot, ou en anglais : les noms officiels sont en anglais.",
+    "loading": "Chargement des facultés…",
+    "error": "Impossible de charger les facultés pour le moment.",
+    "official_note": "Les noms sont ceux de l’université. Pour les doyens, les programmes de cours et les frais, la référence reste le site officiel.",
+    "official_site": "Site officiel de NEU",
+    "census_title": "Tu étudies à NEU ?",
+    "census_text": "Inscris-toi au recensement avec ta faculté : la communauté saura combien nous sommes dans chaque filière, sans jamais afficher ton nom.",
+    "census_action": "Faire le recensement",
+    "back": "Toutes les facultés",
+    "not_found": "Cette faculté n’existe pas ou n’est plus affichée.",
+    "about": "Présentation",
+    "facts": {
+      "language": "Langue d’enseignement",
+      "duration": "Durée des études",
+      "dean": "Doyen",
+      "head": "Chef de département"
+    },
+    "departments_title": "Départements",
+    "search_departments": "Chercher un département…",
+    "official_page": "Page officielle",
+    "official_courses": "Programme officiel",
+    "no_departments": "Aucun département ne correspond.",
+    "community_here_one": "{{count}} étudiant congolais recensé dans cette faculté.",
+    "community_here_other": "{{count}} étudiants congolais recensés dans cette faculté.",
+    "community_none": "Aucun étudiant congolais recensé ici pour le moment.",
+    "open": "Voir la faculté"
   }
 }

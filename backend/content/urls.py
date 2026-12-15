@@ -11,6 +11,7 @@ from .views import (
     FAQViewSet,
     ServiceViewSet,
     ShuttleLineViewSet,
+    FacultyViewSet,
 )
 
 router = DefaultRouter()
@@ -23,6 +24,7 @@ router.register(r'partners', PartnerViewSet)
 router.register(r'alumni', AlumniViewSet)
 router.register(r'faqs', FAQViewSet)
 router.register(r'services', ServiceViewSet)
+router.register(r'faculties', FacultyViewSet)
 router.register(r'shuttle-lines', ShuttleLineViewSet)
 
 urlpatterns = [

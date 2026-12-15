@@ -159,3 +159,37 @@ class ServicePageTests(TestCase):
 
     def test_visitors_cannot_change_a_guide(self):
         self.assertEqual(self.client.post('/api/services/', {'title': 'x'}).status_code, 405)
+
+
+class FacultyPageTests(TestCase):
+    """The faculties come from the database, without example deans, and count the census by faculty."""
+
+    def test_the_faculties_are_listed_without_example_contacts(self):
+        faculties = self.client.get('/api/faculties/').json()
+        self.assertEqual(len(faculties), 20)
+        self.assertEqual(sum(len(faculty['departments']) for faculty in faculties), 108)
+        text = str(faculties)
+        for invented in ('John Doe', 'Jane Smith', '@neu.edu'):
+            self.assertNotIn(invented, text)
+
+    def test_hidden_faculties_and_departments_are_not_listed(self):
+        from .models import Department, Faculty
+        Faculty.objects.filter(name='Faculty of Law').update(is_active=False)
+        Department.objects.filter(name='Department of Mechanical Engineering').update(is_active=False)
+        faculties = self.client.get('/api/faculties/').json()
+        self.assertNotIn('Faculty of Law', [faculty['name'] for faculty in faculties])
+        engineering = next(faculty for faculty in faculties if faculty['name'] == 'Faculty of Engineering')
+        self.assertNotIn('Department of Mechanical Engineering', [item['name'] for item in engineering['departments']])
+
+    def test_students_are_counted_by_faculty_with_numbers_only(self):
+        from census.models import CensusData
+        for name, faculty in (('A', 'Faculty of Engineering'), ('B', 'Engineering'), ('C', 'faculty of  engineering '), ('D', 'Faculty of Law')):
+            CensusData.objects.create(
+                first_name=name, last_name='Test', gender='male', place_of_birth='Kinshasa', date_of_birth='2000-01-01',
+                status='student', email=f'{name}@example.com', faculty=faculty, department='Department of Civil Engineering',
+            )
+        faculties = {faculty['name']: faculty for faculty in self.client.get('/api/faculties/').json()}
+        self.assertEqual(faculties['Faculty of Engineering']['congolese_students'], 3)
+        self.assertEqual(faculties['Faculty of Law']['congolese_students'], 1)
+        self.assertEqual(faculties['Faculty of Medicine']['congolese_students'], 0)
+        self.assertNotIn('A@example.com', str(faculties))
