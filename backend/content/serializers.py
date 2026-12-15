@@ -2,7 +2,7 @@ import datetime
 import re
 
 from rest_framework import serializers
-from .models import ContentMedia, Event, EventRegistration, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate, Service, ServiceStep, ShuttleLine
+from .models import ContentMedia, Event, EventRegistration, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate, Service, ServiceStep, ShuttleLine, Faculty, Department, faculty_key
 
 
 class MandateSerializer(serializers.ModelSerializer):
@@ -96,6 +96,27 @@ class ShuttleLineSerializer(serializers.ModelSerializer):
     class Meta:
         model = ShuttleLine
         fields = ['id', 'name', 'area', 'kind', 'stops', 'weekday', 'saturday', 'sunday', 'city_to_campus', 'order']
+
+
+class DepartmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Department
+        fields = ['id', 'name', 'description', 'teaching_language', 'duration', 'head', 'official_url']
+
+
+class FacultySerializer(serializers.ModelSerializer):
+    departments = serializers.SerializerMethodField()
+    congolese_students = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Faculty
+        fields = ['id', 'name', 'area', 'icon', 'description', 'teaching_language', 'duration', 'dean', 'official_url', 'departments', 'congolese_students']
+
+    def get_departments(self, obj):
+        return DepartmentSerializer([item for item in obj.departments.all() if item.is_active], many=True, context=self.context).data
+
+    def get_congolese_students(self, obj):
+        return self.context.get('counts', {}).get(faculty_key(obj.name), 0)
 
 
 class FAQSerializer(serializers.ModelSerializer):

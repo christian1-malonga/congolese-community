@@ -381,3 +381,72 @@ class ShuttleLine(models.Model):
     @property
     def stop_list(self):
         return _lines(self.stops)
+
+
+def faculty_key(name):
+    """'Faculty of Engineering', 'faculty of engineering ' and 'Engineering' give the same key."""
+    name = ' '.join((name or '').lower().split())
+    for prefix in ('faculty of ', 'faculté des ', 'faculté de ', 'faculté d\'', 'faculté '):
+        if name.startswith(prefix):
+            return name[len(prefix):]
+    return name
+
+
+class Faculty(models.Model):
+    """A faculty of Near East University, edited in the admin."""
+    AREA_CHOICES = [
+        ('sciences', 'Sciences'),
+        ('technology', 'Technologie et ingénierie'),
+        ('business', 'Économie et gestion'),
+        ('humanities', 'Droit et lettres'),
+        ('social', 'Sciences sociales et éducation'),
+        ('arts', 'Arts et communication'),
+        ('health', 'Santé'),
+    ]
+    ICON_CHOICES = [
+        ('education', 'Éducation'), ('health', 'Santé'), ('social', 'Social'), ('art', 'Art'), ('law', 'Droit'),
+        ('business', 'Économie'), ('engineering', 'Ingénierie'), ('media', 'Médias'), ('architecture', 'Architecture'),
+        ('computer', 'Informatique'), ('environment', 'Environnement'), ('science', 'Sciences'), ('language', 'Langues'),
+        ('sport', 'Sport'), ('medicine', 'Médecine'), ('tourism', 'Tourisme'), ('agriculture', 'Agriculture'),
+        ('veterinary', 'Vétérinaire'), ('theology', 'Théologie'), ('pharmacy', 'Pharmacie'), ('dentistry', 'Dentaire'),
+    ]
+
+    name = models.CharField('Nom officiel', max_length=200, unique=True)
+    area = models.CharField('Domaine', max_length=20, choices=AREA_CHOICES, default='sciences')
+    icon = models.CharField('Icône', max_length=20, choices=ICON_CHOICES, default='science')
+    description = models.TextField('Présentation', blank=True)
+    teaching_language = models.CharField('Langue(s) d’enseignement', max_length=120, blank=True, help_text='Par exemple : Anglais, Turc. Laisser vide si vous n’êtes pas sûr.')
+    duration = models.CharField('Durée des études', max_length=60, blank=True, help_text='Par exemple : 4 ans. Laisser vide si vous n’êtes pas sûr.')
+    dean = models.CharField('Doyen', max_length=200, blank=True, help_text='Seulement un nom vérifié sur le site officiel.')
+    official_url = models.URLField('Page officielle', blank=True, help_text='Lien vers la page de la faculté sur neu.edu.tr.')
+    order = models.PositiveIntegerField('Ordre', default=0)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Faculté'
+        verbose_name_plural = 'Facultés'
+
+    def __str__(self):
+        return self.name
+
+
+class Department(models.Model):
+    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name='departments', verbose_name='Faculté')
+    name = models.CharField('Nom officiel', max_length=255)
+    description = models.TextField('Présentation', blank=True)
+    teaching_language = models.CharField('Langue(s) d’enseignement', max_length=120, blank=True)
+    duration = models.CharField('Durée des études', max_length=60, blank=True)
+    head = models.CharField('Chef de département', max_length=200, blank=True, help_text='Seulement un nom vérifié sur le site officiel.')
+    official_url = models.URLField('Page officielle / liste des cours', blank=True)
+    order = models.PositiveIntegerField('Ordre', default=0)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Département'
+        verbose_name_plural = 'Départements'
+        constraints = [models.UniqueConstraint(fields=['faculty', 'name'], name='unique_department_per_faculty')]
+
+    def __str__(self):
+        return self.name

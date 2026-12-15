@@ -14,8 +14,7 @@ import HighlightDetailPage from "@/pages/HighlightDetailPage";
 import { AssistanceOrientationServicesPage } from "@/pages/ServicesPage";
 import { RDCTimelinePage } from "@/pages/RDCTimelinePage";
 import { FacultiesPage } from "@/pages/FacultiesPage";
-import FacultyDepartmentsPage from "@/pages/FacultyDepartmentsPage";
-import DepartmentDetailPage from "@/pages/DepartmentDetailPage";
+import { DepartmentRedirect, FacultyDepartmentsRedirect, FacultyDetailPage } from "@/pages/FacultyDetailPage";
 import { AboutPage } from "@/pages/AboutPage";
 import { ContactPage } from "@/pages/ContactPage";
 import { EventsPage } from "@/pages/EventsPage";
@@ -67,8 +66,9 @@ const App = () => (
             <Route path="services" element={<AssistanceOrientationServicesPage />} />
             <Route path="rdc-timeline" element={<RDCTimelinePage />} />
             <Route path="faculties" element={<FacultiesPage />} />
-            <Route path="faculties/:facultyId/departments" element={<FacultyDepartmentsPage />} />
-            <Route path="departments/:departmentId" element={<DepartmentDetailPage />} />
+            <Route path="faculties/:facultyId" element={<FacultyDetailPage />} />
+            <Route path="faculties/:facultyId/departments" element={<FacultyDepartmentsRedirect />} />
+            <Route path="departments/:departmentId" element={<DepartmentRedirect />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="events" element={<EventsPage />} />

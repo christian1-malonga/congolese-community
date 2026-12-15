@@ -1,11 +1,15 @@
 from django.db import IntegrityError, transaction
+from django.db.models import Prefetch
 from rest_framework import permissions, serializers as drf_serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
 from core.models import UserProfile
-from .models import Alumni, Document, Event, EventRegistration, FAQ, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine
+from collections import Counter
+
+from census.models import CensusData
+from .models import Alumni, Department, faculty_key, Document, Event, EventRegistration, FAQ, Faculty, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine
 from .serializers import (
     AlumniSerializer,
     DocumentSerializer,
@@ -18,6 +22,7 @@ from .serializers import (
     PartnerSerializer,
     ServiceSerializer,
     ShuttleLineSerializer,
+    FacultySerializer,
 )
 
 
@@ -240,6 +245,22 @@ class AlumniViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]
+
+
+def congolese_student_counts():
+    """How many census records name each faculty. A number only, never a name."""
+    return Counter(faculty_key(name) for name in CensusData.objects.exclude(faculty__isnull=True).exclude(faculty='').values_list('faculty', flat=True))
+
+
+class FacultyViewSet(viewsets.ReadOnlyModelViewSet):
+    """Faculties and departments of Near East University. They are edited in the admin."""
+    queryset = Faculty.objects.filter(is_active=True).prefetch_related(Prefetch('departments', queryset=Department.objects.select_related('faculty')))
+    serializer_class = FacultySerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'counts': congolese_student_counts()}
 
 
 class ServiceViewSet(viewsets.ReadOnlyModelViewSet):

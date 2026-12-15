@@ -15,6 +15,8 @@ from .models import (
     Service,
     ServiceStep,
     ShuttleLine,
+    Faculty,
+    Department,
 )
 
 
@@ -180,3 +182,27 @@ class ShuttleLineAdmin(admin.ModelAdmin):
     list_filter = ('kind', 'is_active')
     search_fields = ('name', 'area', 'stops')
     fields = ('name', 'area', 'kind', 'stops', 'weekday', 'saturday', 'sunday', 'city_to_campus', 'order', 'is_active')
+
+
+class DepartmentInline(admin.TabularInline):
+    model = Department
+    extra = 0
+    fields = ('order', 'name', 'teaching_language', 'duration', 'head', 'official_url', 'is_active')
+
+
+@admin.register(Faculty)
+class FacultyAdmin(admin.ModelAdmin):
+    list_display = ('name', 'area', 'dean', 'is_active', 'order')
+    list_editable = ('is_active', 'order')
+    list_filter = ('area', 'is_active')
+    search_fields = ('name', 'departments__name', 'dean')
+    fields = ('name', 'area', 'icon', 'description', 'teaching_language', 'duration', 'dean', 'official_url', 'order', 'is_active')
+    inlines = [DepartmentInline]
+
+
+@admin.register(Department)
+class DepartmentAdmin(admin.ModelAdmin):
+    list_display = ('name', 'faculty', 'head', 'is_active')
+    list_filter = ('faculty', 'is_active')
+    search_fields = ('name', 'faculty__name', 'head')
+    fields = ('faculty', 'name', 'description', 'teaching_language', 'duration', 'head', 'official_url', 'order', 'is_active')
