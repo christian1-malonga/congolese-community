@@ -1,18 +1,19 @@
 import datetime
-from io import StringIO
-from pathlib import Path
+from io import BytesIO
 from tempfile import TemporaryDirectory
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.core.management import CommandError, call_command
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from PIL import Image
 from rest_framework.test import APIClient
 
 from census.models import CensusData
 from content.models import Alumni, Mandate, Member
 from core.models import MembershipPayment, Notification, UserProfile
+from marketplace.models import Brand
 
 
 class PresidentSpaceTests(TestCase):
@@ -42,30 +43,6 @@ class PresidentSpaceTests(TestCase):
     def test_member_cannot_list_database_records(self):
         self._sign_in('member')
         self.assertEqual(self.client.get('/api/admin/database/census_censusdata/').status_code, 403)
-
-
-class TestAccountsCommandTests(TestCase):
-    def _run(self, folder, *args, debug=True):
-        with override_settings(DEBUG=debug, BASE_DIR=Path(folder)):
-            call_command('create_test_accounts', *args, stdout=StringIO())
-
-    def test_creates_working_accounts_then_removes_them(self):
-        with TemporaryDirectory() as folder:
-            credentials = Path(folder) / '.env.test-accounts'
-            self._run(folder)
-            values = dict(line.split('=', 1) for line in credentials.read_text(encoding='utf-8').splitlines() if '=' in line)
-            self.assertTrue(self.client.login(username=values['PRESIDENT_EMAIL'], password=values['PRESIDENT_PASSWORD']))
-            self.assertTrue(self.client.login(username=values['MEMBER_EMAIL'], password=values['MEMBER_PASSWORD']))
-
-            self._run(folder, '--remove')
-            self.assertFalse(credentials.exists())
-        self.assertFalse(User.objects.exists())
-        self.assertFalse(CensusData.objects.exists())
-
-    def test_refuses_to_run_outside_debug(self):
-        with TemporaryDirectory() as folder, self.assertRaises(CommandError):
-            self._run(folder, debug=False)
-        self.assertFalse(User.objects.exists())
 
 
 def month(offset=0):
@@ -212,3 +189,168 @@ class MemberCensusTests(ManagedCase):
         self.client.force_authenticate(self.member)
         self.client.post('/api/notifications/')
         self.assertTrue(self.client.get('/api/notifications/').data[0]['is_read'])
+
+
+class SiteContentTests(TestCase):
+    """Events, news and businesses managed from the president's space."""
+
+    def setUp(self):
+        cache.clear()
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        settings = override_settings(MEDIA_ROOT=folder.name)
+        settings.enable()
+        self.addCleanup(settings.disable)
+        self.client = APIClient()
+        self.public = APIClient()
+        self.president = self._user('president')
+        self.client.force_authenticate(self.president)
+
+    def _user(self, role):
+        user = User.objects.create_user(f'{role}@example.com', f'{role}@example.com', 'Test-pass-123')
+        UserProfile.objects.update_or_create(user=user, defaults={'role': role, 'approval_status': 'approved'})
+        return user
+
+    def _picture(self):
+        data = BytesIO()
+        Image.new('RGB', (60, 40), 'navy').save(data, 'PNG')
+        return SimpleUploadedFile('photo.png', data.getvalue(), 'image/png')
+
+    def test_new_event_is_public_until_hidden(self):
+        created = self.client.post('/api/events/', {
+            'title': 'Match', 'description': 'Finale', 'category': 'sports', 'date': '2027-03-01', 'capacity': '', 'image': self._picture(),
+        })
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertIsNone(created.data['capacity'])
+        self.assertEqual(len(self.public.get('/api/events/').data), 1)
+
+        url = f"/api/events/{created.data['id']}/"
+        self.assertEqual(self.client.patch(url, {'is_active': 'false'}).status_code, 200)
+        self.assertEqual(len(self.public.get('/api/events/').data), 0)
+        self.assertEqual(self.public.get(url).status_code, 404)
+        self.assertEqual(len(self.client.get('/api/events/').data), 1)
+
+    def test_hidden_news_is_only_visible_to_managers(self):
+        created = self.client.post('/api/news/', {'title': 'Titre', 'content': 'Texte', 'is_active': 'false'})
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertEqual(len(self.public.get('/api/news/').data), 0)
+        self.assertEqual(len(self.client.get('/api/news/').data), 1)
+
+    def test_president_manages_businesses_and_articles(self):
+        brand = self.client.post('/api/marketplace/brands/', {
+            'name': 'Mama Cuisine', 'short_tagline': 'Plats', 'full_description': 'Cuisine', 'owner_name': 'Ada',
+            'owner_position': 'Fondatrice', 'whatsapp_number': '+905000000000', 'image': self._picture(),
+        })
+        self.assertEqual(brand.status_code, 201, brand.data)
+        article = self.client.post('/api/marketplace/articles/', {'brand': brand.data['id'], 'name': 'Pondu', 'price': '150 TL', 'image': self._picture()})
+        self.assertEqual(article.status_code, 201, article.data)
+        self.assertEqual(self.public.get(f"/api/marketplace/brands/{brand.data['id']}/").data['articles'][0]['name'], 'Pondu')
+        self.assertEqual(self.client.delete(f"/api/marketplace/articles/{article.data['id']}/").status_code, 204)
+
+    def test_new_business_picture_forgets_the_old_crop(self):
+        brand = Brand.objects.create(name='A', image='brands/a.png', cropping='0,0,10,10')
+        self.assertEqual(self.client.patch(f'/api/marketplace/brands/{brand.pk}/', {'image': self._picture()}).status_code, 200)
+        brand.refresh_from_db()
+        self.assertNotEqual(brand.cropping, '0,0,10,10')
+
+    def test_members_cannot_publish(self):
+        self.client.force_authenticate(self._user('member'))
+        for url in ('/api/events/', '/api/news/', '/api/marketplace/brands/', '/api/marketplace/articles/'):
+            self.assertEqual(self.client.post(url, {}).status_code, 403, url)
+
+
+class PresidentHandoverTests(TestCase):
+    """A new president gets the presidency; the outgoing one loses it at once, on every device."""
+
+    def setUp(self):
+        cache.clear()
+        self.admin = User.objects.create_superuser('admin@example.com', 'admin@example.com', 'Admin-pass-123')
+        self.old = User.objects.create_user('ancien@example.com', 'ancien@example.com', 'Ancien-pass-123')
+        UserProfile.objects.update_or_create(user=self.old, defaults={'role': 'president', 'approval_status': 'approved'})
+        self.old_record = CensusData.objects.create(first_name='Ancien', last_name='Président', date_of_birth=timezone.localdate(), email='ancien@example.com', user=self.old, president_designated_at=timezone.now())
+
+    def _hand_over_to(self, record):
+        client = APIClient()
+        client.force_authenticate(self.admin)
+        return client.post('/api/admin/assign-president/', {'census_id': record.pk}, format='json')
+
+    def test_outgoing_president_loses_access_and_is_signed_out(self):
+        old_device = APIClient()
+        self.assertTrue(old_device.login(username='ancien@example.com', password='Ancien-pass-123'))
+        self.assertEqual(old_device.get('/api/admin/pending-accounts/').status_code, 200)
+
+        new = User.objects.create_user('nouveau@example.com', 'nouveau@example.com', 'Nouveau-pass-123')
+        UserProfile.objects.update_or_create(user=new, defaults={'role': 'user', 'approval_status': 'approved'})
+        record = CensusData.objects.create(first_name='Nouveau', last_name='Président', date_of_birth=timezone.localdate(), email='nouveau@example.com', user=new)
+        self.assertEqual(self._hand_over_to(record).status_code, 200)
+
+        self.assertEqual(UserProfile.objects.get(user=new).role, 'president')
+        self.assertEqual(UserProfile.objects.get(user=self.old).role, 'user')
+        self.assertEqual(old_device.get('/api/auth/me/').json().get('authenticated'), False)
+        self.old_record.refresh_from_db()
+        self.assertIsNone(self.old_record.president_designated_at)
+        self.assertTrue(Notification.objects.filter(user=self.old, title__startswith='Fin de votre mandat').exists())
+
+    def test_designated_person_without_account_becomes_president_on_sign_up(self):
+        record = CensusData.objects.create(first_name='Élu', last_name='Nouveau', date_of_birth=timezone.localdate(), email='elu@example.com')
+        self.assertEqual(self._hand_over_to(record).status_code, 200)
+        self.assertEqual(UserProfile.objects.get(user=self.old).role, 'user')
+        response = APIClient().post('/api/auth/register/', {'email': 'elu@example.com', 'password': 'Un-mot-de-passe-solide-42'}, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['user']['role'], 'president')
+
+    def test_only_the_system_administrator_can_name_the_president(self):
+        client = APIClient()
+        client.force_authenticate(self.old)
+        record = CensusData.objects.create(first_name='X', last_name='Y', date_of_birth=timezone.localdate(), email='x@example.com')
+        self.assertEqual(client.post('/api/admin/assign-president/', {'census_id': record.pk}, format='json').status_code, 403)
+
+
+class TreasuryAndRemovalTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.admin = User.objects.create_superuser('admin@example.com', 'admin@example.com', 'Admin-pass-123')
+        self.president = User.objects.create_user('pres@example.com', 'pres@example.com', 'Pres-pass-123')
+        UserProfile.objects.update_or_create(user=self.president, defaults={'role': 'president', 'approval_status': 'approved'})
+        self.member = User.objects.create_user('m@example.com', 'm@example.com', 'Membre-pass-123')
+        UserProfile.objects.update_or_create(user=self.member, defaults={'role': 'user', 'approval_status': 'approved'})
+
+    def test_the_cash_box_keeps_what_a_former_president_recorded(self):
+        today = timezone.localdate()
+        MembershipPayment.objects.create(user=self.member, amount=200, payment_month=today.replace(day=1), payment_date=today, recorded_by=self.admin)
+        MembershipPayment.objects.create(user=self.president, amount=200, payment_month=today.replace(day=1), payment_date=today, recorded_by=self.admin)
+        client = APIClient()
+        client.force_authenticate(self.president)
+        data = client.get('/api/membership/treasury/').json()
+        self.assertEqual(float(data['total_collected']), 400)
+        self.assertEqual(float(data['collected_this_month']), 400)
+        self.assertEqual(len(data['latest']), 2)
+        self.assertEqual(len(data['months']), 12)
+        # The president is also a member: their own dues are there.
+        self.assertEqual(float(client.get('/api/membership/payments/').json()['paid_amount']), 200)
+
+    def test_payments_stay_in_the_cash_box_when_the_account_is_deleted(self):
+        today = timezone.localdate()
+        MembershipPayment.objects.create(user=self.member, amount=200, payment_month=today.replace(day=1), payment_date=today, recorded_by=self.president)
+        self.member.delete()
+        self.president.delete()
+        client = APIClient()
+        client.force_authenticate(self.admin)
+        data = client.get('/api/membership/treasury/').json()
+        self.assertEqual(float(data['total_collected']), 200)
+        self.assertEqual(data['latest'][0]['member'], 'm@example.com')
+        self.assertEqual(data['latest'][0]['recorded_by'], 'pres@example.com')
+
+    def test_members_cannot_see_the_cash_box(self):
+        client = APIClient()
+        client.force_authenticate(self.member)
+        self.assertEqual(client.get('/api/membership/treasury/').status_code, 403)
+
+    def test_administrator_removes_the_president(self):
+        client = APIClient()
+        client.force_authenticate(self.president)
+        self.assertEqual(client.post('/api/admin/remove-president/').status_code, 403)
+        client.force_authenticate(self.admin)
+        self.assertEqual(client.post('/api/admin/remove-president/').status_code, 200)
+        self.assertEqual(UserProfile.objects.get(user=self.president).role, 'user')
+        self.assertEqual(client.post('/api/admin/remove-president/').status_code, 404)

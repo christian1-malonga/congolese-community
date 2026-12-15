@@ -9,4 +9,4 @@ django-image-cropping
 Pillow
 groq
 google-auth
-
+pypdf

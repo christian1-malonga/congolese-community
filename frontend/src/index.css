@@ -449,3 +449,76 @@ table { max-width: 100%; }
   footer .mt-12 .flex { flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.25rem; }
   footer .mt-12 a, footer p { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 }
+
+/* ── Nika, the community assistant ─────────────────────────────────────────── */
+/* Black text on white or white text on black. One orange, for the sign and for what can be clicked. */
+.nika {
+  --n-brand: #d97757; --n-send: #d97757; --n-on-send: #fff;
+  --n-bg: #faf9f5; --n-panel: #fff; --n-text: #0a0a0a; --n-muted: #35332f; --n-faint: #6b6860;
+  --n-line: #dedacf; --n-line-strong: #bdb8ab; --n-hover: #ece9e0; --n-bubble: #efece3; --n-notice: #f1eee4;
+  --n-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  color-scheme: light;
+}
+.nika[data-theme='dark'] {
+  --n-bg: #1c1b1a; --n-panel: #2a2927; --n-text: #fff; --n-muted: #e3e1da; --n-faint: #a8a49a;
+  --n-line: #3d3b37; --n-line-strong: #66625a; --n-hover: #383633; --n-bubble: #0f0f0e; --n-notice: #242321;
+  --n-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+.nika-stars { overflow: visible; }
+.nika-stars path { transform-box: fill-box; transform-origin: center; }
+.nika-stars.is-thinking path { animation: nika-star 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.nika-stars.is-thinking path:nth-child(2) { animation-delay: -1.2s; }
+.nika-stars.is-thinking path:nth-child(3) { animation-delay: -0.6s; }
+.nika-arrive { animation: nika-arrive 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes nika-star { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(90deg) scale(0.45); opacity: 0.55; } 100% { transform: rotate(180deg) scale(1); } }
+@keyframes nika-arrive { from { transform: rotate(-60deg) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.nika-shimmer {
+  color: transparent;
+  background: linear-gradient(100deg, var(--n-faint) 35%, var(--n-text) 50%, var(--n-faint) 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: nika-shimmer 2s linear infinite;
+}
+@keyframes nika-shimmer { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+
+.nika-quill { overflow: visible; }
+.nika-ink { stroke-dasharray: 1; }
+.nika-quill:not(.is-writing) .nika-ink { stroke-dashoffset: 0.7; }
+.nika-quill.is-writing .nika-ink { animation: nika-ink 1.7s ease-in-out infinite; }
+.nika-quill.is-writing .nika-pen { animation: nika-pen 1.7s ease-in-out infinite; }
+@keyframes nika-ink { 0% { stroke-dashoffset: 1; opacity: 1; } 75% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nika-pen {
+  0%, 100% { transform: translate(-2px, 0); }
+  12% { transform: translate(3px, -3px); }
+  25% { transform: translate(7px, 1px); }
+  40% { transform: translate(11px, -2px); }
+  55% { transform: translate(16px, 1px); }
+  75%, 85% { transform: translate(21px, 0); }
+}
+
+.nika-voice { display: flex; height: 1.25rem; align-items: center; gap: 3px; }
+.nika-voice i { width: 3px; height: 100%; border-radius: 2px; background: var(--n-brand); animation: nika-voice 0.85s ease-in-out infinite alternate; }
+@keyframes nika-voice { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+
+/* The panel shows focus on its border, so the field itself stays plain. */
+.nika-field { field-sizing: fixed; }
+.nika-field:focus, .nika-field:focus-visible { outline: none; box-shadow: none; }
+.nika-answer { font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; }
+.nika-answer > * + * { margin-top: 0.8em; }
+.nika-answer h1, .nika-answer h2, .nika-answer h3, .nika-answer h4 { font-family: inherit; font-size: 1.12em !important; line-height: 1.4; font-weight: 700; color: inherit; }
+.nika-answer ul { list-style: disc; padding-left: 1.3em; }
+.nika-answer ol { list-style: decimal; padding-left: 1.5em; }
+.nika-answer li + li { margin-top: 0.35em; }
+.nika-answer li::marker { color: var(--n-faint); }
+.nika-answer a { color: var(--n-brand); text-decoration: underline; text-underline-offset: 3px; }
+.nika-answer code { border-radius: 0.3rem; background: var(--n-hover); padding: 0.1em 0.35em; font-size: 0.88em; }
+.nika-answer pre { overflow-x: auto; border-radius: 0.6rem; background: var(--n-hover); padding: 0.8em 1em; }
+.nika-answer pre code { padding: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nika-arrive, .nika-stars *, .nika-quill *, .nika-shimmer, .nika-voice i { animation: none !important; }
+  .nika-shimmer { color: var(--n-muted); background: none; }
+}

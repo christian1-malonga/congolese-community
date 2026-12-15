@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { HiStar, HiUserGroup } from 'react-icons/hi';
 
 interface Person {
+  key: string;
   name: string;
   title: string;
   image: string; // Direct path to the image

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Award, CalendarClock, Edit2, Plus, Shield, Trash2 } from 'lucide-react';
-import { isAxiosError } from 'axios';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -8,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { EmptyPanel, Panel, PanelTitle, Pill } from '@/components/portal/PortalUI';
-import { formatDate, positionLabels } from '@/components/portal/labels';
+import { formatDate, positionLabels, todayKey } from '@/components/portal/labels';
+import { serverMessage } from './useManagedList';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { createCommitteeMember, createNewMandate, deleteCommitteeMember, deleteMandate, transferMemberToAlumni, updateCommitteeMember, updateMandate, type Member } from '@/api/api';
@@ -18,18 +18,6 @@ type MandateDraft = { title: string; academic_year: string; start_date: string; 
 type Confirmation = { title: string; description: string; label: string; run: () => Promise<unknown> };
 /** Members whose mandate was never recorded get a group of their own. */
 const NO_MANDATE = 0;
-
-const serverMessage = (error: unknown, fallback: string) => {
-  const data: unknown = isAxiosError(error) && (error.response?.status ?? 500) < 500 ? error.response?.data : null;
-  if (!data || typeof data !== 'object') return fallback;
-  const first = Object.values(data)[0];
-  return String(Array.isArray(first) ? first[0] : first);
-};
-
-const todayKey = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
 
 const statusOf = (mandate: Mandate): { label: string; tone: 'green' | 'yellow' | 'blue' } => {
   if (mandate.is_current) return { label: 'En cours', tone: 'green' };

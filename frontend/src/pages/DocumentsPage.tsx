@@ -1,152 +1,170 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { HiDocumentText, HiDownload, HiSearch } from 'react-icons/hi';
-import { getDocuments, Document, getMediaUrl } from '@/api/api';
+import { BookOpen, Download, ExternalLink, FileSearch, FileText, Landmark, LayoutGrid, Mail, Megaphone, NotebookPen, Scale, Search, X, type LucideIcon } from 'lucide-react';
+import { getDocuments, getMediaUrl, type Document } from '@/api/api';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { ContactBand, PageIntro } from '@/components/community/PageIntro';
+import { cn } from '@/lib/utils';
 
-const DocumentCard = ({ doc }: { doc: Document }) => {
-  const { t } = useTranslation();
-  const fileUrl = getMediaUrl(doc.file);
-  const categoryLabel = doc.category === 'other' && doc.other_category_name 
-    ? doc.other_category_name 
-    : t('documents.categories.' + doc.category, doc.category);
+type Category = Document['category'];
+
+const CATEGORIES: { key: Category; icon: LucideIcon }[] = [
+  { key: 'constitution', icon: Landmark },
+  { key: 'regulations', icon: Scale },
+  { key: 'minutes', icon: NotebookPen },
+  { key: 'letters', icon: Mail },
+  { key: 'notices', icon: Megaphone },
+  { key: 'other', icon: FileText },
+];
+
+/** Colour of the file badge, by kind of file. */
+const fileTone = (type = '') => {
+  if (type === 'pdf') return 'bg-red-50 text-red-700 ring-red-200';
+  if (['doc', 'docx', 'odt', 'rtf'].includes(type)) return 'bg-blue-50 text-blue-700 ring-blue-200';
+  if (['xls', 'xlsx', 'csv', 'ods'].includes(type)) return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
+  if (['jpg', 'jpeg', 'png', 'webp'].includes(type)) return 'bg-amber-50 text-amber-700 ring-amber-200';
+  return 'bg-muted text-muted-foreground ring-border';
+};
+const opensInBrowser = (type = '') => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'txt'].includes(type);
+const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const DocumentRow = ({ doc, featured = false }: { doc: Document; featured?: boolean }) => {
+  const { t, i18n } = useTranslation();
+  const url = getMediaUrl(doc.file_url || doc.file);
+  const type = doc.file_type || '';
+  const category = doc.category === 'other' && doc.other_category_name ? doc.other_category_name : t(`documents_page.categories.${doc.category}`);
+  const Icon = CATEGORIES.find((item) => item.key === doc.category)?.icon ?? FileText;
+  const locale = i18n.language.startsWith('en') ? 'en-GB' : 'fr-FR';
+  const size = doc.file_size ? new Intl.NumberFormat(locale, { style: 'unit', unit: doc.file_size > 1e6 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 1 }).format(doc.file_size / (doc.file_size > 1e6 ? 1e6 : 1e3)) : '';
+  const date = new Date(doc.uploaded_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className="bg-card rounded-2xl p-6 border border-border/50 hover:shadow-lg transition-all flex flex-col justify-between"
-    >
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="p-3 bg-congo-blue/10 rounded-xl text-congo-blue">
-            <HiDocumentText className="w-8 h-8" />
-          </div>
-          <Badge variant="outline" className="capitalize">
-            {categoryLabel}
-          </Badge>
+    <article className={cn('group flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-xl sm:flex-row sm:items-center sm:p-6',
+      featured ? 'border-congo-yellow/60 ring-1 ring-congo-yellow/30' : 'border-border')}>
+      <div className="relative flex h-16 w-14 shrink-0 items-center justify-center rounded-xl bg-congo-blue/10 text-congo-blue">
+        <Icon className="h-7 w-7" aria-hidden="true" />
+        {type && <span className={cn('absolute -bottom-2 -right-2 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ring-1', fileTone(type))}>{type}</span>}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
+          {featured && <span className="rounded-full bg-congo-yellow px-2.5 py-0.5 text-black">{t('documents_page.featured')}</span>}
+          <span className="text-congo-blue">{category}</span>
         </div>
-        <h3 className="text-xl font-bold font-heading mb-2">{doc.title}</h3>
-        <p className="text-muted-foreground text-sm mb-6 line-clamp-2">
-          {doc.description || t('documents.fallback_description')}
-        </p>
+        <h3 className="mt-1.5 break-words font-heading text-lg font-bold leading-snug sm:text-xl">{doc.title}</h3>
+        {doc.description && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{doc.description}</p>}
+        <p className="mt-2 text-xs text-muted-foreground">{[t('documents_page.added', { date }), size].filter(Boolean).join(' · ')}</p>
       </div>
-      
-      <div className="flex items-center justify-between pt-4 border-t border-border/50">
-        <span className="text-xs text-muted-foreground">
-          {new Date(doc.uploaded_at).toLocaleDateString()}
-        </span>
-        <Button 
-          variant="hero" 
-          size="sm" 
-          onClick={() => window.open(fileUrl, '_blank')}
-          className="gap-2"
-        >
-          <HiDownload /> {t('documents.download')}
-        </Button>
+      <div className="flex shrink-0 gap-2 sm:flex-col">
+        {opensInBrowser(type) && (
+          <Button asChild variant="hero" className="flex-1"><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />{t('documents_page.open')}</a></Button>
+        )}
+        <Button asChild variant={opensInBrowser(type) ? 'outline' : 'hero'} className="flex-1"><a href={url} download><Download className="h-4 w-4" />{t('documents_page.download')}</a></Button>
       </div>
-    </motion.div>
+    </article>
   );
 };
 
 export const DocumentsPage = () => {
   const { t } = useTranslation();
-  const [documents, setDocuments] = useState<Document[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [documents, setDocuments] = useState<Document[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category | 'all'>('all');
 
   useEffect(() => {
-    const fetchDocs = async () => {
-      try {
-        const items = await getDocuments();
-        setDocuments(items);
-      } catch (err) {
-        console.error(err);
-        setError(t('documents.error'));
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDocs();
-  }, [t]);
+    getDocuments().then(setDocuments).catch(() => setFailed(true));
+  }, []);
 
-  const filteredDocs = documents.filter(doc => 
-    doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    doc.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (doc.description && doc.description.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const list = useMemo(() => documents ?? [], [documents]);
+  const present = CATEGORIES.filter(({ key }) => list.some((doc) => doc.category === key));
+  const shown = list.filter((doc) => (category === 'all' || doc.category === category)
+    && (!query.trim() || plain(`${doc.title} ${doc.description} ${doc.other_category_name ?? ''}`).includes(plain(query.trim()))));
+  // The constitution comes first, highlighted, when nothing is filtered.
+  const featured = category === 'all' && !query.trim() ? shown.find((doc) => doc.category === 'constitution') : undefined;
+  const rest = shown.filter((doc) => doc !== featured);
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero */}
-      <section className="bg-hero py-20 lg:py-28">
-        <div className="section-container text-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
-            <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-              {t('documents.hero.title', 'Official Documents')}
-            </h1>
-            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
-              {t('documents.hero.description', 'Access community constitutions, meeting minutes, and other important resources.')}
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageIntro
+        eyebrow={t('documents_page.eyebrow')}
+        title={t('documents_page.title')}
+        description={t('documents_page.description')}
+        stats={list.length ? [{ value: list.length, label: t('documents_page.stat_docs') }, { value: present.length, label: t('documents_page.stat_categories') }] : undefined}
+      />
 
-      {/* Search Bar */}
-      <section className="py-8 bg-secondary/30 border-b border-border sticky top-20 z-30 backdrop-blur-md">
-        <div className="section-container">
-          <div className="relative max-w-md mx-auto">
-            <HiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
-            <Input
-              type="text"
-              placeholder={t('documents.search')}
-              className="pl-10 bg-background"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Content */}
-      <section className="py-16 lg:py-24">
-        <div className="section-container">
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="bg-card rounded-2xl h-48 animate-pulse border border-border/50" />
-              ))}
-            </div>
-          ) : error ? (
-            <div className="text-center py-20">
-              <p className="text-red-500 mb-4">{error}</p>
-              <Button onClick={() => window.location.reload()}>{t('common.try_again')}</Button>
-            </div>
-          ) : filteredDocs.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredDocs.map((doc) => (
-                <DocumentCard key={doc.id} doc={doc} />
-              ))}
+      <section className="section-container py-12 md:py-16">
+        <div className="mx-auto max-w-4xl">
+          {documents === null ? (
+            failed ? <p className="py-16 text-center text-muted-foreground">{t('documents_page.error')}</p> : (
+              <div className="space-y-4">{[1, 2, 3].map((item) => <div key={item} className="h-32 animate-pulse rounded-3xl bg-muted" />)}</div>
+            )
+          ) : list.length === 0 ? (
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)] md:grid md:grid-cols-[1fr_1.3fr]">
+              <div className="flex flex-col justify-center bg-hero p-8 text-primary-foreground">
+                <BookOpen className="h-10 w-10 text-congo-yellow" aria-hidden="true" />
+                <h2 className="mt-4 text-2xl text-primary-foreground">{t('documents_page.empty_title')}</h2>
+              </div>
+              <div className="p-8">
+                <p className="font-semibold">{t('documents_page.empty_text')}</p>
+                <ul className="mt-4 space-y-3">
+                  {(t('documents_page.empty_items', { returnObjects: true }) as string[]).map((item, index) => {
+                    const Icon = CATEGORIES[index]?.icon ?? FileText;
+                    return <li key={item} className="flex items-center gap-3 text-sm"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-congo-blue/10 text-congo-blue"><Icon className="h-4 w-4" aria-hidden="true" /></span>{item}</li>;
+                  })}
+                </ul>
+              </div>
             </div>
           ) : (
-            <div className="text-center py-20 bg-card rounded-2xl border border-border/50">
-              <HiDocumentText className="w-16 h-16 text-muted-foreground/20 mx-auto mb-4" />
-              <p className="text-muted-foreground text-lg font-medium mb-2">
-                {searchTerm ? t('documents.no_matches', 'No documents match your search') : t('documents.no_documents', 'No documents available yet')}
-              </p>
-              <p className="text-muted-foreground/60 text-sm">
-                {t('documents.check_back', 'Check back soon for official updates.')}
-              </p>
-            </div>
+            <>
+              <div className="flex flex-col gap-4">
+                <label className="relative block">
+                  <span className="sr-only">{t('documents_page.search')}</span>
+                  <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('documents_page.search')}
+                    className="h-12 w-full rounded-full border border-border bg-card pl-12 pr-4 text-base shadow-sm focus:border-congo-blue focus:outline-none focus:ring-2 focus:ring-congo-blue/30" />
+                </label>
+                {present.length > 1 && (
+                  <div className="flex flex-wrap gap-2" role="group" aria-label={t('documents_page.eyebrow')}>
+                    {[{ key: 'all' as const, icon: LayoutGrid }, ...present].map(({ key, icon: Icon }) => {
+                      const count = key === 'all' ? list.length : list.filter((doc) => doc.category === key).length;
+                      return (
+                        <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}
+                          className={cn('inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-2',
+                            category === key ? 'border-congo-blue bg-congo-blue text-white' : 'border-border bg-card hover:border-congo-blue/50')}>
+                          <Icon className="h-4 w-4" aria-hidden="true" />{key === 'all' ? t('documents_page.all') : t(`documents_page.categories.${key}`)}
+                          <span className={cn('rounded-full px-1.5 text-xs', category === key ? 'bg-white/20' : 'bg-muted')}>{count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">{t('documents_page.results', { count: shown.length })}</p>
+              {shown.length === 0 ? (
+                <div className="mt-4 rounded-3xl border border-dashed border-border p-10 text-center">
+                  <FileSearch className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
+                  <p className="mt-3 text-muted-foreground">{t('documents_page.no_matches')}</p>
+                  <Button variant="outline" className="mt-4" onClick={() => { setQuery(''); setCategory('all'); }}><X className="h-4 w-4" />{t('documents_page.clear')}</Button>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-4">
+                  {featured && <DocumentRow doc={featured} featured />}
+                  {rest.map((doc) => <DocumentRow key={doc.id} doc={doc} />)}
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
+
+      <ContactBand
+        icon={<FileText className="h-8 w-8" />}
+        title={t('documents_page.cta_title')}
+        text={t('documents_page.cta_text')}
+        action={<Button asChild variant="hero" size="lg"><Link to="/contact">{t('community_pages.contact_committee')}</Link></Button>}
+      />
     </div>
   );
 };

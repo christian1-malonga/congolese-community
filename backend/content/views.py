@@ -5,7 +5,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
 from core.models import UserProfile
-from .models import Alumni, Document, Event, EventRegistration, FAQ, Member, NewsArticle, Opportunity, Partner
+from .models import Alumni, Document, Event, EventRegistration, FAQ, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine
 from .serializers import (
     AlumniSerializer,
     DocumentSerializer,
@@ -16,6 +16,8 @@ from .serializers import (
     NewsArticleSerializer,
     OpportunitySerializer,
     PartnerSerializer,
+    ServiceSerializer,
+    ShuttleLineSerializer,
 )
 
 
@@ -49,7 +51,21 @@ class ApprovedMemberPermission(permissions.BasePermission):
         )
 
 
-class EventViewSet(viewsets.ModelViewSet):
+class HiddenFromPublicMixin:
+    """Content with an « is_active » switch: hidden items are only sent to the managers."""
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.action in ['list', 'retrieve'] and not CommunityManagerPermission().has_permission(self.request, self):
+            return queryset.filter(is_active=True)
+        return queryset
+
+    def perform_create(self, serializer):
+        # Multipart forms turn a missing checkbox into False, which would hide the new item.
+        serializer.save(**({} if 'is_active' in self.request.data else {'is_active': True}))
+
+
+class EventViewSet(HiddenFromPublicMixin, viewsets.ModelViewSet):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
     filter_backends = [SearchFilter, OrderingFilter]
@@ -136,7 +152,7 @@ class EventViewSet(viewsets.ModelViewSet):
         return Response(EventRegistrationSerializer(event.registrations.all(), many=True).data)
 
 
-class NewsArticleViewSet(viewsets.ModelViewSet):
+class NewsArticleViewSet(HiddenFromPublicMixin, viewsets.ModelViewSet):
     queryset = NewsArticle.objects.all()
     serializer_class = NewsArticleSerializer
     filter_backends = [SearchFilter, OrderingFilter]
@@ -224,6 +240,21 @@ class AlumniViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]
+
+
+class ServiceViewSet(viewsets.ReadOnlyModelViewSet):
+    """The guides of the Services page. They are edited in the admin."""
+    queryset = Service.objects.filter(is_active=True).prefetch_related('steps')
+    serializer_class = ServiceSerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
+
+
+class ShuttleLineViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = ShuttleLine.objects.filter(is_active=True)
+    serializer_class = ShuttleLineSerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
 
 
 class FAQViewSet(viewsets.ModelViewSet):

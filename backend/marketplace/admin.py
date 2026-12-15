@@ -9,13 +9,14 @@ class ArticleInline(ImageCroppingMixin, admin.TabularInline):
 
 @admin.register(Brand)
 class BrandAdmin(ImageCroppingMixin, admin.ModelAdmin):
-    list_display = ('name', 'owner_name', 'whatsapp_number')
+    list_display = ('name', 'category', 'owner_name', 'whatsapp_number')
+    list_filter = ('category',)
     search_fields = ('name', 'owner_name')
     inlines = [ArticleInline]
     
     fieldsets = (
         (None, {
-            'fields': ('name', 'short_tagline', 'full_description')
+            'fields': ('name', 'category', 'short_tagline', 'full_description')
         }),
         ('Owner Information', {
             'fields': ('owner_position', 'owner_name')

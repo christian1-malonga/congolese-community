@@ -1,201 +1,295 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
-import { useTranslation } from "react-i18next";
-import { HiX, HiPaperAirplane } from "react-icons/hi";
-import { BsStars } from "react-icons/bs";
-import ReactMarkdown from "react-markdown";
-import { API_BASE_URL } from "@/api/api";
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { BsStars } from 'react-icons/bs';
+import { isAxiosError } from 'axios';
+import { Check, Copy, FileText, Info, Maximize2, Minimize2, Moon, RotateCcw, SquarePen, Sun, X } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import { Link } from 'react-router-dom';
+import { askChatbot, fetchCurrentUser, readChatDocument, type ChatDocument } from '@/api/api';
+import { cn } from '@/lib/utils';
+import { ChatComposer } from './ChatComposer';
+import { Quill, Stars, ThinkingLine } from './ChatMarks';
+import { ChatWelcome } from './ChatWelcome';
 
 interface ChatMessage {
-  id: string;
+  id: number;
+  role: 'user' | 'assistant';
   text: string;
-  sender: "user" | "bot";
+  document?: ChatDocument;
+  failed?: boolean;
 }
 
-const promptKeys = [
-  "chatbot.prompt_help",
-  "chatbot.prompt_know",
-  "chatbot.prompt_assist",
-];
+const MAX_LENGTH = 2000;
+const NOTICE_KEY = 'nika-notice-read';
+const THEME_KEY = 'nika-theme';
 
-const getGreetingKey = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "chatbot.greeting_morning";
-  if (hour < 18) return "chatbot.greeting_afternoon";
-  if (hour < 22) return "chatbot.greeting_evening";
-  return "chatbot.greeting_hello";
+/** The start of an answer, without the raw code of a link or of bold words that are only half there. */
+const beingWritten = (text: string, length: number) => {
+  const start = text.slice(0, length).replace(/\[[^\]]*(\]\(?[^)]*)?$/, '').replace(/\*+$/, '');
+  return start.split('**').length % 2 ? start : `${start.trimEnd()}**`;
 };
+
+const iconButton = 'flex h-10 w-10 items-center justify-center rounded-lg text-[var(--n-muted)] transition-colors hover:bg-[var(--n-hover)] hover:text-[var(--n-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--n-brand)]';
+
+// Private browsing can refuse storage: the choice then lasts until the page is closed.
+const recall = (key: string) => { try { return window.localStorage.getItem(key); } catch { return null; } };
+const remember = (key: string, value: string) => { try { window.localStorage.setItem(key, value); } catch { /* See above. */ } };
+
+const firstTheme = () => recall(THEME_KEY) === 'dark' || (recall(THEME_KEY) === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
 export function Chatbot() {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [inputValue, setInputValue] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [firstName, setFirstName] = useState('');
+  const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [promptIndex, setPromptIndex] = useState(0);
-  const endRef = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<'idle' | 'thinking' | 'writing'>('idle');
+  const [shown, setShown] = useState(0);
+  const [copied, setCopied] = useState<number | null>(null);
+  const [noticeRead, setNoticeRead] = useState(() => recall(NOTICE_KEY) === '1');
+  const [dark, setDark] = useState(firstTheme);
+  const [file, setFile] = useState<{ name: string; document: ChatDocument | null } | null>(null);
+  const [fileError, setFileError] = useState('');
+  const reading = useRef<AbortController | null>(null);
+  const request = useRef<AbortController | null>(null);
+  const nextId = useRef(1);
+  const list = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
 
-  const greetingKey = useMemo(getGreetingKey, [isOpen]);
-  const prompt = t(promptKeys[promptIndex % promptKeys.length]);
-  const greeting = t(greetingKey);
+  const last = messages[messages.length - 1];
+  const busy = phase !== 'idle';
 
   useEffect(() => {
-    if (!isOpen || messages.length) return;
-    const interval = window.setInterval(() => setPromptIndex((index) => index + 1), 6500);
-    return () => window.clearInterval(interval);
-  }, [isOpen, messages.length]);
+    if (!isOpen) return;
+    fetchCurrentUser().then(({ user }) => setFirstName(user?.census_record?.first_name ?? '')).catch(() => setFirstName(''));
+    // On a phone, focusing would open the keyboard over the greeting.
+    if (window.matchMedia('(hover: hover) and (min-width: 640px)').matches) field.current?.focus();
+  }, [isOpen]);
+
+  useEffect(() => () => { request.current?.abort(); reading.current?.abort(); }, []);
+
+  // The answer appears little by little, at a pace that never makes a long one slow.
+  useEffect(() => {
+    if (phase !== 'writing' || !last) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || shown >= last.text.length) {
+      setPhase('idle');
+      return undefined;
+    }
+    const step = Math.max(2, Math.ceil(last.text.length / 110));
+    const timer = window.setTimeout(() => setShown((count) => count + step), 28);
+    return () => window.clearTimeout(timer);
+  }, [phase, shown, last]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+    const box = list.current;
+    if (box && messages.length && follow.current) box.scrollTop = box.scrollHeight;
+  }, [messages, phase, shown, isOpen]);
 
-  const handleSendMessage = async (text: string) => {
-    if (!text.trim() || isLoading) return;
-    const cleanText = text.trim();
-    const botId = `${Date.now()}-bot`;
+  const removeFile = () => {
+    reading.current?.abort();
+    setFile(null);
+    setFileError('');
+  };
 
-    setMessages((previous) => [
-      ...previous,
-      { id: Date.now().toString(), text: cleanText, sender: "user" },
-      { id: botId, text: "...", sender: "bot" },
-    ]);
-    setInputValue("");
-    setIsLoading(true);
-
+  const pickFile = async (picked: File) => {
+    reading.current?.abort();
+    const controller = new AbortController();
+    reading.current = controller;
+    setFileError('');
+    setFile({ name: picked.name, document: null });
     try {
-      const response = await fetch(`${API_BASE_URL}/api/chatbot/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: cleanText }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || `Server error: ${response.status}`);
-      setMessages((previous) => previous.map((message) => (
-        message.id === botId
-          ? { ...message, text: data.reply || t("chatbot.error_response") }
-          : message
-      )));
+      const document = await readChatDocument(picked, controller.signal);
+      if (!controller.signal.aborted) setFile({ name: picked.name, document });
+      field.current?.focus();
     } catch (error) {
-      console.error("Chatbot error:", error);
-      setMessages((previous) => previous.map((message) => (
-        message.id === botId
-          ? { ...message, text: t("chatbot.error_connection") }
-          : message
-      )));
-    } finally {
-      setIsLoading(false);
+      if (controller.signal.aborted) return;
+      console.error(error);
+      const answer = isAxiosError<{ error?: string }>(error) ? error.response : undefined;
+      setFile(null);
+      setFileError((answer?.status === 400 && answer.data.error) || t(answer?.status === 429 ? 'chatbot.error_busy' : 'chatbot.file_error'));
     }
   };
 
-  const panelVariants: Variants = {
-    hidden: { opacity: 0, y: 18 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.24, ease: "easeOut" } },
-    exit: { opacity: 0, y: 18, transition: { duration: 0.16 } },
+  const ask = async (text: string, previous: ChatMessage[], document?: ChatDocument) => {
+    const question = text.trim() || (document ? t('chatbot.default_question') : '');
+    if (!question || busy) return;
+    const controller = new AbortController();
+    request.current = controller;
+    follow.current = true;
+    setMessages([...previous, { id: nextId.current++, role: 'user', text: question, document }]);
+    setInput('');
+    removeFile();
+    setPhase('thinking');
+    const answer = (reply: string, failed = false) => {
+      setMessages((current) => [...current, { id: nextId.current++, role: 'assistant', text: reply, failed }]);
+      setShown(0);
+      setPhase('writing');
+    };
+    try {
+      const history = previous.filter((message) => !message.failed).slice(-10).map(({ role, text: content, document: joined }) => ({ role, content, document: joined }));
+      const reply = await askChatbot({ message: question, document, history }, controller.signal);
+      if (!controller.signal.aborted) answer(reply || t('chatbot.error_response'), !reply);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      console.error('Chatbot error:', error);
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      answer(t(status === 429 ? 'chatbot.error_busy' : status ? 'chatbot.error_response' : 'chatbot.error_connection'), true);
+    }
+  };
+
+  const stop = () => {
+    if (phase === 'thinking') request.current?.abort();
+    // Keep only what was already on screen, so a later answer does not refer to hidden text.
+    else setMessages((current) => current.map((message, index) => index === current.length - 1 ? { ...message, text: message.text.slice(0, shown) || '…' } : message));
+    setPhase('idle');
+  };
+
+  const restart = () => {
+    request.current?.abort();
+    setMessages([]);
+    setInput('');
+    removeFile();
+    setPhase('idle');
+    field.current?.focus();
+  };
+
+  const retry = () => {
+    const index = messages.map(({ role }) => role).lastIndexOf('user');
+    if (index >= 0) void ask(messages[index].text, messages.slice(0, index), messages[index].document);
+  };
+
+  const copy = async (message: ChatMessage) => {
+    try {
+      await navigator.clipboard.writeText(message.text);
+      setCopied(message.id);
+      window.setTimeout(() => setCopied(null), 1600);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const close = () => {
+    setIsOpen(false);
+    window.setTimeout(() => launcher.current?.focus(), 0);
+  };
+
+  const readTheNotice = () => {
+    setNoticeRead(true);
+    remember(NOTICE_KEY, '1');
+  };
+
+  const changeTheme = () => {
+    setDark(!dark);
+    remember(THEME_KEY, dark ? 'light' : 'dark');
   };
 
   return (
-    <>
-      {/* The floating launcher is intentionally unchanged. */}
-      <motion.div
-        key="chatbot-button"
-        className={`fixed bottom-4 right-4 z-[1000] h-16 w-16 cursor-pointer sm:bottom-6 sm:right-6 ${isOpen ? 'hidden sm:block' : ''}`}
-        onClick={() => setIsOpen((previous) => !previous)}
-        aria-label={t("chatbot.open")}
-        animate={isOpen ? { rotate: 360 } : { rotate: 0 }}
-        transition={{ duration: 0.5, ease: "easeInOut" }}
+    <MotionConfig reducedMotion="user">
+      <motion.button
+        ref={launcher}
+        type="button"
+        onClick={() => (isOpen ? close() : setIsOpen(true))}
+        aria-label={t(isOpen ? 'chatbot.close' : 'chatbot.open')}
+        aria-expanded={isOpen}
+        animate={{ rotate: isOpen ? 360 : 0 }}
+        transition={{ duration: 0.5, ease: 'easeInOut' }}
+        className={cn('fixed bottom-4 right-4 z-[1000] flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-congo-yellow to-congo-red shadow-lg transition-shadow hover:shadow-xl sm:bottom-6 sm:right-6', isOpen && 'hidden sm:flex', isOpen && wide && 'sm:hidden')}
       >
-        <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-congo-yellow to-congo-red shadow-lg transition-shadow hover:shadow-xl">
-          <BsStars className="h-7 w-7 text-white" />
-        </div>
-      </motion.div>
+        <BsStars className="h-7 w-7 text-white" />
+      </motion.button>
 
       <AnimatePresence>
         {isOpen && (
           <motion.section
-            variants={panelVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            aria-label={t("chatbot.name")}
-            className="fixed inset-x-0 bottom-0 z-[999] flex h-[min(700px,calc(100dvh-1rem))] max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden rounded-t-xl border border-[#353535] bg-[#151515] pb-[env(safe-area-inset-bottom)] text-[#f4f1ec] shadow-[0_-20px_65px_rgba(0,0,0,0.38)] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:h-[min(640px,calc(100dvh-8rem))] sm:max-h-[calc(100dvh-8rem)] sm:w-[min(410px,calc(100vw-3rem))] sm:rounded-xl"
+            role="dialog"
+            data-theme={dark ? 'dark' : 'light'}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => { event.preventDefault(); const dropped = event.dataTransfer.files[0]; if (dropped && !busy) void pickFile(dropped); }}
+            aria-label={t('chatbot.name')}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98, transition: { duration: 0.15 } }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            onKeyDown={(event) => event.key === 'Escape' && close()}
+            className={cn(
+              'nika fixed inset-0 z-[999] flex h-[100dvh] flex-col overflow-hidden bg-[var(--n-bg)] pb-[env(safe-area-inset-bottom)] text-[var(--n-text)] sm:h-auto sm:rounded-2xl sm:border sm:border-[var(--n-line)] sm:shadow-[0_24px_70px_rgba(40,32,15,0.25)]',
+              wide ? 'sm:inset-6 lg:inset-x-[max(1.5rem,calc(50vw-30rem))]' : 'sm:inset-auto sm:bottom-28 sm:right-6 sm:h-[min(680px,calc(100dvh-8.5rem))] sm:w-[min(440px,calc(100vw-3rem))]',
+            )}
           >
-            <header className="flex shrink-0 items-center justify-between border-b border-[#2c2c2c] px-5 py-4 sm:px-6">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#292929] text-[#e48a62]">
-                  <BsStars className="h-4 w-4" />
-                </div>
-                <div>
-                  <h2 className="font-heading text-[15px] font-semibold tracking-tight text-[#f4f1ec]">{t("chatbot.name")}</h2>
-                  <p className="mt-0.5 text-[11px] text-[#99948e]">{t("chatbot.assistant_label")}</p>
-                </div>
+            <header className="flex h-16 shrink-0 items-center justify-between gap-2 pl-4 pr-2 sm:pl-5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Stars className="h-6 w-6" />
+                <span className="truncate font-serif text-xl">{t('chatbot.name')}</span>
               </div>
-              <button type="button" onClick={() => setIsOpen(false)} aria-label={t("chatbot.close")} className="rounded-lg p-2 text-[#aaa49c] transition-colors hover:bg-[#282828] hover:text-white">
-                <HiX className="h-5 w-5" />
-              </button>
+              <div className="flex shrink-0 items-center">
+                {messages.length > 0 && <button type="button" onClick={restart} aria-label={t('chatbot.new_chat')} title={t('chatbot.new_chat')} className={iconButton}><SquarePen className="h-[18px] w-[18px]" /></button>}
+                <button type="button" onClick={changeTheme} aria-label={t(dark ? 'chatbot.theme_light' : 'chatbot.theme_dark')} title={t(dark ? 'chatbot.theme_light' : 'chatbot.theme_dark')} className={iconButton}>{dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}</button>
+                <button type="button" onClick={() => setWide((current) => !current)} aria-label={t(wide ? 'chatbot.reduce' : 'chatbot.enlarge')} title={t(wide ? 'chatbot.reduce' : 'chatbot.enlarge')} className={cn(iconButton, 'hidden sm:flex')}>{wide ? <Minimize2 className="h-[18px] w-[18px]" /> : <Maximize2 className="h-[18px] w-[18px]" />}</button>
+                <button type="button" onClick={close} aria-label={t('chatbot.close')} title={t('chatbot.close')} className={iconButton}><X className="h-5 w-5" /></button>
+              </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto bg-[#151515] px-5 py-6 sm:px-8 sm:py-8">
+            <div
+              ref={list}
+              onScroll={({ currentTarget: box }) => { follow.current = box.scrollHeight - box.scrollTop - box.clientHeight < 60; }}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5"
+            >
               {messages.length === 0 ? (
-                <div className="flex min-h-full flex-col items-center justify-center text-center">
-                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#292929] text-[#e48a62]">
-                    <BsStars className="h-5 w-5" />
-                  </div>
-                  <motion.h1
-                    key={greeting}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.42 }}
-                    className="max-w-[410px] font-heading text-[28px] font-medium leading-tight tracking-[-0.035em] text-[#f4f1ec] sm:text-[34px]"
-                  >
-                    {greeting}
-                  </motion.h1>
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={prompt}
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      transition={{ duration: 0.35 }}
-                      className="mt-4 max-w-[330px] text-[14px] leading-6 text-[#aaa49c]"
-                    >
-                      {prompt}
-                    </motion.p>
-                  </AnimatePresence>
-                </div>
+                <ChatWelcome firstName={firstName} onAsk={(question) => void ask(question, [])} />
               ) : (
-                <div className="mx-auto max-w-[350px] space-y-7">
-                  {messages.map((message) => (
-                    <motion.div key={message.id} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} className={message.sender === "user" ? "flex justify-end" : "flex items-start justify-start gap-2.5"}>
-                      {message.sender === "bot" && <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#292929] text-[#e48a62]"><BsStars className="h-3.5 w-3.5" /></div>}
-                      <div className={message.sender === "user" ? "max-w-[84%] break-words rounded-2xl rounded-br-md bg-[#303030] px-4 py-3 text-[14px] leading-6 text-[#f4f1ec] [overflow-wrap:anywhere]" : "max-w-[88%] break-words text-[14px] leading-7 text-[#e6e1da] [overflow-wrap:anywhere]"}>
-                        {message.text === "..." ? (
-                          <span className="flex gap-1 py-2"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#e48a62]" /><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#d8aa55] [animation-delay:150ms]" /><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#a8a29a] [animation-delay:300ms]" /></span>
-                        ) : <ReactMarkdown>{message.text}</ReactMarkdown>}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
+                <ol className="mx-auto max-w-2xl space-y-6 pb-6 pt-2">
+                  {messages.map((message, index) => {
+                    const isLast = index === messages.length - 1;
+                    const writing = isLast && phase === 'writing';
+                    if (message.role === 'user') {
+                      return <motion.li key={message.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-end gap-1.5">{message.document && <span className="inline-flex max-w-[85%] items-center gap-2 rounded-xl border border-[var(--n-line)] bg-[var(--n-panel)] px-3 py-2 text-sm"><FileText className="h-4 w-4 shrink-0 text-[var(--n-brand)]" /><span className="truncate">{message.document.name}</span></span>}<p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[var(--n-bubble)] px-4 py-2.5 text-[15px] leading-relaxed [overflow-wrap:anywhere]">{message.text}</p></motion.li>;
+                    }
+                    return (
+                      <li key={message.id}>
+                        <div className="nika-answer text-[16px] leading-[1.7] [overflow-wrap:anywhere]">
+                          <ReactMarkdown components={{
+                            a: ({ href = '', children }) => href.startsWith('/') && !href.startsWith('//')
+                              ? <Link to={href} onClick={() => !window.matchMedia('(min-width: 640px)').matches && setIsOpen(false)}>{children}</Link>
+                              : <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
+                          }}>{writing ? beingWritten(message.text, shown) : message.text}</ReactMarkdown>
+                        </div>
+                        {writing ? (
+                          <div className="mt-3 flex items-center gap-2 text-sm text-[var(--n-muted)]"><Quill writing className="h-6 w-8" />{t('chatbot.typing')}</div>
+                        ) : (
+                          <div className="-ml-2 mt-1 flex items-center">
+                            {!message.failed && <button type="button" onClick={() => copy(message)} aria-label={t(copied === message.id ? 'chatbot.copied' : 'chatbot.copy')} title={t('chatbot.copy')} className={iconButton}>{copied === message.id ? <Check className="h-4 w-4 text-[var(--n-brand)]" /> : <Copy className="h-4 w-4" />}</button>}
+                            {isLast && <button type="button" onClick={retry} aria-label={t('chatbot.retry')} title={t('chatbot.retry')} className={iconButton}><RotateCcw className="h-4 w-4" /></button>}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                  {phase === 'thinking' && <li><ThinkingLine reading={Boolean(last?.document)} /></li>}
+                  {phase === 'idle' && last?.role === 'assistant' && <li><Stars className="h-6 w-6" /></li>}
+                </ol>
               )}
-              <div ref={endRef} />
             </div>
 
-            <footer className="shrink-0 bg-[#151515] px-4 pb-3 pt-2 sm:px-5">
-              <form onSubmit={(event) => { event.preventDefault(); handleSendMessage(inputValue); }}>
-                <div className="rounded-xl border border-[#404040] bg-[#202020] px-2.5 py-2 transition-colors focus-within:border-[#77716a]">
-                  <div className="flex items-end gap-2">
-                    <textarea value={inputValue} onChange={(event) => setInputValue(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); handleSendMessage(inputValue); } }} placeholder={t("chatbot.placeholder")} rows={1} className="max-h-20 min-h-8 flex-1 resize-none border-0 bg-transparent px-1 py-0 text-[13px] leading-5 text-[#f4f1ec] outline-none placeholder:text-[#817c76]" />
-                    <button type="submit" disabled={!inputValue.trim() || isLoading} aria-label={t("chatbot.send")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#e48a62] text-[#171717] transition-colors hover:bg-[#f0a17e] disabled:cursor-not-allowed disabled:opacity-30">
-                      <HiPaperAirplane className="h-4 w-4 -rotate-45" />
-                    </button>
-                  </div>
+            <footer className="mx-auto w-full max-w-[43rem] shrink-0 px-3 pb-3 sm:px-4">
+              {!noticeRead && messages.length === 0 && (
+                <div className="mx-2 flex items-start gap-2.5 rounded-t-2xl border border-b-0 border-[var(--n-line)] bg-[var(--n-notice)] py-2.5 pl-3.5 pr-1.5 text-[13px] leading-snug text-[var(--n-muted)]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--n-brand)]" />
+                  <p className="min-w-0 flex-1 py-px">{t('chatbot.notice')}</p>
+                  <button type="button" onClick={readTheNotice} aria-label={t('chatbot.notice_close')} className="-my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--n-hover)]"><X className="h-4 w-4" /></button>
                 </div>
-              </form>
-              <p className="pt-2 text-center text-[9px] text-[#77716a]">{t("chatbot.powered_by_prefix")} <span className="text-[#aaa49c]">{t("chatbot.name")}</span></p>
+              )}
+              <ChatComposer field={field} value={input} onChange={setInput} onSend={() => void ask(input, messages, file?.document ?? undefined)} onStop={stop} busy={busy} started={messages.length > 0} file={file} onPickFile={(picked) => void pickFile(picked)} onRemoveFile={removeFile} error={fileError} onError={setFileError} maxLength={MAX_LENGTH} />
+              <p className="pt-2 text-center text-[11px] leading-snug text-[var(--n-faint)]">{t('chatbot.disclaimer')}</p>
             </footer>
+            <p className="sr-only" role="status">{phase === 'thinking' ? t('chatbot.typing') : phase === 'idle' && last?.role === 'assistant' ? last.text : ''}</p>
           </motion.section>
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }
 

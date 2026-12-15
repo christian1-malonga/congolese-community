@@ -1,245 +1,66 @@
-import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
-import { HiBriefcase, HiAcademicCap, HiLightBulb, HiUserGroup, HiLocationMarker, HiCalendar, HiExternalLink } from 'react-icons/hi';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchCurrentUser, getOpportunities, Opportunity, getMediaUrl } from '../api/api';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '../components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import { Lock, Sparkles } from 'lucide-react';
+import { fetchCurrentUser } from '@/api/api';
+import { Button } from '@/components/ui/button';
+import { ContactBand, PageIntro } from '@/components/community/PageIntro';
+import { OPPORTUNITY_KINDS } from '@/components/community/opportunityKinds';
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
-const typeIcons = {
-  job: HiBriefcase,
-  internship: HiUserGroup,
-  scholarship: HiAcademicCap,
-  project: HiLightBulb,
-  other: HiLightBulb,
-};
-
-const typeLabels = {
-  job: 'Job',
-  internship: 'Internship',
-  scholarship: 'Scholarship',
-  project: 'Project',
-  other: 'Other',
-};
-
+/**
+ * The public page never lists the opportunities: they are private to the
+ * Congolese students of NEU and live in the member space (portal).
+ */
 const OpportunitiesPage = () => {
   const { t } = useTranslation();
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [accessDenied, setAccessDenied] = useState(false);
-  const [selectedOpportunity, setSelectedOpportunity] = useState<Opportunity | null>(null);
+  const [member, setMember] = useState(false);
 
   useEffect(() => {
-    const fetchOpps = async () => {
-      try {
-        const session = await fetchCurrentUser();
-        if (!session.authenticated || session.user?.approval_status !== 'approved') {
-          setAccessDenied(true);
-          return;
-        }
-        const data = await getOpportunities();
-        setOpportunities(data.filter(o => o.is_active));
-      } catch (err) {
-        console.error("Error fetching opportunities:", err);
-        setError(t('opportunities.error'));
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOpps();
-  }, [t]);
+    fetchCurrentUser()
+      .then((session) => setMember(Boolean(session.authenticated && session.user?.approval_status === 'approved')))
+      .catch(() => setMember(false));
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-        {/* Hero Section */}
-        <section className="bg-hero py-20 lg:py-28">
-          <div className="section-container text-center">
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                      >
-                        <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
-                          <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-                            {t('opportunities.hero.title')}
-                          </h1>            
-                          <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
-                            {t('opportunities.hero.description')}
-                          </p>
-                      </motion.div>
-          </div>
-      </section>
+    <div className="min-h-screen bg-background">
+      <PageIntro eyebrow={t('community_pages.opportunities.eyebrow')} title={t('community_pages.opportunities.title')} description={t('community_pages.opportunities.description')} />
 
-      {/* Main Content */}
-      <section className="py-16 lg:py-24 relative z-20 -mt-10">
-        <div className="section-container">
-          {loading ? (
-            <div className="text-center py-20 text-muted-foreground">{t('opportunities.loading')}</div>
-          ) : accessDenied ? (
-            <div className="bg-card p-12 rounded-2xl border border-border text-center shadow-sm max-w-xl mx-auto">
-              <HiUserGroup className="w-16 h-16 text-congo-blue/40 mx-auto mb-4" />
-              <h2 className="text-2xl font-heading font-bold mb-3">Espace réservé aux membres</h2>
-              <p className="text-muted-foreground mb-6">Effectuez d’abord votre recensement, créez votre compte puis attendez l’approbation du président pour accéder aux opportunités.</p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link to="/login"><Button variant="hero">Se connecter</Button></Link>
-                <Link to="/census"><Button variant="outline">Faire le recensement</Button></Link>
+      <section className="section-container py-12 md:py-16">
+        <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)]">
+          <div className="grid md:grid-cols-[1fr_1.2fr]">
+            <div className="flex flex-col justify-center bg-hero p-8 text-primary-foreground">
+              <Lock className="h-10 w-10 text-congo-yellow" aria-hidden="true" />
+              <h2 className="mt-4 text-2xl text-primary-foreground">{t('community_pages.opportunities.members_title')}</h2>
+              <p className="mt-2 leading-relaxed text-primary-foreground/80">{t(member ? 'community_pages.opportunities.portal_text' : 'community_pages.opportunities.members_text')}</p>
+            </div>
+            <div className="p-8">
+              <p className="font-semibold">{t('community_pages.opportunities.what_title')}</p>
+              <ul className="mt-4 space-y-3">
+                {OPPORTUNITY_KINDS.slice(0, 4).map(({ key, icon: Icon }) => (
+                  <li key={key} className="flex items-center gap-3 text-sm"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-congo-blue/10 text-congo-blue"><Icon className="h-4 w-4" aria-hidden="true" /></span>{t(`community_pages.opportunities.kinds_long.${key}`)}</li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                {member ? (
+                  <Button asChild variant="hero"><Link to="/portal#opportunites">{t('community_pages.opportunities.open_portal')}</Link></Button>
+                ) : (
+                  <>
+                    <Button asChild variant="hero"><Link to="/login">{t('community_pages.opportunities.login')}</Link></Button>
+                    <Button asChild variant="outline"><Link to="/census">{t('community_pages.opportunities.census')}</Link></Button>
+                  </>
+                )}
               </div>
             </div>
-          ) : error ? (
-            <div className="text-center py-20 text-red-500">{error}</div>
-          ) : opportunities.length === 0 ? (
-            <div className="bg-card p-12 rounded-2xl border border-border text-center shadow-sm">
-                <HiLightBulb className="w-16 h-16 text-muted-foreground/20 mx-auto mb-4" />
-                <p className="text-muted-foreground">{t('opportunities.empty')}</p>
-            </div>
-          ) : (
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-            >
-              {opportunities.map((opp) => {
-                const Icon = typeIcons[opp.opportunity_type] || HiBriefcase;
-                return (
-                  <motion.div key={opp.id} variants={itemVariants}>
-                    <Card className="h-full flex flex-col hover:shadow-xl transition-all duration-300 border-border group overflow-hidden bg-card cursor-pointer" onClick={() => setSelectedOpportunity(opp)}>
-                      {opp.image && (
-                        <div className="h-48 overflow-hidden relative">
-                          <img 
-                            src={getMediaUrl(opp.image)} 
-                            alt={opp.title} 
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                          />
-                          <div className="absolute top-4 right-4">
-                            <Badge className="bg-white/90 text-primary hover:bg-white backdrop-blur-sm border-none font-bold">
-                              {t(`opportunities.types.${opp.opportunity_type}`, { defaultValue: typeLabels[opp.opportunity_type] })}
-                            </Badge>
-                          </div>
-                        </div>
-                      )}
-                      
-                      <CardHeader className={`${!opp.image ? 'pt-8' : 'pt-6'} pb-4`}>
-                        {!opp.image && (
-                          <div className="flex items-center gap-2 mb-3">
-                            <Badge variant="outline" className="border-primary text-primary font-bold">
-                                {t(`opportunities.types.${opp.opportunity_type}`, { defaultValue: typeLabels[opp.opportunity_type] })}
-                            </Badge>
-                          </div>
-                        )}
-                        <CardTitle className="text-xl font-heading font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
-                          {opp.title}
-                        </CardTitle>
-                        {opp.company && (
-                          <CardDescription className="flex items-center gap-1.5 font-medium text-muted-foreground/80 mt-1">
-                            <HiBriefcase className="w-4 h-4" />
-                            {opp.company}
-                          </CardDescription>
-                        )}
-                      </CardHeader>
-                      
-                      <CardContent className="px-6 py-2 flex-grow">
-                        <div className="space-y-4">
-                          <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
-                            {opp.description}
-                          </p>
-                          
-                          <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-                            {opp.location && (
-                              <div className="flex items-center gap-1">
-                                <HiLocationMarker className="w-4 h-4 text-congo-blue" />
-                                {opp.location}
-                              </div>
-                            )}
-                            {opp.deadline && (
-                              <div className="flex items-center gap-1">
-                                <HiCalendar className="w-4 h-4 text-red-500" />
-                                {t('opportunities.deadline', { date: format(new Date(opp.deadline), 'PP') })}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                      
-                      <CardFooter className="p-6 border-t bg-secondary/5">
-                        {opp.link ? (
-                          <Button 
-                            asChild
-                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-lg"
-                          >
-                            <a href={opp.link} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
-                              {t('opportunities.apply')} <HiExternalLink className="ml-2 h-4 w-4" />
-                            </a>
-                          </Button>
-                        ) : (
-                          <Link to="/contact" className="w-full">
-                              <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary/5" onClick={(event) => event.stopPropagation()}>
-                              {t('opportunities.contact_us')}
-                            </Button>
-                          </Link>
-                        )}
-                      </CardFooter>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          )}
+          </div>
         </div>
       </section>
 
-      {selectedOpportunity && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setSelectedOpportunity(null)}>
-          <Card className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-6 space-y-5" onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-start justify-between gap-4"><div><Badge className="capitalize mb-3">{selectedOpportunity.opportunity_type}</Badge><h2 className="text-2xl font-heading font-bold">{selectedOpportunity.title}</h2></div><Button variant="ghost" size="sm" onClick={() => setSelectedOpportunity(null)}>✕</Button></div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"><div><span className="text-muted-foreground block">Organisation</span><strong>{selectedOpportunity.company || 'Communauté NEUCA'}</strong></div><div><span className="text-muted-foreground block">Lieu</span><strong>{selectedOpportunity.location || 'Non précisé'}</strong></div><div><span className="text-muted-foreground block">Date limite</span><strong>{selectedOpportunity.deadline || 'Non précisée'}</strong></div></div>
-            <div className="whitespace-pre-line text-sm leading-7 text-muted-foreground"><h3 className="mb-2 font-bold text-foreground">Description et conditions</h3>{selectedOpportunity.description}</div>
-            {selectedOpportunity.link && <Button asChild className="w-full"><a href={selectedOpportunity.link} target="_blank" rel="noopener noreferrer">Accéder au lien de candidature <HiExternalLink className="ml-2 h-4 w-4" /></a></Button>}
-          </Card>
-        </div>
-      )}
-
-      {/* Share CTA */}
-      <section className="py-16 lg:py-24 bg-secondary/30">
-        <div className="section-container text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl lg:text-4xl font-heading font-bold text-foreground mb-6">
-              {t('opportunities.cta.title')}
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto mb-8 text-lg">
-              {t('opportunities.cta.description')}
-            </p>
-            <Link to="/contact">
-              <Button variant="hero" size="xl">
-                {t('opportunities.cta.share')}
-              </Button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+      <ContactBand
+        icon={<Sparkles className="h-8 w-8" />}
+        title={t('community_pages.opportunities.cta_title')}
+        text={t('community_pages.opportunities.cta_text')}
+        action={<Button asChild variant="hero" size="lg"><Link to="/contact">{t('community_pages.contact_committee')}</Link></Button>}
+      />
     </div>
   );
 };

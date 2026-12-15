@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   Bell,
   Briefcase,
-  Building2,
   CalendarClock,
   CheckCircle,
   CreditCard,
@@ -12,20 +11,20 @@ import {
   ExternalLink,
   FileText,
   LayoutDashboard,
-  MapPin,
   User as UserIcon,
   Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PortalShell, type PortalNavGroup } from '@/components/portal/PortalShell';
 import { DuesCalendar, EmptyPanel, IconTile, Panel, PanelTitle, Pill, PortalGate, QuickCard, StatCard, type Tone } from '@/components/portal/PortalUI';
 import { CensusDetails } from '@/components/portal/CensusDetails';
 import { CensusPdfButtons } from '@/components/portal/CensusPdfButtons';
+import { PassportCountdown } from '@/components/portal/PassportCountdown';
 import { censusChoices, censusSections, passportDaysLeft } from '@/components/portal/censusFields';
-import { censusStatusLabels, formatAmount, formatDate, formatMonth, opportunityTypeLabels } from '@/components/portal/labels';
+import { OpportunityBoard } from '@/components/community/OpportunityBoard';
+import { censusStatusLabels, formatAmount, formatDate, formatMonth } from '@/components/portal/labels';
 import { useToast } from '@/hooks/use-toast';
 import { fetchCurrentUser, logoutUser, getOpportunities, getDocuments, fetchNotifications, updateMyCensus, fetchMembershipSummary, markNotificationsRead, Opportunity, Document, Notification, MembershipSummary } from '@/api/api';
 import type { CensusData, User } from '@/types';
@@ -38,10 +37,9 @@ const roleLabels: Record<string, string> = { president: 'Président', admin: 'Ad
 export const UserPortalPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<Tab>(() => (window.location.hash === '#recensement' ? 'profile' : 'dashboard'));
+  const [activeTab, setActiveTab] = useState<Tab>(() => (window.location.hash === '#recensement' ? 'profile' : window.location.hash === '#opportunites' ? 'opportunities' : window.location.hash === '#cotisations' ? 'account' : 'dashboard'));
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
-  const [selectedOpp, setSelectedOpp] = useState<Opportunity | null>(null);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [membership, setMembership] = useState<MembershipSummary | null>(null);
   const [notificationsSeen, setNotificationsSeen] = useState(false);
@@ -271,11 +269,8 @@ export const UserPortalPage = () => {
             <StatCard label="Documents" value={documents.length} icon={FileText} tone="blue" onClick={() => setActiveTab('documents')} />
           </div>
 
-          <Panel className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center md:p-6">
-            <div className="flex h-28 w-full shrink-0 flex-col items-center justify-center rounded-xl bg-hero text-white sm:w-36">
-              <span className="font-heading text-4xl font-bold">{passport.daysLeft ?? '—'}</span>
-              <span className="text-sm text-white/80">{passport.daysLeft === 1 ? 'jour restant' : 'jours restants'}</span>
-            </div>
+          <Panel className="flex flex-col gap-5 p-5 md:flex-row md:items-center md:p-6">
+            {census?.passport_expiration_date && <PassportCountdown expiration={census.passport_expiration_date} className="w-full shrink-0 md:w-[22rem]" />}
             <div className="min-w-0 flex-1">
               <Pill tone={passport.tone}><CalendarClock className="h-3.5 w-3.5" /> Mon passeport</Pill>
               <h2 className="mt-2 text-xl md:text-2xl">{passport.title}</h2>
@@ -320,6 +315,13 @@ export const UserPortalPage = () => {
               <CensusPdfButtons census={census} />
             </div>
           </Panel>
+          {census.passport_expiration_date && (
+            <Panel className="p-5 md:p-6">
+              <h2 className="text-lg md:text-xl">Expiration du passeport</h2>
+              <p className="mb-4 mt-1 text-sm text-muted-foreground">{passport.advice}</p>
+              <PassportCountdown expiration={census.passport_expiration_date} className="max-w-xl" />
+            </Panel>
+          )}
           <CensusDetails census={census} />
         </div>
       ) : (
@@ -378,25 +380,7 @@ export const UserPortalPage = () => {
 
       {activeTab === 'opportunities' && (opportunities.length === 0 ? (
         <EmptyPanel icon={Briefcase} title="Aucune opportunité pour le moment" description="Les emplois, stages et bourses publiés par le bureau apparaîtront ici." />
-      ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {opportunities.map((opp) => (
-            <button key={opp.id} type="button" onClick={() => setSelectedOpp(opp)} className="card-hover flex flex-col rounded-xl bg-card p-5 text-left shadow-[var(--shadow-card)] md:p-6">
-              <span className="flex flex-wrap items-center justify-between gap-2">
-                <Pill>{opportunityTypeLabels[opp.opportunity_type] ?? opp.opportunity_type}</Pill>
-                {opp.deadline && <span className="text-sm text-muted-foreground">Jusqu’au {formatDate(opp.deadline)}</span>}
-              </span>
-              <span className="mt-4 font-heading text-xl font-bold text-foreground">{opp.title}</span>
-              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                {opp.company && <span className="flex items-center gap-1.5"><Building2 className="h-4 w-4 text-congo-blue" />{opp.company}</span>}
-                <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-congo-blue" />{opp.location || 'Chypre du Nord'}</span>
-              </span>
-              <span className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{opp.description}</span>
-              <span className="mt-4 text-sm font-semibold text-congo-blue">Voir les détails</span>
-            </button>
-          ))}
-        </div>
-      ))}
+      ) : <OpportunityBoard opportunities={opportunities} />)}
 
       {activeTab === 'account' && (!membership ? (
         <EmptyPanel icon={CreditCard} title="Cotisations indisponibles" description="Le suivi de vos cotisations n’a pas pu être chargé. Rechargez la page pour réessayer." />
@@ -445,19 +429,6 @@ export const UserPortalPage = () => {
         </Panel>
       ))}
 
-      <Dialog open={Boolean(selectedOpp)} onOpenChange={(open) => !open && setSelectedOpp(null)}>
-        {selectedOpp && (
-          <DialogContent className="max-h-[85vh] overflow-y-auto rounded-xl">
-            <DialogHeader className="text-left">
-              <Pill className="mb-2 self-start">{opportunityTypeLabels[selectedOpp.opportunity_type] ?? selectedOpp.opportunity_type}</Pill>
-              <DialogTitle className="text-2xl leading-tight">{selectedOpp.title}</DialogTitle>
-              <DialogDescription>{[selectedOpp.company, selectedOpp.location || 'Chypre du Nord'].filter(Boolean).join(', ')}{selectedOpp.deadline ? `. Jusqu’au ${formatDate(selectedOpp.deadline)}` : ''}</DialogDescription>
-            </DialogHeader>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/80">{selectedOpp.description}</p>
-            {selectedOpp.link && <Button variant="hero" className="w-full" onClick={() => window.open(selectedOpp.link!, '_blank')}>Postuler <ExternalLink className="h-4 w-4" /></Button>}
-          </DialogContent>
-        )}
-      </Dialog>
     </PortalShell>
   );
 };

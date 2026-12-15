@@ -34,9 +34,12 @@ export interface Article {
 
 export type Product = Article;
 
+export type BrandCategory = 'food' | 'fashion' | 'beauty' | 'services' | 'tech' | 'events' | 'other';
+
 export interface Brand {
   id: number;
   name: string;
+  category: BrandCategory;
   short_tagline: string;
   full_description: string;
   owner_position: string;
@@ -61,6 +64,7 @@ export interface GalleryImage {
   saves_count: number;
   uploaded_at: string;
   media_type?: 'image' | 'video';
+  poster_url?: string | null;
 }
 
 export interface GalleryHighlight {
@@ -70,6 +74,7 @@ export interface GalleryHighlight {
   cover_image: string;
   cover_image_url: string;
   images: GalleryImage[];
+  event_date?: string | null;
   created_at: string;
 }
 

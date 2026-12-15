@@ -15,7 +15,8 @@ import { isAxiosError } from 'axios';
 import { fetchCurrentUser } from '../api/api';
 import { CensusDetails } from '../components/portal/CensusDetails';
 import { CensusPdfButtons } from '../components/portal/CensusPdfButtons';
-import { censusSections, passportDaysLeft } from '../components/portal/censusFields';
+import { censusSections } from '../components/portal/censusFields';
+import { PassportCountdown } from '../components/portal/PassportCountdown';
 import { formatDate } from '../components/portal/labels';
 import type { CensusData, User as Account } from '../types';
 
@@ -325,7 +326,6 @@ const CensusPage = () => {
   };
 
   if (savedCensus) {
-    const daysLeft = passportDaysLeft(savedCensus.passport_expiration_date);
     return (
       <div className="min-h-screen bg-background px-4 py-10 md:py-16">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-4xl space-y-6">
@@ -336,10 +336,11 @@ const CensusPage = () => {
             <h1 className="text-2xl md:text-3xl">Merci, {savedCensus.first_name}. Votre recensement est enregistré.</h1>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">Téléchargez votre fiche maintenant pour la garder sur votre téléphone ou l’imprimer.</p>
             <CensusPdfButtons census={savedCensus} className="mt-6 justify-center" />
-            {savedCensus.passport_expiration_date && daysLeft !== null && (
-              <p className="mt-6 rounded-lg bg-accent/60 p-4 text-sm">
-                Votre passeport {daysLeft <= 0 ? 'a expiré' : 'expire'} le <strong>{formatDate(savedCensus.passport_expiration_date)}</strong>{daysLeft > 0 ? `, dans ${daysLeft} ${daysLeft === 1 ? 'jour' : 'jours'}` : ''}.
-              </p>
+            {savedCensus.passport_expiration_date && (
+              <div className="mx-auto mt-8 max-w-xl">
+                <p className="mb-3 text-sm">Expiration du passeport : <strong>{formatDate(savedCensus.passport_expiration_date)}</strong></p>
+                <PassportCountdown expiration={savedCensus.passport_expiration_date} />
+              </div>
             )}
             <div className="mt-6 border-t border-border pt-6">
               <p className="text-sm text-muted-foreground">{account ? 'Votre fiche est aussi dans votre espace membre.' : `Créez votre compte avec ${savedCensus.email} pour retrouver cette fiche et suivre vos cotisations.`}</p>

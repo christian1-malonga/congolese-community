@@ -1,107 +1,75 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { HiExternalLink } from 'react-icons/hi';
+import { ExternalLink, Handshake } from 'lucide-react';
+import { getMediaUrl, getPartners, type Partner } from '@/api/api';
 import { Button } from '@/components/ui/button';
-import { getPartners, getMediaUrl, Partner } from '@/api/api';
+import { ContactBand, PageIntro } from '@/components/community/PageIntro';
+import { initials } from '@/components/marketplace/shared';
 
-const PartnerCard = ({ partner }: { partner: Partner }) => {
-  const { t } = useTranslation();
-  const logoUrl = getMediaUrl(partner.logo_url || partner.logo);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className="bg-card rounded-2xl p-8 border border-border flex flex-col items-center text-center hover:shadow-lg transition-all"
-    >
-      <div className="w-32 h-32 rounded-full bg-muted flex items-center justify-center mb-6 overflow-hidden">
-        {logoUrl ? (
-          <img src={logoUrl} alt={partner.name} className="w-full h-full object-contain p-4" />
-        ) : (
-          <div className="text-4xl font-bold text-muted-foreground/20">{partner.name[0]}</div>
-        )}
-      </div>
-      <h3 className="text-xl font-bold font-heading mb-3">{partner.name}</h3>
-      <p className="text-sm text-congo-blue font-medium mb-4">{partner.partner_type}</p>
-      <p className="text-muted-foreground text-sm mb-6 flex-grow">
-        {partner.description}
-      </p>
-      {partner.website && (
-        <Button variant="ghost" className="text-congo-blue hover:text-congo-blue hover:bg-congo-blue/5">
-          <a href={partner.website} target="_blank" rel="noopener noreferrer" className="flex items-center">
-            {t('partners.visit_website')} <HiExternalLink className="ml-2" />
-          </a>
-        </Button>
-      )}
-    </motion.div>
-  );
-};
+const TONES = ['from-congo-blue to-sky-500', 'from-congo-red to-orange-500', 'from-emerald-600 to-teal-400', 'from-amber-500 to-congo-yellow', 'from-indigo-700 to-violet-500'];
 
 export const PartnersPage = () => {
   const { t } = useTranslation();
-  const [partners, setPartners] = useState<Partner[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [partners, setPartners] = useState<Partner[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const fetchPartners = async () => {
-      try {
-        const data = await getPartners();
-        setPartners(data);
-      } catch (err) {
-        console.error(err);
-        setError(t('partners.error'));
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPartners();
-  }, [t]);
+    getPartners().then(setPartners).catch(() => setFailed(true));
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
-      <section className="bg-hero py-20 lg:py-28">
-        <div className="section-container text-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
-            <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-              {t('partners.hero.title')}
-            </h1>
-            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
-              {t('partners.hero.description')}
-            </p>
-          </motion.div>
-        </div>
+      <PageIntro eyebrow={t('community_pages.partners.eyebrow')} title={t('community_pages.partners.title')} description={t('community_pages.partners.description')} />
+
+      <section className="section-container py-12 md:py-16">
+        {partners === null ? (
+          failed ? <p className="py-16 text-center text-muted-foreground">{t('community_pages.load_error')}</p> : (
+            <div className="grid gap-6 md:grid-cols-2">{[1, 2, 3, 4].map((item) => <div key={item} className="h-56 animate-pulse rounded-3xl bg-muted" />)}</div>
+          )
+        ) : partners.length === 0 ? (
+          <div className="rounded-3xl bg-card px-6 py-14 text-center shadow-[var(--shadow-card)]">
+            <Handshake className="mx-auto h-12 w-12 text-congo-blue/50" aria-hidden="true" />
+            <p className="mt-4 text-muted-foreground">{t('community_pages.partners.empty')}</p>
+          </div>
+        ) : (
+          <ul className="grid gap-6 md:grid-cols-2">
+            {partners.map((partner, index) => {
+              const logo = partner.logo_url || partner.logo;
+              return (
+                <li key={partner.id} className="flex min-w-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-xl sm:p-8">
+                  <div className="flex items-start gap-4">
+                    {logo ? (
+                      <img src={getMediaUrl(logo)} alt="" className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain p-1 ring-1 ring-border" />
+                    ) : (
+                      <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${TONES[index % TONES.length]} font-heading text-xl font-bold text-white`} aria-hidden="true">{initials(partner.name.replace(/^(les?|la|l')\s+/i, ''))}</span>
+                    )}
+                    <div className="min-w-0">
+                      <span className="inline-block rounded-full bg-congo-blue/10 px-3 py-1 text-xs font-bold text-congo-blue">{partner.partner_type}</span>
+                      <h2 className="mt-2 break-words text-xl leading-snug">{partner.name}</h2>
+                    </div>
+                  </div>
+                  {partner.description && <p className="mt-5 flex-1 leading-relaxed text-muted-foreground">{partner.description}</p>}
+                  {partner.website && (
+                    <a href={partner.website} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-bold text-congo-blue hover:underline">
+                      {partner.website.includes('instagram.com') ? t('community_pages.partners.instagram') : t('community_pages.partners.website')} <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
-      <section className="py-16 lg:py-24">
-        <div className="section-container">
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="bg-card rounded-2xl h-72 animate-pulse border border-border/50" />
-              ))}
-            </div>
-          ) : error ? (
-            <div className="text-center py-20">
-              <p className="text-red-500 mb-4">{error}</p>
-              <Button onClick={() => window.location.reload()}>{t('common.try_again')}</Button>
-            </div>
-          ) : partners.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {partners.map((partner) => (
-                <PartnerCard key={partner.id} partner={partner} />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-20">
-              <p className="text-muted-foreground">{t('partners.no_partners')}</p>
-            </div>
-          )}
-        </div>
-      </section>
+      <ContactBand
+        icon={<Handshake className="h-8 w-8" />}
+        title={t('community_pages.partners.cta_title')}
+        text={t('community_pages.partners.cta_text')}
+        action={<Button asChild variant="hero" size="lg"><Link to="/contact">{t('community_pages.contact_committee')}</Link></Button>}
+      />
     </div>
   );
 };
+
+export default PartnersPage;

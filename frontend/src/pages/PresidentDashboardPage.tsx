@@ -6,6 +6,7 @@ import {
   Briefcase,
   Building2,
   CalendarClock,
+  CalendarDays,
   CheckCircle,
   CreditCard,
   Database,
@@ -13,11 +14,13 @@ import {
   LayoutDashboard,
   Mail,
   MapPin,
+  Newspaper,
   Phone,
   Search,
   Send,
   Settings2,
   Shield,
+  Store,
   Trash2,
   UserCheck,
   Users,
@@ -32,8 +35,12 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import DatabaseExplorer from '@/components/presidency/DatabaseExplorer';
 import AdminSite from '@/components/presidency/AdminSite';
+import { BusinessManager } from '@/components/presidency/BusinessManager';
 import { CommitteeManager } from '@/components/presidency/CommitteeManager';
 import { DuesManager } from '@/components/presidency/DuesManager';
+import { MyDuesCard } from '@/components/presidency/TreasuryPanel';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { EventsManager, NewsManager } from '@/components/presidency/PublicationsManager';
 import { PortalShell, type PortalNavGroup } from '@/components/portal/PortalShell';
 import { EmptyPanel, IconTile, Panel, PanelTitle, Pill, PortalGate, QuickCard, StatCard } from '@/components/portal/PortalUI';
 import { censusStatusLabels, formatDate, opportunityTypeLabels } from '@/components/portal/labels';
@@ -44,6 +51,7 @@ import {
   fetchPendingAccounts,
   approveAccount,
   assignPresident,
+  removePresident,
   fetchMandates,
   fetchPassportAlerts,
   fetchAdminCensusData,
@@ -62,7 +70,7 @@ import {
 } from '@/api/api';
 import type { CensusData, Mandate, PassportAlert, User } from '@/types';
 
-type Tab = 'pending' | 'committee' | 'opportunities' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'database' | 'admin';
+type Tab = 'pending' | 'committee' | 'opportunities' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'events' | 'news' | 'business' | 'database' | 'admin';
 
 export const PresidentDashboardPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -80,6 +88,8 @@ export const PresidentDashboardPage = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [notificationsSeen, setNotificationsSeen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [confirmDesignation, setConfirmDesignation] = useState<CensusData | null>(null);
+  const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [editingOpportunityId, setEditingOpportunityId] = useState<number | null>(null);
   const [opportunityDraft, setOpportunityDraft] = useState<Partial<Opportunity>>({
     title: '', company: '', location: '', description: '', opportunity_type: 'job', link: '', deadline: null, is_active: true,
@@ -143,10 +153,20 @@ export const PresidentDashboardPage = () => {
   const handleDesignatePresident = async (censusId: number) => {
     try {
       await assignPresident({ census_id: censusId });
-      toast({ title: 'Nouveau Président Désigné', description: 'Le rôle de Président a été attribué avec succès.' });
+      toast({ title: 'Nouveau président nommé', description: 'L’ancien président redevient membre et perd l’accès à cet espace.' });
       loadData();
     } catch (e) {
       toast({ title: 'Erreur', description: 'Seul un administrateur système peut nommer le président.', variant: 'destructive' });
+    }
+  };
+
+  const handleRemovePresident = async () => {
+    try {
+      const response = await removePresident();
+      toast({ title: 'Rôle de président retiré', description: response.message });
+      loadData();
+    } catch {
+      toast({ title: 'Erreur', description: 'Le rôle n’a pas pu être retiré.', variant: 'destructive' });
     }
   };
 
@@ -247,6 +267,11 @@ export const PresidentDashboardPage = () => {
       { id: 'committee', label: 'Comités et mandats', icon: Shield },
       { id: 'opportunities', label: 'Opportunités', icon: Briefcase },
     ] },
+    { title: 'Contenu du site', items: [
+      { id: 'events', label: 'Événements', icon: CalendarDays },
+      { id: 'news', label: 'Actualités', icon: Newspaper },
+      { id: 'business', label: 'Business', icon: Store },
+    ] },
     { title: 'Système', items: [
       { id: 'admin', label: 'Administration', icon: Settings2 },
       { id: 'database', label: 'Base de données', icon: Database },
@@ -262,6 +287,9 @@ export const PresidentDashboardPage = () => {
     alumni: { title: 'Anciens membres', description: 'Celles et ceux qui ont construit la communauté avant nous.' },
     committee: { title: 'Comités et mandats', description: 'Choisissez un mandat pour voir et gérer uniquement son comité.' },
     opportunities: { title: 'Opportunités', description: 'Publiez les emplois, stages, bourses et projets réservés aux membres approuvés.' },
+    events: { title: 'Événements', description: 'Annoncez les activités de la communauté et suivez les inscriptions.' },
+    news: { title: 'Actualités', description: 'Publiez les nouvelles qui apparaissent sur le site.' },
+    business: { title: 'Business', description: 'Présentez les marques de la communauté et leurs articles.' },
     admin: { title: 'Administration du site', description: 'Toutes les tables du site, avec leurs filtres, actions, formulaires et historique.' },
     database: { title: 'Base de données', description: 'Les tables installées dans Django et les commandes autorisées.' },
   };
@@ -298,6 +326,8 @@ export const PresidentDashboardPage = () => {
             <StatCard label="Passeports à surveiller" value={passportAlerts.length} icon={AlertTriangle} tone="red" onClick={() => setActiveTab('passports')} />
             <StatCard label="Opportunités en ligne" value={opportunities.length} icon={Briefcase} tone="blue" onClick={() => setActiveTab('opportunities')} />
           </div>
+
+          {currentUser.role === 'president' && <MyDuesCard />}
 
           <Panel className="overflow-hidden">
             <PanelTitle
@@ -341,7 +371,10 @@ export const PresidentDashboardPage = () => {
               <QuickCard title="Opportunités" description="Publier un emploi, un stage ou une bourse." icon={Briefcase} tone="red" onClick={() => setActiveTab('opportunities')} />
               <QuickCard title="Recensement" description="Retrouver la fiche et les contacts d’un membre." icon={Users} tone="blue" onClick={() => setActiveTab('census')} />
               <QuickCard title="Passeports" description="Envoyer un rappel avant l’expiration." icon={CalendarClock} tone="yellow" onClick={() => setActiveTab('passports')} />
-              <QuickCard title="Administration" description="Gérer les actualités, la galerie et tout le contenu." icon={Settings2} tone="red" onClick={() => setActiveTab('admin')} />
+              <QuickCard title="Événements" description="Annoncer une activité et voir les inscrits." icon={CalendarDays} tone="red" onClick={() => setActiveTab('events')} />
+              <QuickCard title="Actualités" description="Publier une annonce ou une nouvelle." icon={Newspaper} tone="blue" onClick={() => setActiveTab('news')} />
+              <QuickCard title="Business" description="Ajouter une marque et ses articles." icon={Store} tone="yellow" onClick={() => setActiveTab('business')} />
+              <QuickCard title="Administration" description="Gérer la galerie et tout le reste du contenu." icon={Settings2} tone="red" onClick={() => setActiveTab('admin')} />
             </div>
           </div>
         </div>
@@ -365,6 +398,9 @@ export const PresidentDashboardPage = () => {
       ))}
 
       {activeTab === 'payments' && <DuesManager />}
+      {activeTab === 'events' && <EventsManager />}
+      {activeTab === 'news' && <NewsManager />}
+      {activeTab === 'business' && <BusinessManager />}
       {activeTab === 'committee' && <CommitteeManager mandates={mandates} members={committeeMembers} onChanged={loadData} />}
 
       {activeTab === 'opportunities' && (
@@ -431,7 +467,7 @@ export const PresidentDashboardPage = () => {
               <li key={c.id} className="flex flex-col gap-4 px-5 py-5 transition-colors hover:bg-accent/50 md:flex-row md:items-center md:px-6">
                 <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-sm font-bold text-primary-foreground sm:flex">{c.first_name[0]}{c.last_name[0]}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2"><h3 className="text-base">{c.first_name} {c.last_name} {c.post_name || ''}</h3><Pill tone={c.status === 'student' ? 'blue' : 'yellow'}>{censusStatusLabels[c.status] ?? c.status}</Pill></div>
+                  <div className="flex flex-wrap items-center gap-2"><h3 className="text-base">{c.first_name} {c.last_name} {c.post_name || ''}</h3><Pill tone={c.status === 'student' ? 'blue' : 'yellow'}>{censusStatusLabels[c.status] ?? c.status}</Pill>{c.president_designated_at && <Pill tone="yellow"><Award className="mr-1 inline h-3.5 w-3.5" />Président</Pill>}</div>
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
                     <span className="flex min-w-0 items-center gap-1.5"><Mail className="h-4 w-4 shrink-0 text-congo-blue" /><span className="break-all">{c.email}</span></span>
                     {c.phone_number && <span className="flex items-center gap-1.5"><Phone className="h-4 w-4 text-congo-blue" />{c.phone_number}</span>}
@@ -439,7 +475,9 @@ export const PresidentDashboardPage = () => {
                     <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 shrink-0 text-congo-blue" />Passeport {c.passport_number || 'non renseigné'}{c.passport_expiration_date ? `, expire le ${formatDate(c.passport_expiration_date)}` : ''}</span>
                   </div>
                 </div>
-                {isSystemAdmin && <Button variant="outline" size="sm" className="self-start md:self-center" onClick={() => handleDesignatePresident(c.id!)}><Award className="h-3.5 w-3.5" /> Nommer président</Button>}
+                {isSystemAdmin && (c.president_designated_at
+                  ? <Button variant="outline" size="sm" className="self-start text-congo-red hover:text-congo-red md:self-center" onClick={() => setConfirmRemoval(true)}><XCircle className="h-3.5 w-3.5" /> Retirer le rôle</Button>
+                  : <Button variant="outline" size="sm" className="self-start md:self-center" onClick={() => setConfirmDesignation(c)}><Award className="h-3.5 w-3.5" /> Nommer président</Button>)}
               </li>
             ))}
             {filteredCensus.length === 0 && <li className="px-6 py-12 text-center text-sm text-muted-foreground">{search ? `Aucun membre ne correspond à « ${searchTerm} ».` : 'Aucun membre recensé pour le moment.'}</li>}
@@ -488,6 +526,35 @@ export const PresidentDashboardPage = () => {
 
       {activeTab === 'database' && <DatabaseExplorer />}
       {activeTab === 'admin' && <AdminSite />}
+      <AlertDialog open={Boolean(confirmDesignation)} onOpenChange={(open) => !open && setConfirmDesignation(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Nommer {confirmDesignation?.first_name} {confirmDesignation?.last_name} président ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette personne aura accès à l’espace de la présidence, avec tout l’historique : cotisations, recensement, documents et publications. Le président actuel redevient simple membre et il est déconnecté de cet espace. Si la personne n’a pas encore de compte, elle devra le créer avec l’e-mail de son recensement.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (confirmDesignation?.id) void handleDesignatePresident(confirmDesignation.id); setConfirmDesignation(null); }}>Nommer président</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmRemoval} onOpenChange={setConfirmRemoval}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Retirer le rôle de président ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Le président redevient simple membre et il est déconnecté de cet espace. Rien n’est effacé : l’historique reste pour le prochain président. La communauté n’aura pas de président tant que vous n’en nommez pas un nouveau.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction className="bg-congo-red hover:bg-congo-red/90" onClick={() => { void handleRemovePresident(); setConfirmRemoval(false); }}>Retirer le rôle</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PortalShell>
   );
 };

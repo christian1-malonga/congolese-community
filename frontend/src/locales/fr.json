@@ -50,7 +50,6 @@
     "login_history": "Historique de connexion",
     "copyright": "© {{year}} Communauté Congolaise de Near East University. Tous droits réservés.",
     "privacy_policy": "Politique de confidentialité",
-    "terms_and_conditions": "Conditions générales",
     "logo_alt": "Logo NEUCA",
     "university_name": "Near East University"
   },
@@ -158,22 +157,16 @@
       "contact_us": "Contactez-nous"
     },
     "events_section": {
-      "badge": "À la une",
       "title": "Événements & Actualités",
       "description": "Restez informé des événements et actualités de notre communauté.",
-      "tab_all": "Tout",
-      "tab_events": "Événements",
-      "tab_actualities": "Actualités",
-      "empty_title": "Rien de nouveau pour l'instant",
-      "empty_desc": "De nouveaux événements et actualités seront publiés bientôt.",
       "view_all_events": "Voir tous les événements",
       "view_all_news": "Voir toutes les actualités",
-      "featured_event": "Événement à la une",
-      "latest_news": "Dernières actualités",
-      "event_details": "Détails de l'événement",
-      "read_article": "Lire l'article",
-      "explore_more": "Explorez plus d'événements sur notre page complète.",
-      "category_actuality": "Actualité"
+      "events": "Événements",
+      "news": "Actualités",
+      "see_all": "Tout voir",
+      "past": "Passé",
+      "empty_events": "Aucun événement pour le moment.",
+      "empty_news": "Aucune actualité pour le moment."
     },
     "faculty_departments_page": {
       "not_found_title": "Faculté ou département introuvable",
@@ -278,6 +271,16 @@
     "contact": "Contact"
   },
   "events": {
+    "upcoming": "À venir",
+    "past": "Événements passés",
+    "see": "Voir l’événement",
+    "categories": {
+      "cultural": "Culture",
+      "academic": "Études",
+      "social": "Social",
+      "sports": "Sport",
+      "other": "Autre"
+    },
     "hero": {
       "title": "Événements",
       "description": "Découvrez les événements organisés par notre communauté."
@@ -287,6 +290,7 @@
     "check_back": "Revenez bientôt pour découvrir les nouveaux événements de la communauté."
   },
   "news": {
+    "read": "Lire l’actualité",
     "hero": {
       "title": "Actualités",
       "description": "Restez informé des dernières actualités de notre communauté."
@@ -294,27 +298,6 @@
     "error": "Impossible de charger les actualités pour le moment.",
     "no_news": "Aucun article de presse pour le moment",
     "check_back": "Revenez bientôt pour les dernières mises à jour."
-  },
-  "documents": {
-    "hero": {
-      "title": "Documents",
-      "description": "Accédez aux documents officiels de la Communauté Congolaise."
-    },
-    "error": "Impossible de charger les documents pour le moment.",
-    "no_documents": "Aucun document disponible",
-    "no_matches": "Aucun document ne correspond à votre recherche.",
-    "check_back": "Revenez bientôt pour de nouveaux documents.",
-    "search": "Rechercher des documents...",
-    "download": "Télécharger",
-    "fallback_description": "Document officiel de la communauté.",
-    "categories": {
-      "constitution": "Constitution",
-      "regulations": "Règlements",
-      "minutes": "Procès-verbaux",
-      "letters": "Lettres",
-      "notices": "Avis",
-      "other": "Autre"
-    }
   },
   "opportunities": {
     "hero": {
@@ -380,6 +363,7 @@
     "map_title": "Carte de localisation"
   },
   "gallery": {
+    "videos": "vidéos",
     "hero": {
       "title": "Galerie communautaire",
       "description": "Capturer l’âme de notre communauté à travers des moments intemporels et des célébrations partagées."
@@ -393,6 +377,11 @@
     "share_text": "Découvrez ce souvenir de la Communauté Congolaise !",
     "copy_title": "Instagram",
     "copy_desc": "Lien copié dans le presse-papiers !",
+    "video_alt": "Vidéo de l'album",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "videos_one": "{{count}} vidéo",
+    "videos_other": "{{count}} vidéos",
     "photo_alt": "Photo à la une"
   },
   "faq": {
@@ -402,383 +391,6 @@
     },
     "error": "Impossible de charger la FAQ pour le moment.",
     "empty": "Aucune question fréquemment posée disponible pour le moment."
-  },
-  "services": {
-    "hero": {
-      "title": "Services d'assistance et d'orientation aux étudiants",
-      "description": "Guides pratiques et procédures pour faciliter votre parcours académique"
-    },
-    "overview": {
-      "title": "Nos services d'assistance et d'orientation",
-      "description": "Sélectionnez un service pour voir les détails et les étapes à suivre"
-    },
-    "steps_title": "Procédure étape par étape",
-    "checklist_title": "Liste de contrôle et fichiers",
-    "required": "Obligatoire",
-    "no_docs": "Référez-vous aux étapes pour les liens de documents intégrés.",
-    "mandatory_note": "Indique les éléments obligatoires. Assurez-vous d'avoir les originaux et les copies le cas échéant.",
-    "important_notes": "Notes importantes",
-    "print": "Imprimer cette page",
-    "contact_cta": {
-      "title": "Besoin d'aide ?",
-      "description": "Notre équipe est disponible pour répondre à vos questions et vous accompagner dans vos démarches.",
-      "contact_us": "Contactez-nous"
-    },
-    "shuttle": {
-      "title": "Itinéraires, arrêts et horaires",
-      "description": "Sélectionnez une région pour voir les détails du service de navettes de la Near East University (NEU).",
-      "timetable": "Horaires",
-      "weekdays": "Semaine",
-      "saturday": "Samedi",
-      "sunday": "Dimanche",
-      "campus_to_city": "Campus -> Ville",
-      "city_to_campus": "Ville -> Campus",
-      "no_timetable": "Consultez l’application officielle de la Near East University (NEU) pour les mises à jour en temps réel.",
-      "nicosia": {
-        "title": "NAVETTE DE LA RÉGION DE NICOSIA (LEFKOŞA)",
-        "type": "Circulaire",
-        "stops": [
-          "NEU Campus Main Station (8th Dormitory)",
-          "Near East Bank",
-          "Honda Stop",
-          "Çangar Stop",
-          "Kaymaklı Old Cemetery Stop",
-          "Terminal Stop",
-          "Girne Kapısı Stop",
-          "Kumsal Park Stop",
-          "Ministry of Health Stop",
-          "Tepehome Stop",
-          "Lefkoşa Hospital",
-          "Fuar Stop",
-          "NEU Faculty of Law Stop",
-          "NEU Campus Main Station"
-        ],
-        "weekday": "06:45, 07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15",
-        "saturday": "06:45, 07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15, 19:15, 20:15, 22:15",
-        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
-      },
-      "kizilbas": {
-        "title": "NAVETTE DE LA RÉGION DE KIZILBAŞ",
-        "type": "Circulaire",
-        "stops": [
-          "NEU Campus Main Station",
-          "Near East Bank",
-          "Hamitköy Primary School",
-          "Aydem Market",
-          "Cadde Mutfak",
-          "Ayşe Muhtar",
-          "Atatürk Teachers Academy",
-          "Municipality Market",
-          "Campaign Market",
-          "Domuzcular Burnu",
-          "Devpa",
-          "NEU Faculty of Law Stop",
-          "NEU Campus Main Station"
-        ],
-        "weekday": "07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15",
-        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15",
-        "sunday": ""
-      },
-      "lefkosa_gonyeli": {
-        "title": "LEFKOŞA – GÖNYELİ",
-        "type": null,
-        "stops": [
-          "NEU Campus Main Station",
-          "Near East Bank",
-          "Gönyeli Stadium Front",
-          "Livera",
-          "Yalçın Park",
-          "Asker",
-          "Büyük Kiler",
-          "Deniz Stationery",
-          "Little Kiler",
-          "NEU Faculty of Law Stop",
-          "NEU Campus Main Station"
-        ],
-        "weekday": "06:45, 07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15",
-        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15, 19:15, 20:15, 22:15",
-        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
-      },
-      "lefkosa_yenikent_gonyeli": {
-        "title": "LEFKOŞA – YENİKENT / GÖNYELİ",
-        "type": null,
-        "stops": [
-          "NEU Campus Main Station",
-          "Near East Bank",
-          "Overpass Stop",
-          "Arda Market",
-          "Sarı Taşlar",
-          "İr-Mar Market",
-          "Talihsiz Market",
-          "Ersoy Apartments",
-          "NEU Faculty of Law Stop",
-          "NEU Campus Main Station"
-        ],
-        "weekday": "07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15, 20:15, 22:15",
-        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15, 19:15, 20:15, 22:15",
-        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
-      },
-      "lefkosa_yenikent": {
-        "title": "LEFKOŞA – YENİKENT",
-        "type": null,
-        "stops": [
-          "NEU Campus Main Station",
-          "Near East Bank",
-          "Demir Market",
-          "Yeniyüzyıl School",
-          "Metehan Roundabout",
-          "Belça",
-          "Little Kiler",
-          "Arçelik",
-          "Gönyeli Municipality",
-          "Skylap",
-          "NEU Faculty of Law Stop",
-          "NEU Campus Main Station"
-        ],
-        "weekday": "07:15, 08:15, 09:15, 10:15, 11:15, 12:15, 13:15, 14:15, 15:15, 16:15, 17:15, 18:15, 19:15, 20:15, 22:15",
-        "saturday": "07:15, 08:15, 10:15, 12:15, 14:15, 17:15, 18:15",
-        "sunday": "10:00, 12:00, 14:00, 16:00, 18:00"
-      },
-      "kyrenia": {
-        "title": "NEU CAMPUS – KYRENIA (GİRNE)",
-        "type": null,
-        "stops": [
-          "NEU Campus Main Station",
-          "Yılsay Lastikçi / Boğaz",
-          "Girne Oto Galeri",
-          "Göçmen Börekçi",
-          "Dr. Suat Günsel University of Kyrenia",
-          "Grand Pasha Hotel",
-          "Kar Market",
-          "Barış Parkı"
-        ],
-        "weekday": "07:00, 08:00, 10:00, 13:30, 15:30, 18:00",
-        "saturday": "",
-        "sunday": "",
-        "c_to_city": "07:30, 11:00, 13:00, 14:30, 17:00, 19:00"
-      },
-      "guzelyurt": {
-        "title": "NEU CAMPUS – GÜZELYURT",
-        "type": null,
-        "stops": [
-          "NEU Campus Main Station",
-          "Güzelyurt Terminal"
-        ],
-        "weekday": "08:00, 14:00, 18:00",
-        "saturday": "",
-        "sunday": "",
-        "city_to_campus": "07:00"
-      },
-      "famagusta": {
-        "title": "NEU CAMPUS – FAMAGUSTA (GAZİMAĞUSA)",
-        "type": null,
-        "stops": [
-          "NEU Campus Main Station",
-          "Famagusta Terminal"
-        ],
-        "weekday": "14:00, 18:00",
-        "saturday": "",
-        "sunday": "",
-        "city_to_campus": "07:00, 11:00"
-      }
-    },
-    "adakart": {
-      "title": "Inscription Adakart",
-      "description": "Procédure d'inscription Adakart (Compte étudiant – Near East University)",
-      "steps": {
-        "1": {
-          "title": "Étape 1 : Télécharger l'application",
-          "points": [
-            "Rendez-vous sur Play Store ou App Store.",
-            "Recherchez Adakart et installez l'application."
-          ]
-        },
-        "2": {
-          "title": "Étape 2 : Créer un compte Adakart standard",
-          "points": [
-            "Ouvrez l'application.",
-            "Cliquez sur “Agree and Start”.",
-            "Lisez les instructions ou cliquez sur “Skip”.",
-            "Saisissez un numéro de téléphone ou une adresse e-mail.",
-            "Recevez le code de vérification à 4 chiffres (SMS ou e-mail).",
-            "Saisissez le code reçu.",
-            "Créez un code PIN."
-          ]
-        },
-        "3": {
-          "title": "Étape 3 : Vérification du statut étudiant",
-          "points": [
-            "Rendez-vous dans le Menu.",
-            "Cliquez sur “Verify Student Registration”.",
-            "Sélectionnez Near East University.",
-            "Saisissez le numéro étudiant.",
-            "Confirmez.",
-            "Choisissez le mode de réception du code (e-mail ou téléphone).",
-            "Saisissez le code à 6 chiffres reçu."
-          ]
-        },
-        "4": {
-          "title": "Étape 4 : Activation de la carte Adakart étudiante",
-          "points": [
-            "Après confirmation, la carte Adakart étudiante est automatiquement activée."
-          ]
-        },
-        "5": {
-          "title": "Étape 5 : Utilisation de l'application",
-          "points": [
-            "Pour afficher le QR Code, cliquez sur le bouton central.",
-            "Pour consulter les itinéraires et positions des bus, cliquez sur “Routes”."
-          ]
-        },
-        "6": {
-          "title": "Étape 6 : Problèmes possibles",
-          "points": [
-            "Si l'inscription échoue :",
-            "vérifiez le numéro étudiant,",
-            "ou rendez-vous au Bureau International si le système universitaire est verrouillé."
-          ]
-        }
-      },
-      "notes": []
-    },
-    "residence": {
-      "title": "PROCÉDURE DE PERMIS DE SÉJOUR (İKAMET) – ÉTUDIANTS NEU",
-      "description": "Guides et procédures pratiques pour faciliter votre parcours académique",
-      "steps": {
-        "1": {
-          "title": "Étape 1 : Inscription à Near East University",
-          "points": [
-            "Finalisez votre inscription académique à Near East University",
-            "Déposez tous vos documents au Bureau International",
-            "Obtenez votre statut étudiant officiel",
-            "IMPORTANT : Sans inscription universitaire valide, aucune demande de permis n'est possible."
-          ]
-        },
-        "2": {
-          "title": "Étape 2 : Période accordée par l'immigration",
-          "points": [
-            "Le service de l'immigration accorde entre 30 et 90 jours aux nouveaux étudiants",
-            "En général : 60 à 90 jours",
-            "Certains reçoivent 30 jours, d'autres 60 ou 90, cela dépend du cas",
-            "IMPORTANT : Durant cette période, vous devez absolument initier et finaliser la procédure de permis de séjour."
-          ]
-        },
-        "3": {
-          "title": "Étape 3 : Demande en ligne de permis de séjour",
-          "points": [
-            "Cliquez sur le lien officiel du permis de séjour : https://permissions.gov.ct.tr/login",
-            "Choisissez Sign Up",
-            "Remplissez toutes les informations demandées (passeport, adresse, université, etc.)",
-            "Créez votre compte et connectez-vous",
-            "Une fois connecté : sélectionnez “Student Residence Permit” (Permis de séjour étudiant).",
-            "À cette étape, votre demande sera d'environ 40 %."
-          ]
-        },
-        "4": {
-          "title": "Étape 4 : Paiement des examens médicaux",
-          "points": [
-            "Vous devez payer les frais des examens médicaux",
-            "Le montant varie selon le service de l'immigration",
-            "Après paiement : le système indique l'hôpital où passer les examens",
-            "En général, c'est l'hôpital de Near East University"
-          ]
-        },
-        "5": {
-          "title": "Étape 5 : Examens médicaux obligatoires",
-          "points": [
-            "À l'hôpital, vous devez obligatoirement passer deux examens : le bilan sanguin et la radiographie",
-            "IMPORTANT : Si vous ne faites qu'un seul examen, vos résultats ne seront pas validés. Les deux sont obligatoires."
-          ]
-        },
-        "6": {
-          "title": "Étape 6 : Attente des résultats médicaux",
-          "points": [
-            "Après les examens, vous devez attendre",
-            "Une fois les résultats disponibles et validés : votre dossier passe de 40 % à 60 %"
-          ]
-        },
-        "7": {
-          "title": "Étape 7 : Paiement de la taxe du permis de séjour",
-          "points": [
-            "Vous devez ensuite payer la taxe finale du permis",
-            "Le montant varie à nouveau selon le service de l'immigration",
-            "Après paiement de cette taxe : votre dossier passe automatiquement à 100 % et votre demande de permis est complète"
-          ]
-        },
-        "8": {
-          "title": "Étape 8 : En cas de problèmes (60 %, 80 %, blocage…)",
-          "points": [
-            "Il peut arriver que : le dossier reste à 60 % ou 80 % ou que le système soit bloqué ou qu'un document manque ou ne soit pas validé",
-            "Dans ce cas : rendez-vous directement au Bureau International de Near East University",
-            "Ils vérifieront votre dossier et vous expliqueront exactement ce qui manque ou corrigera le problème"
-          ]
-        },
-        "9": {
-          "title": "RÉSUMÉ RAPIDE DES POURCENTAGES",
-          "points": [
-            "40 % : Demande en ligne complétée",
-            "60 % : Examens médicaux effectués et validés",
-            "100 % : Taxe du permis payée → dossier complété"
-          ]
-        }
-      },
-      "notes": [
-        "Conseil important : Ne tardez pas. Commencez la procédure dès votre inscription à l'université pour éviter tout problème avec l'immigration."
-      ]
-    },
-    "passport": {
-      "title": "Guide pratique : obtenir son passeport congolais",
-      "description": "Procédure en trois étapes, du NIF au paiement, suivie des consignes pour la capture biométrique.",
-      "steps": {
-        "1": {
-          "title": "Étape 1 : Obtenir le NIF (Numéro d'Impôt Fiscal)",
-          "points": [
-            "Lisez attentivement les informations, comprenez les questions posées et remplissez correctement toutes les rubriques du formulaire en ligne : https://e-nif.dgirdc.cd/.",
-            "Après la soumission, vous recevrez un accusé de réception vous invitant à patienter environ 24 heures pour l'obtention du NIF.",
-            "Si vous ne recevez pas votre NIF après ce délai, recherchez directement votre numéro sur https://e-nif.dgirdc.cd/recherche-nif.",
-            "ATTENTION : n'utilisez pas une adresse e-mail déjà utilisée pour cette même procédure, par vous-même ou par une autre personne. Selon la charge du système, le NIF peut parfois être obtenu après seulement 3 à 5 heures."
-          ]
-        },
-        "2": {
-          "title": "Étape 2 : Remplir le formulaire de demande de passeport",
-          "points": [
-            "Après l'obtention du NIF, remplissez le formulaire officiel sur https://passeport.gouv.cd/.",
-            "Le formulaire comporte 8 pages et n'est accessible qu'après l'obtention du NIF.",
-            "Les informations renseignées figureront sur votre passeport.",
-            "Après la soumission, vous recevrez un accusé de réception et les instructions pour récupérer le PDF de votre demande.",
-            "Le PDF comporte 3 pages et porte le titre « Demande de E-Passeport ». Il reprend les informations saisies dans le formulaire de 8 pages.",
-            "ATTENTION : avant de soumettre le formulaire, vérifiez minutieusement vos noms, prénoms, dates, lieux de naissance et toutes les autres informations. Toute erreur risque de se retrouver sur votre document de voyage."
-          ]
-        },
-        "3": {
-          "title": "Étape 3 : Payer les frais de passeport",
-          "points": [
-            "Le paiement peut être effectué en ligne via Equity Bank.",
-            "Vous pouvez également payer directement dans une agence Equity Bank, par vous-même ou par l'intermédiaire d'une autre personne.",
-            "Pour le paiement en ligne, lisez les instructions figurant dans le PDF de 3 pages « Demande de E-Passeport », notamment sur la première page.",
-            "ATTENTION : après le paiement, vous obtiendrez un reçu de paiement. Conservez-le précieusement, car il devra être présenté lors de la capture biométrique."
-          ]
-        },
-        "4": {
-          "title": "Capture biométrique : documents à présenter",
-          "points": [
-            "ATTENTION : après avoir accompli les trois étapes précédentes, présentez-vous au centre de capture biométrique avec les trois éléments suivants : le document PDF de 3 pages intitulé « Demande de E-Passeport », votre preuve de paiement et votre passeport actuel ou sa photocopie."
-          ]
-        }
-      },
-      "documents": [
-        "Document PDF de 3 pages intitulé « Demande de E-Passeport »",
-        "Reçu ou preuve de paiement Equity Bank",
-        "Passeport actuel ou photocopie"
-      ],
-      "notes": [
-        "Pour toute information complémentaire concernant la procédure, contactez la Communauté congolaise."
-      ]
-    },
-    "campus_shuttle": {
-      "title": "Navettes de la Near East University (NEU)",
-      "description": "Service de transport entre le campus de la Near East University (NEU) et les principales zones résidentielles et urbaines."
-    }
   },
   "rdc_timeline": {
     "hero": {
@@ -1023,7 +635,65 @@
     "the_collection": "La collection",
     "selected_articles": "Articles sélectionnés",
     "product_details": "Détails du produit",
-    "inquire_whatsapp": "Demander via WhatsApp"
+    "inquire_whatsapp": "Demander via WhatsApp",
+    "article_count_one": "{{count}} article",
+    "article_count_many": "{{count}} articles",
+    "article_count_other": "{{count}} articles",
+    "discover": "Découvrir",
+    "page": {
+      "eyebrow": "Communauté congolaise de Near East University",
+      "title": "Les business de la communauté",
+      "intro": "Cuisine, mode, beauté, services… Des membres de la communauté congolaise de Near East University (NEUCA) vendent leurs produits et leurs services. Vous les contactez directement sur WhatsApp, sans intermédiaire.",
+      "browse": "Voir les business",
+      "join": "Faire connaître mon business",
+      "stats_brands_one": "{{count}} business",
+      "stats_brands_other": "{{count}} business",
+      "stats_categories_one": "{{count}} catégorie",
+      "stats_categories_other": "{{count}} catégories",
+      "how_title": "Comment ça marche ?",
+      "step1_title": "Choisissez un business",
+      "step1_text": "Parcourez les business par catégorie ou cherchez un produit.",
+      "step2_title": "Regardez les articles",
+      "step2_text": "Chaque article a sa photo, son prix et sa description.",
+      "step3_title": "Écrivez au vendeur",
+      "step3_text": "Un clic ouvre WhatsApp avec un message déjà prêt. Vous vous mettez d'accord directement avec le vendeur.",
+      "list_title": "Tous les business",
+      "search": "Chercher un business ou un article…",
+      "filter_label": "Filtrer par catégorie",
+      "all": "Tous",
+      "results_one": "{{count}} business affiché",
+      "results_other": "{{count}} business affichés",
+      "none_title": "Aucun business pour le moment",
+      "none_text": "Les premiers business de la communauté arrivent bientôt.",
+      "no_match": "Aucun business ne correspond à votre recherche.",
+      "clear": "Tout afficher",
+      "cta_title": "Vous avez un business ?",
+      "cta_text": "Vous êtes membre de la communauté congolaise de Near East University et vous vendez un produit ou un service ? Contactez le comité pour l'ajouter à cette page.",
+      "cta_button": "Contacter le comité",
+      "visit": "Voir"
+    },
+    "detail": {
+      "direct_note": "Vous parlez directement au vendeur : la communauté n'intervient ni dans la vente ni dans le paiement.",
+      "message": "Bonjour, j'ai vu votre business « {{name}} » sur le site de la communauté congolaise de Near East University.",
+      "article_message": "Bonjour, je suis intéressé(e) par « {{article}} » ({{price}}), vu sur le site de la communauté congolaise de Near East University.",
+      "see_article": "Voir l'article",
+      "no_articles": "Ce business n'a pas encore ajouté d'articles. Écrivez-lui sur WhatsApp pour connaître ses offres.",
+      "no_description": "Écrivez au vendeur pour en savoir plus sur cet article.",
+      "read_more": "Lire la suite",
+      "read_less": "Réduire",
+      "others": "Autres business",
+      "see_all": "Voir tous les business",
+      "order": "Commander sur WhatsApp"
+    },
+    "categories": {
+      "food": "Cuisine et traiteur",
+      "fashion": "Mode et accessoires",
+      "beauty": "Beauté et coiffure",
+      "services": "Services",
+      "tech": "Technologie",
+      "events": "Événements et photo",
+      "other": "Autres"
+    }
   },
   "partners": {
     "hero": {
@@ -1061,24 +731,354 @@
     "open": "Ouvrir le chat Nika",
     "close": "Fermer le chat",
     "send": "Envoyer le message",
-    "typing": "En train d’écrire…",
-    "online": "En ligne",
-    "welcome_title": "Bonjour ! Je suis Nika",
-    "welcome_desc": "Votre assistante intelligente pour la Communauté Congolaise de Near East University. Créée et développée par Christian Malonga.",
-    "error_response": "Je suis désolée, je n’ai pas pu obtenir de réponse. Veuillez réessayer plus tard.",
-    "error_connection": "Désolée, je n’ai pas pu me connecter au serveur. Veuillez réessayer plus tard.",
-    "powered_by": "Nika · Créée et développée par Christian Malonga",
-    "greeting_evening": "Bonsoir, je suis Nika",
-    "greeting_morning": "Bonjour, je suis Nika",
-    "built_by_prefix": "Créé par",
-    "greeting_afternoon": "Bon après-midi, je suis Nika",
-    "powered_by_prefix": "Propulsé par",
-    "prompt_know": "Que souhaitez-vous savoir ?",
-    "prompt_help": "Comment puis-je vous aider aujourd’hui ?",
+    "typing": "Nika écrit…",
+    "error_response": "Je n’ai pas pu répondre. Réessayez dans un instant, ou écrivez au bureau depuis la page [Contact](/contact).",
+    "error_connection": "Je n’arrive pas à joindre le serveur. Vérifiez votre connexion puis réessayez.",
+    "greeting_evening": "Bonsoir",
+    "greeting_morning": "Bonjour",
+    "greeting_afternoon": "Bon après-midi",
     "name": "Nika",
-    "placeholder": "Message à Nika…",
-    "prompt_assist": "Comment puis-je vous accompagner ?",
-    "assistant_label": "Assistante communautaire",
-    "greeting_hello": "Bonjour, je suis Nika"
+    "placeholder": "Posez votre question à Nika",
+    "thinking": [
+      "Je réfléchis…",
+      "Je relis votre question…",
+      "Je rassemble mes idées…",
+      "Je cherche les bons mots…"
+    ],
+    "suggestions": [
+      "Comment me recenser ?",
+      "Suivre mon passeport",
+      "Payer mes cotisations",
+      "Voir les événements"
+    ],
+    "notice": "Nika est une IA créée par Christian Malonga. N’écrivez et ne joignez jamais un mot de passe ou un passeport.",
+    "notice_close": "Fermer cette notice",
+    "disclaimer": "Nika est une IA et peut se tromper. Vérifiez les informations importantes.",
+    "stop": "Arrêter la réponse",
+    "new_chat": "Nouvelle conversation",
+    "enlarge": "Agrandir",
+    "reduce": "Réduire",
+    "copy": "Copier la réponse",
+    "copied": "Réponse copiée",
+    "retry": "Demander une autre réponse",
+    "error_busy": "Nika reçoit beaucoup de questions en ce moment. Faites une petite pause, puis réessayez.",
+    "thinking_file": [
+      "Je lis votre document…",
+      "Je cherche l’essentiel…",
+      "Je prépare ma réponse…"
+    ],
+    "default_question": "Peux-tu résumer ce document ?",
+    "file_add": "Joindre un document (PDF, Word ou texte)",
+    "file_remove": "Retirer le document",
+    "file_reading": "Lecture en cours…",
+    "file_ready": "Prêt à envoyer",
+    "file_cut": "Document long : seul le début sera lu",
+    "file_error": "Le document n’a pas pu être envoyé. Vérifiez votre connexion puis réessayez.",
+    "voice_start": "Dicter un message",
+    "voice_stop": "Arrêter la dictée",
+    "voice_listening": "Je vous écoute…",
+    "voice_error": "Le micro ne répond pas. Autorisez-le dans votre navigateur puis réessayez.",
+    "theme_dark": "Passer en noir",
+    "theme_light": "Passer en blanc",
+    "daily": [
+      "Pensée du jour : ensemble, on va plus loin",
+      "Par quoi commence-t-on aujourd’hui ?",
+      "Pensée du jour : chaque petit pas compte",
+      "Une question ? Je suis tout ouïe",
+      "Pensée du jour : demander, c’est déjà avancer",
+      "Défi du jour : une démarche de moins !",
+      "Pensée du jour : loin du pays, proches les uns des autres",
+      "Mbote ! On avance sur quoi ?",
+      "Pensée du jour : l’entraide rend tout plus simple",
+      "Besoin d’un coup de main ?",
+      "Pensée du jour : le savoir grandit quand on le partage",
+      "Une idée, un doute, un projet ?",
+      "Pensée du jour : mieux vaut demander deux fois",
+      "Quoi de neuf aujourd’hui ?"
+    ],
+    "hints": [
+      "Comment puis-je vous aider aujourd’hui ?",
+      "Posez votre question à Nika",
+      "Un doute sur votre passeport ?",
+      "Que voulez-vous savoir ?",
+      "Un document à résumer ?",
+      "Écrivez-moi, je vous réponds"
+    ],
+    "hints_reply": [
+      "Répondre à Nika",
+      "Une autre question ?",
+      "Voulez-vous plus de détails ?",
+      "Que puis-je faire d’autre ?"
+    ]
+  },
+  "content_detail": {
+    "not_found": "Cette page est introuvable.",
+    "no_description": "Aucune description détaillée n'est disponible pour le moment.",
+    "back_news": "Toutes les actualités",
+    "back_events": "Tous les événements",
+    "news": "Actualité",
+    "upcoming": "À venir",
+    "past": "Passé",
+    "date": "Date",
+    "time": "Heure",
+    "place": "Lieu",
+    "enlarge": "Agrandir l'image",
+    "in_pictures": "En images",
+    "in_video": "En vidéo",
+    "open_photo": "Agrandir la photo",
+    "play_video": "Lire la vidéo",
+    "see_all_media": "Voir les {{count}} photos et vidéos",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "videos_one": "{{count}} vidéo",
+    "videos_other": "{{count}} vidéos",
+    "close": "Fermer",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "share": "Partager",
+    "copy_link": "Copier le lien",
+    "copied": "Lien copié",
+    "see_album": "Voir l'album complet",
+    "other_news": "À lire aussi",
+    "other_events": "Autres événements",
+    "take_part": "Je participe",
+    "registered_count_one": "{{count}} personne inscrite",
+    "registered_count_other": "{{count}} personnes inscrites",
+    "you_are_registered": "Vous êtes inscrit(e) à cet événement.",
+    "cancel_registration": "Annuler mon inscription",
+    "registration_cancelled": "Votre inscription a été annulée.",
+    "sign_in_to_cancel": "Connectez-vous pour annuler votre inscription.",
+    "full": "Cet événement est complet.",
+    "register": "S'inscrire à l'événement",
+    "full_name": "Nom complet",
+    "email": "Adresse e-mail",
+    "phone": "Téléphone (facultatif)",
+    "saving": "Enregistrement…",
+    "confirm": "Confirmer ma participation",
+    "registered_thanks": "Votre inscription est enregistrée. Merci !",
+    "registration_failed": "L'inscription n'a pas pu être enregistrée."
+  },
+  "community_pages": {
+    "load_error": "Impossible de charger cette page. Réessayez plus tard.",
+    "contact_committee": "Contacter le comité",
+    "alumni": {
+      "eyebrow": "Anciens membres",
+      "title": "Nos diplômés",
+      "description": "Ils ont étudié à Near East University, ils ont fait vivre la communauté, et aujourd'hui ils portent haut les couleurs du Congo. Voici les diplômés congolais célébrés par NEUCA.",
+      "stat_graduates": "diplômés",
+      "stat_years": "promotions",
+      "stat_fields": "filières",
+      "filter_label": "Choisir une promotion",
+      "all_years": "Toutes les promotions",
+      "class_of": "Promotion {{year}}",
+      "count_one": "{{count}} diplômé",
+      "count_other": "{{count}} diplômés",
+      "search": "Chercher un nom ou une filière…",
+      "no_match": "Aucun diplômé ne correspond à votre recherche.",
+      "empty": "Les premiers diplômés seront bientôt ajoutés.",
+      "ceremony_title": "Congolese Excellence",
+      "ceremony_text": "Chaque année, NEUCA célèbre ses diplômés lors de la cérémonie Congolese Excellence. Revivez la dernière édition en photos.",
+      "ceremony_button": "Voir l'album",
+      "cta_title": "Vous êtes diplômé(e) ?",
+      "cta_text": "Vous avez étudié à Near East University et vous n'êtes pas sur cette page ? Écrivez au comité : nous vous ajoutons avec votre filière et votre promotion."
+    },
+    "partners": {
+      "eyebrow": "Ensemble, plus forts",
+      "title": "Nos partenaires",
+      "description": "Les institutions et les communautés avec qui NEUCA travaille pour les étudiants congolais : passeports, événements, entraide.",
+      "empty": "Les partenaires seront bientôt présentés ici.",
+      "website": "Visiter le site",
+      "instagram": "Voir sur Instagram",
+      "cta_title": "Devenir partenaire",
+      "cta_text": "Entreprise, association ou institution : vous voulez soutenir les étudiants congolais de Near East University ou organiser un projet avec nous ? Parlons-en."
+    },
+    "faq": {
+      "eyebrow": "Questions fréquentes",
+      "title": "Vous avez une question ?",
+      "description": "Les réponses aux questions que les étudiants congolais nous posent le plus souvent.",
+      "search": "Chercher une question…",
+      "no_match": "Aucune question ne correspond à votre recherche.",
+      "empty": "Les questions fréquentes seront bientôt ajoutées.",
+      "help_title": "Pas trouvé votre réponse ?",
+      "help_text": "Le comité vous répond. Vous pouvez aussi demander à Nika, l'assistante du site, avec la bulle orange en bas de l'écran.",
+      "contact_page": "Ou utilisez la page Contact"
+    },
+    "opportunities": {
+      "eyebrow": "Réservé aux étudiants congolais de NEU",
+      "title": "Opportunités",
+      "description": "Bourses, stages, emplois et projets : les occasions de grandir que le comité partage uniquement avec les étudiants congolais de Near East University.",
+      "members_title": "Réservé aux étudiants congolais de NEU",
+      "members_text": "Cette page est privée. Elle est ouverte seulement aux étudiants congolais de Near East University : faites votre recensement, créez votre compte et attendez l'approbation du président.",
+      "what_title": "Ce que vous trouverez ici :",
+      "login": "Se connecter",
+      "census": "Faire le recensement",
+      "empty": "Aucune opportunité pour le moment. Revenez bientôt !",
+      "filter_label": "Filtrer par type",
+      "all": "Toutes",
+      "kinds": {
+        "scholarship": "Bourse",
+        "internship": "Stage",
+        "job": "Emploi",
+        "project": "Projet",
+        "other": "Autre"
+      },
+      "kinds_long": {
+        "scholarship": "Des bourses pour continuer vos études",
+        "internship": "Des stages pour gagner de l'expérience",
+        "job": "Des offres d'emploi",
+        "project": "Des projets pour vous engager"
+      },
+      "deadline": "Date limite : {{date}}",
+      "closed": "Clôturé le {{date}}",
+      "check_dates": "Dates sur le site officiel",
+      "apply": "Voir l'offre",
+      "more": "Lire plus",
+      "less": "Réduire",
+      "cta_title": "Vous connaissez une opportunité ?",
+      "cta_text": "Une bourse, un stage ou une offre d'emploi qui peut aider les étudiants congolais ? Envoyez-la au comité, nous la partagerons ici.",
+      "portal_text": "Vous êtes connecté. Les opportunités sont dans votre espace membre, à l'abri des visiteurs.",
+      "open_portal": "Voir dans mon espace membre"
+    }
+  },
+  "services_page": {
+    "eyebrow": "Guides pratiques",
+    "title": "Services aux étudiants",
+    "description": "Passeport, permis de séjour, carte Adakart, navettes : les démarches expliquées pas à pas par la communauté congolaise de Near East University.",
+    "stat_guides": "guides",
+    "stat_lines": "lignes de navette",
+    "pick_title": "De quoi avez-vous besoin ?",
+    "steps_count_one": "{{count}} étape",
+    "steps_count_other": "{{count}} étapes",
+    "lines_count_one": "{{count}} ligne",
+    "lines_count_other": "{{count}} lignes",
+    "updated": "Mis à jour le {{date}}",
+    "progress": "{{done}} étape(s) faite(s) sur {{total}}",
+    "progress_label": "Votre avancement",
+    "restart": "Recommencer",
+    "mark_done": "J'ai fait cette étape",
+    "done": "Étape faite",
+    "documents": "Documents à préparer",
+    "notes": "À savoir",
+    "print": "Imprimer ce guide",
+    "shuttle_title": "Navettes de Near East University",
+    "shuttle_card": "Arrêts, horaires et prochain départ de chaque ligne entre le campus et la ville.",
+    "shuttle_intro": "Choisissez une ligne : vous voyez ses arrêts, ses horaires et le prochain bus de la journée.",
+    "choose_line": "Choisir une ligne",
+    "choose_day": "Choisir le jour",
+    "stops_one": "{{count}} arrêt",
+    "stops_other": "{{count}} arrêts",
+    "kind_loop": "Ligne en boucle : le bus part du campus et y revient.",
+    "kind_city": "Ligne directe entre le campus et la ville, dans les deux sens.",
+    "loop": "Départs du campus",
+    "campus_to_city": "Campus → ville",
+    "city_to_campus": "Ville → campus",
+    "next_departure": "Prochain départ",
+    "in_minutes_one": "dans {{count}} min",
+    "in_minutes_other": "dans {{count}} min",
+    "no_more_today": "Plus de bus aujourd'hui",
+    "days": {
+      "weekday": "Lundi – vendredi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    },
+    "today": "aujourd'hui",
+    "no_bus": "Pas de bus ce jour-là.",
+    "shuttle_note": "Horaires donnés par l'université ; ils peuvent changer pendant les vacances et les examens. Suivez les bus en temps réel dans l'application Adakart.",
+    "cta_title": "Bloqué dans une démarche ?",
+    "cta_text": "Le comité a déjà fait ces démarches. Écrivez-nous, nous vous aidons."
+  },
+  "privacy_page": {
+    "eyebrow": "Vos données",
+    "title": "Politique de confidentialité",
+    "description": "Ce que le site de la communauté congolaise de Near East University collecte, pourquoi, qui peut le voir et comment le faire effacer.",
+    "updated": "Dernière mise à jour : 15 décembre 2026",
+    "summary_title": "En bref",
+    "summary": [
+      "Nous ne vendons ni ne partageons vos données.",
+      "Seul le comité (président et administrateurs) voit les fiches du recensement.",
+      "Vous pouvez demander à voir, corriger ou effacer vos données à tout moment."
+    ],
+    "sections": [
+      {
+        "title": "Qui est responsable ?",
+        "text": "La Communauté congolaise de Near East University (NEUCA), représentée par son président. Pour toute question sur vos données, écrivez à neucongoleseassociation@gmail.com."
+      },
+      {
+        "title": "Ce que nous collectons",
+        "items": [
+          "Le recensement : identité, date et lieu de naissance, statut et parcours d'études, adresse à Chypre du Nord et au pays, e-mail, téléphone et WhatsApp, numéro et date d'expiration du passeport, contacts des parents, et, si vous choisissez de le dire, une maladie à signaler.",
+          "Le compte membre : adresse e-mail, mot de passe chiffré (nous ne le voyons jamais), statut d'approbation, cotisations enregistrées par le président et notifications.",
+          "Le formulaire de contact : nom, e-mail, téléphone éventuel et votre message.",
+          "Les inscriptions aux événements : nom, e-mail et téléphone."
+        ]
+      },
+      {
+        "title": "Pourquoi",
+        "items": [
+          "Connaître et accompagner les étudiants congolais de Near East University.",
+          "Vous rappeler à temps l'expiration de votre passeport, par e-mail ou WhatsApp.",
+          "Suivre les cotisations et ouvrir l'espace membre (opportunités, documents).",
+          "Vous contacter en cas d'urgence ; c'est la seule raison pour laquelle nous demandons les contacts des parents et les informations de santé."
+        ]
+      },
+      {
+        "title": "Qui peut voir vos données",
+        "text": "Seuls le président et les administrateurs du comité voient les fiches du recensement, les comptes et les messages. Les autres membres et les visiteurs ne les voient jamais. Nous ne transmettons vos données à personne, sauf si la loi l'exige ou si vous le demandez (par exemple pour une démarche auprès de l'Ambassade)."
+      },
+      {
+        "title": "Nika, l'assistante",
+        "text": "Les questions posées à Nika sont envoyées au service d'intelligence artificielle Groq pour produire la réponse. Nika n'a pas accès à vos données personnelles. N'y écrivez pas votre numéro de passeport ni d'informations privées."
+      },
+      {
+        "title": "Ce que garde votre navigateur",
+        "text": "Un cookie de session pour rester connecté, et quelques préférences sur votre appareil : la langue, le thème de Nika et les étapes cochées dans les guides des services. Aucun cookie publicitaire ni de suivi."
+      },
+      {
+        "title": "Combien de temps",
+        "text": "Votre fiche reste tant que vous êtes étudiant à Near East University. Quand vous partez, ou sur simple demande, nous l'effaçons. Les anciens diplômés peuvent demander à garder seulement leur nom et leur diplôme sur la page des anciens."
+      },
+      {
+        "title": "Vos droits",
+        "text": "Vous pouvez voir et corriger votre fiche dans votre espace membre. Pour obtenir une copie, faire effacer vos données ou retirer une photo du site, écrivez à neucongoleseassociation@gmail.com ou sur WhatsApp au +90 533 862 8497. Nous répondons sous 30 jours."
+      }
+    ],
+    "contact_title": "Une question sur vos données ?",
+    "contact_text": "Le comité vous répond et efface vos données sur simple demande."
+  },
+  "documents_page": {
+    "eyebrow": "Documents officiels",
+    "title": "Documents de la communauté",
+    "description": "Statuts, règlements, procès-verbaux et communiqués de la communauté congolaise de Near East University, à lire en ligne ou à télécharger.",
+    "stat_docs": "documents",
+    "stat_categories": "catégories",
+    "search": "Rechercher un document…",
+    "all": "Tous",
+    "featured": "Texte fondateur",
+    "open": "Ouvrir",
+    "download": "Télécharger",
+    "added": "Ajouté le {{date}}",
+    "results_one": "{{count}} document",
+    "results_other": "{{count}} documents",
+    "no_matches": "Aucun document ne correspond à votre recherche.",
+    "clear": "Effacer la recherche",
+    "empty_title": "Les documents officiels arrivent bientôt",
+    "empty_text": "Le comité prépare la publication des textes de la communauté. Vous trouverez ici :",
+    "empty_items": [
+      "Les statuts et le règlement intérieur de NEUCA",
+      "Les procès-verbaux des assemblées et des réunions",
+      "Les lettres et communiqués officiels du comité",
+      "Les avis importants pour les étudiants"
+    ],
+    "cta_title": "Vous cherchez un document ?",
+    "cta_text": "Attestation, lettre de la communauté ou ancien procès-verbal : demandez-le au comité.",
+    "categories": {
+      "constitution": "Statuts",
+      "regulations": "Règlements",
+      "minutes": "Procès-verbaux",
+      "letters": "Lettres",
+      "notices": "Avis et communiqués",
+      "other": "Autre"
+    },
+    "error": "Impossible de charger les documents pour le moment."
   }
 }

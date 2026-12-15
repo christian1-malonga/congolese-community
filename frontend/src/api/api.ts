@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { GalleryHighlight, Brand, PaginatedResponse, User, CensusData, Mandate, PassportAlert } from '@/types';
+import { Article, GalleryHighlight, Brand, PaginatedResponse, User, CensusData, Mandate, PassportAlert } from '@/types';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
@@ -152,6 +152,8 @@ export interface Document {
   category: 'constitution' | 'regulations' | 'minutes' | 'letters' | 'notices' | 'other';
   other_category_name?: string;
   uploaded_at: string;
+  file_size?: number | null;
+  file_type?: string;
 }
 
 export interface Opportunity {
@@ -169,6 +171,14 @@ export interface Opportunity {
   created_at: string;
 }
 
+/** Photo or video of an event or news page. */
+export interface PageMedia {
+  id: number;
+  url: string;
+  poster_url: string | null;
+  type: 'image' | 'video';
+}
+
 export interface Event {
   id: number;
   title: string;
@@ -184,6 +194,9 @@ export interface Event {
   is_full: boolean;
   is_active: boolean;
   created_at: string;
+  /** Only sent for one page, not in the lists. */
+  media?: PageMedia[];
+  album?: { id: number; title: string } | null;
 }
 
 export interface EventRegistration {
@@ -216,6 +229,9 @@ export interface NewsArticle {
   date: string;
   is_active: boolean;
   created_at: string;
+  /** Only sent for one page, not in the lists. */
+  media?: PageMedia[];
+  album?: { id: number; title: string } | null;
 }
 
 export interface Member {
@@ -340,6 +356,22 @@ export const deleteMembershipPayment = async (userId: number, month: string): Pr
   return response.data;
 };
 
+export interface Treasury {
+  currency: string;
+  total_collected: number | string;
+  collected_this_month: number | string;
+  collected_this_year: number | string;
+  outstanding: number | string;
+  members: number;
+  members_up_to_date: number;
+  months: { month: string; amount: number | string }[];
+  latest: { id: number; member: string; amount: number | string; payment_month: string; payment_date: string; recorded_by: string }[];
+}
+
+export const fetchTreasury = async (): Promise<Treasury> => (await api.get<Treasury>('/api/membership/treasury/')).data;
+
+export const removePresident = async (): Promise<{ message: string }> => (await api.post<{ message: string }>('/api/admin/remove-president/')).data;
+
 export const fetchDuesOverview = async (): Promise<DuesAccount[]> => {
   const response = await api.get<DuesAccount[]>("/api/membership/payments/", { params: { overview: 1 } });
   return response.data;
@@ -406,6 +438,40 @@ export const updateAdminCensusData = async (id: number, data: Partial<CensusData
   return response.data;
 };
 
+/** Form data for a record with a picture; empty answers are sent so they can be cleared. */
+const recordFormData = (values: object, image?: File | null) => {
+  const formData = new FormData();
+  Object.entries(values).forEach(([key, value]) => {
+    if (value !== undefined) formData.append(key, value === null ? '' : String(value));
+  });
+  if (image) formData.append('image', image);
+  return formData;
+};
+
+/** Creates the record, or updates it when it already has an id. */
+const saveRecord = async <T>(url: string, id: number | null, values: object, image?: File | null): Promise<T> => {
+  const data = recordFormData(values, image);
+  const response = id ? await api.patch<T>(`${url}${id}/`, data) : await api.post<T>(url, data);
+  return response.data;
+};
+
+export type EventDraft = Pick<Event, 'title' | 'description' | 'category' | 'date' | 'time' | 'location' | 'is_active'> & { capacity: string };
+export const saveEvent = (id: number | null, values: Partial<EventDraft>, image?: File | null) => saveRecord<Event>('/api/events/', id, values, image);
+export const deleteEvent = (id: number) => api.delete(`/api/events/${id}/`);
+export const getEventParticipants = async (id: number): Promise<EventRegistration[]> => (await api.get<EventRegistration[]>(`/api/events/${id}/registrations/`)).data;
+
+export type NewsDraft = Pick<NewsArticle, 'title' | 'excerpt' | 'content' | 'is_active'>;
+export const saveNews = (id: number | null, values: Partial<NewsDraft>, image?: File | null) => saveRecord<NewsArticle>('/api/news/', id, values, image);
+export const deleteNews = (id: number) => api.delete(`/api/news/${id}/`);
+
+export type BrandDraft = Required<Omit<Brand, 'id' | 'image' | 'image_url' | 'articles'>>;
+export const saveBrand = (id: number | null, values: BrandDraft, image?: File | null) => saveRecord<Brand>('/api/marketplace/brands/', id, values, image);
+export const deleteBrand = (id: number) => api.delete(`/api/marketplace/brands/${id}/`);
+
+export type ArticleDraft = { brand: number; name: string; price: string; short_description: string };
+export const saveArticle = (id: number | null, values: ArticleDraft, image?: File | null) => saveRecord<Article>('/api/marketplace/articles/', id, values, image);
+export const deleteArticle = (id: number) => api.delete(`/api/marketplace/articles/${id}/`);
+
 const committeeMemberFormData = (data: Partial<Member>, imageFile?: File | null) => {
   const formData = new FormData();
   Object.entries(data).forEach(([key, value]) => {
@@ -430,6 +496,25 @@ export const updateCommitteeMember = async (id: number, data: Partial<Member>, i
 export const deleteCommitteeMember = async (id: number) => {
   await api.delete(`/api/members/${id}/`);
 };
+
+export interface ChatDocument {
+  name: string;
+  text: string;
+  truncated: boolean;
+}
+
+/** Reads the text of a file before it is joined to a question. The server does not keep it. */
+export const readChatDocument = async (file: File, signal?: AbortSignal): Promise<ChatDocument> => {
+  const data = new FormData();
+  data.append('file', file);
+  return (await api.post<ChatDocument>('/api/chatbot/document/', data, { signal })).data;
+};
+
+/** Asks Nika a question, with the last messages so that she can follow the conversation. */
+export const askChatbot = async (
+  question: { message: string; document?: ChatDocument; history: { role: 'user' | 'assistant'; content: string; document?: ChatDocument }[] },
+  signal?: AbortSignal,
+): Promise<string> => (await api.post<{ reply?: string }>('/api/chatbot/', question, { signal })).data.reply ?? '';
 
 // ── General Public & Content API calls ─────────────────────────────────────────
 
@@ -507,6 +592,34 @@ export const getAlumni = async (): Promise<AlumniMember[]> => {
   const data = response.data;
   return Array.isArray(data) ? data : data.results ?? [];
 };
+
+export interface ServiceGuide {
+  id: number;
+  title: string;
+  summary: string;
+  icon: 'passport' | 'residence' | 'card' | 'bus' | 'health' | 'money' | 'home' | 'school' | 'info';
+  steps: { id: number; title: string; points: string[]; order: number }[];
+  documents: string[];
+  notes: string[];
+  order: number;
+  updated_at: string;
+}
+
+export interface ShuttleLine {
+  id: number;
+  name: string;
+  area: string;
+  kind: 'circular' | 'city';
+  stops: string[];
+  weekday: string;
+  saturday: string;
+  sunday: string;
+  city_to_campus: string;
+  order: number;
+}
+
+export const getServiceGuides = async (): Promise<ServiceGuide[]> => (await api.get<ServiceGuide[]>('/api/services/')).data;
+export const getShuttleLines = async (): Promise<ShuttleLine[]> => (await api.get<ShuttleLine[]>('/api/shuttle-lines/')).data;
 
 export const getFAQs = async (): Promise<FAQ[]> => {
   const response = await api.get('/api/faqs/');

@@ -1,174 +1,263 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
-import { HiArrowLeft, HiCalendar, HiClock, HiLocationMarker, HiShare, HiClipboardCopy } from "react-icons/hi";
-import { useTranslation } from "react-i18next";
-import { isAxiosError } from "axios";
-import { getEventById, getEventRegistration, getMediaUrl, getNewsArticleById, registerForEvent, unregisterFromEvent, type Event, type EventRegistrationState, type NewsArticle } from "@/api/api";
+import { useEffect, useMemo, useState, type AnchorHTMLAttributes } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
+import { useTranslation } from 'react-i18next';
+import { FaFacebookF, FaWhatsapp } from 'react-icons/fa';
+import { HiArrowLeft, HiArrowRight, HiCalendar, HiCheck, HiClock, HiLink, HiLocationMarker, HiNewspaper, HiPhotograph } from 'react-icons/hi';
+import { getEventById, getEvents, getMediaUrl, getNews, getNewsArticleById, type Event, type NewsArticle, type PageMedia } from '@/api/api';
+import { PostCard } from '@/components/PostCard';
+import { MediaViewer, MediaWall } from '@/components/content/MediaGallery';
+import { RegistrationCard } from '@/components/content/RegistrationCard';
+import { todayKey } from '@/components/portal/labels';
+import { Skeleton } from '@/components/ui/skeleton';
+import { postDate } from '@/lib/utils';
 
-export type ContentDetailKind = "news" | "event";
-type Props = { kind: ContentDetailKind };
+export type ContentDetailKind = 'news' | 'event';
 type Content = Event | NewsArticle;
 
-const formatDate = (value?: string | null) => {
-  if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(date);
+const dayOf = (content: Content) => (content.date || content.created_at).slice(0, 10);
+
+/** « vendredi 7 août 2026 » */
+const longDate = (value: string, language: string) => {
+  const day = new Intl.DateTimeFormat(language.startsWith('en') ? 'en-GB' : 'fr-FR', { weekday: 'long' }).format(new Date(`${value}T00:00:00`));
+  return `${day} ${postDate(value, language)}`;
 };
 
-const getRequestError = (error: unknown) =>
-  isAxiosError<{ detail?: string; email?: string[] }>(error) ? error.response?.data : undefined;
+/** A result written « RDC 37 – 18 Soudan » in the text is also shown as a scoreboard. */
+const readScore = (text: string) => {
+  const found = text.match(/RDC (\d+) – (\d+) (\p{L}+)/u);
+  return found ? { ours: Number(found[1]), theirs: Number(found[2]), opponent: found[3] } : null;
+};
 
-export default function ContentDetailPage({ kind }: Props) {
-  const { id } = useParams<{ id: string }>();
+const TextLink = ({ href = '', children }: AnchorHTMLAttributes<HTMLAnchorElement>) => href.startsWith('/')
+  ? <Link to={href}>{children}</Link>
+  : <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+
+const ShareBar = ({ title }: { title: string }) => {
   const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const url = window.location.href;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt(t('content_detail.copy_link'), url);
+    }
+  };
+  const style = 'flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-primary transition-colors hover:border-congo-blue hover:text-congo-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue';
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="mr-2 text-sm font-semibold text-muted-foreground">{t('content_detail.share')}</span>
+      <a href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={style}><FaWhatsapp className="h-5 w-5" /></a>
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer" aria-label="Facebook" className={style}><FaFacebookF className="h-4 w-4" /></a>
+      <button type="button" onClick={copy} aria-label={t('content_detail.copy_link')} className={style}>{copied ? <HiCheck className="h-5 w-5 text-green-700" /> : <HiLink className="h-5 w-5" />}</button>
+      <span role="status" className="text-sm font-semibold text-green-800">{copied && t('content_detail.copied')}</span>
+    </div>
+  );
+};
+
+const Scoreboard = ({ ours, theirs, opponent }: { ours: number; theirs: number; opponent: string }) => (
+  <div className="mb-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-2xl bg-primary px-4 py-6 text-center text-primary-foreground sm:gap-8 sm:px-10 sm:py-8">
+    <p className="font-heading text-lg font-bold sm:text-2xl">RDC</p>
+    <p className="whitespace-nowrap font-heading text-4xl font-bold tabular-nums sm:text-6xl">
+      <span className={ours >= theirs ? 'text-congo-yellow-light' : 'text-white/70'}>{ours}</span>
+      <span className="mx-2 text-white/40 sm:mx-4">–</span>
+      <span className={theirs >= ours ? 'text-congo-yellow-light' : 'text-white/70'}>{theirs}</span>
+    </p>
+    <p className="font-heading text-lg font-bold [overflow-wrap:anywhere] sm:text-2xl">{opponent}</p>
+  </div>
+);
+
+const prose = [
+  'prose prose-lg prose-slate max-w-none leading-relaxed [overflow-wrap:anywhere]',
+  'prose-p:text-foreground/90 prose-li:text-foreground/90 prose-li:marker:text-congo-blue prose-a:font-semibold prose-a:text-congo-blue',
+  'prose-blockquote:border-l-4 prose-blockquote:border-congo-yellow prose-blockquote:font-heading prose-blockquote:text-xl prose-blockquote:font-semibold prose-blockquote:not-italic prose-blockquote:leading-snug',
+  '[&_blockquote_p]:text-primary [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none',
+].join(' ');
+
+export default function ContentDetailPage({ kind }: { kind: ContentDetailKind }) {
+  const { id } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
   const [content, setContent] = useState<Content | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [registration, setRegistration] = useState<EventRegistrationState | null>(null);
-  const [registrationOpen, setRegistrationOpen] = useState(false);
-  const [registrationForm, setRegistrationForm] = useState({ name: "", email: "", phone: "" });
-  const [registrationMessage, setRegistrationMessage] = useState("");
-  const [registrationLoading, setRegistrationLoading] = useState(false);
+  const [others, setOthers] = useState<Content[]>([]);
+  const [viewer, setViewer] = useState<number | null>(null);
+  const [broken, setBroken] = useState(false);
+  const isEvent = kind === 'event';
 
   useEffect(() => {
     let active = true;
-    const numericId = Number(id);
-    if (!Number.isFinite(numericId)) { setError(true); setLoading(false); return () => { active = false; }; }
-    (kind === "news" ? getNewsArticleById(numericId) : getEventById(numericId))
-      .then(result => { if (active) setContent(result); })
-      .catch(() => { if (active) setError(true); })
-      .finally(() => { if (active) setLoading(false); });
+    const key = Number(id);
+    // One page can open another one from its last section.
+    window.scrollTo(0, 0);
+    setLoading(true);
+    setContent(null);
+    setViewer(null);
+    setBroken(false);
+    const load = async () => {
+      try {
+        const result = Number.isFinite(key) ? await (isEvent ? getEventById(key) : getNewsArticleById(key)) : null;
+        if (active) setContent(result);
+      } catch {
+        if (active) setContent(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
     return () => { active = false; };
-  }, [id, kind]);
+  }, [id, isEvent]);
 
   useEffect(() => {
-    if (kind !== "event" || !id || !Number.isFinite(Number(id))) return;
-    getEventRegistration(Number(id)).then(setRegistration).catch(() => setRegistration(null));
-  }, [id, kind]);
+    let active = true;
+    const list: Promise<Content[]> = isEvent ? getEvents() : getNews();
+    list.then((items) => { if (active) setOthers(items.filter((item) => item.is_active !== false)); }).catch(() => { if (active) setOthers([]); });
+    return () => { active = false; };
+  }, [isEvent]);
 
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  const shareText = content?.title ? `${content.title} — Communauté congolaise de NEU` : "Communauté congolaise de NEU";
+  // The three pages published closest to this one.
+  const related = useMemo(() => {
+    if (!content) return [];
+    const here = new Date(dayOf(content)).getTime();
+    const distance = (item: Content) => Math.abs(new Date(dayOf(item)).getTime() - here);
+    return others.filter((item) => item.id !== content.id).sort((a, b) => distance(a) - distance(b)).slice(0, 3).sort((a, b) => dayOf(b).localeCompare(dayOf(a)));
+  }, [content, others]);
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setRegistrationMessage("Lien copié dans le presse-papiers.");
-    } catch {
-      setRegistrationMessage("Impossible de copier le lien automatiquement.");
-    }
-  };
+  const back = isEvent ? '/events' : '/news';
+  const backLink = (
+    <Link to={back} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-white">
+      <HiArrowLeft className="h-5 w-5" />{t(isEvent ? 'content_detail.back_events' : 'content_detail.back_news')}
+    </Link>
+  );
 
-  const submitRegistration = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!id) return;
-    setRegistrationLoading(true);
-    setRegistrationMessage("");
-    try {
-      const result = await registerForEvent(Number(id), registrationForm);
-      setRegistration(result);
-      setRegistrationOpen(false);
-      setRegistrationMessage(result.detail || "Votre inscription est enregistrée. Merci !");
-    } catch (requestError: unknown) {
-      const data = getRequestError(requestError);
-      const detail = data?.detail || data?.email?.[0] || "L'inscription n'a pas pu être enregistrée.";
-      setRegistrationMessage(detail);
-    } finally {
-      setRegistrationLoading(false);
-    }
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background" aria-busy="true">
+        <div className="bg-hero"><div className="section-container space-y-5 py-16 lg:py-24"><Skeleton className="h-5 w-40 bg-white/15" /><Skeleton className="h-12 w-full max-w-2xl bg-white/15" /><Skeleton className="h-12 w-2/3 max-w-xl bg-white/15" /></div></div>
+        <div className="mx-auto max-w-3xl space-y-4 px-4 py-16"><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-full" /><Skeleton className="h-5 w-3/4" /></div>
+      </div>
+    );
+  }
 
-  const cancelRegistration = async () => {
-    if (!id) return;
-    setRegistrationLoading(true);
-    try {
-      const result = await unregisterFromEvent(Number(id));
-      setRegistration(result);
-      setRegistrationMessage("Votre inscription a été annulée.");
-    } catch (requestError: unknown) {
-      setRegistrationMessage(getRequestError(requestError)?.detail || "Connectez-vous pour annuler votre inscription.");
-    } finally {
-      setRegistrationLoading(false);
-    }
-  };
+  if (!content) {
+    return (
+      <div className="min-h-screen bg-background">
+        <section className="bg-hero py-20 text-primary-foreground"><div className="section-container">{backLink}<h1 className="mt-6 text-4xl font-bold">{t('content_detail.not_found')}</h1></div></section>
+      </div>
+    );
+  }
 
-  if (loading) return <main className="min-h-screen bg-[#f7f9fc]"><div className="mx-auto max-w-7xl px-5 py-32 text-center text-[#5d6573]">Chargement…</div></main>;
-
-  const article = kind === "news" && content ? content as NewsArticle : null;
-  const event = kind === "event" && content ? content as Event : null;
-  const title = content?.title?.trim() || "";
-  const description = kind === "news"
-    ? t("news.hero.description")
-    : t("events.hero.description");
-  const body = article?.content || event?.description || "";
-  const source = content && (content.image_url || content.image);
-  const image = source ? getMediaUrl(source) : null;
-  const backPath = kind === "news" ? "/news" : "/events";
-  const backText = kind === "news" ? "Retour aux actualités" : "Retour aux événements";
-
-  if (error || !content || !title) return <main className="min-h-screen bg-[#f7f9fc]"><section className="bg-[#1b2d50] px-5 py-24 text-center text-white"><div className="mx-auto mb-7 flex h-1 w-24 overflow-hidden rounded-full"><span className="w-1/3 bg-[#5374bd]" /><span className="w-1/3 bg-[#f2c51d]" /><span className="w-1/3 bg-[#e5262e]" /></div><h1 className="font-heading text-5xl font-bold">{t("content_detail.not_found", "Contenu introuvable")}</h1></section></main>;
+  const event = isEvent ? content as Event : null;
+  const article = isEvent ? null : content as NewsArticle;
+  const day = dayOf(content);
+  const body = article?.content || event?.description || '';
+  const score = readScore(body);
+  const media = content.media ?? [];
+  const cover = broken ? null : content.image_url || content.image;
+  // An article made of one video has the first picture of this video as its cover.
+  const videoOnly = Boolean(article) && media.length === 1 && media[0].type === 'video';
+  const all: PageMedia[] = cover && !videoOnly ? [{ id: 0, url: cover, poster_url: null, type: 'image' }, ...media] : media;
+  const upcoming = event !== null && event.date >= todayKey();
+  const facts = event ? [
+    { icon: HiCalendar, label: t('content_detail.date'), text: longDate(day, i18n.language) },
+    ...(event.time ? [{ icon: HiClock, label: t('content_detail.time'), text: event.time }] : []),
+    ...(event.location ? [{ icon: HiLocationMarker, label: t('content_detail.place'), text: event.location }] : []),
+  ] : [];
+  const photos = media.filter((item) => item.type === 'image').length;
+  const videos = media.length - photos;
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc] text-[#182338]">
-      <section className="bg-[#1b2d50] text-white">
-        <div className="mx-auto max-w-5xl px-5 py-20 text-center sm:px-8 lg:py-28">
-          <div className="mx-auto mb-7 flex h-1 w-24 overflow-hidden rounded-full"><span className="w-1/3 bg-[#5374bd]" /><span className="w-1/3 bg-[#f2c51d]" /><span className="w-1/3 bg-[#e5262e]" /></div>
-          <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-white/65">{kind === "news" ? "Actualité" : "Événement"}</p>
-          <h1 className="font-heading text-4xl font-bold uppercase leading-tight tracking-tight md:text-6xl">{title}</h1>
-          {description && <p className="mx-auto mt-7 max-w-3xl text-lg italic leading-8 text-white/80 md:text-xl">{description}</p>}
+    <div className="min-h-screen bg-background">
+      <section className="relative isolate overflow-hidden bg-hero text-primary-foreground">
+        {cover && <img src={getMediaUrl(cover)} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-30 blur-2xl" />}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-800 via-navy-800/90 to-navy-800/60" />
+        <div className="section-container py-8 md:py-12 lg:py-16">
+          {backLink}
+          <div className={cover ? 'mt-6 grid items-center gap-10 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16' : 'mt-8 max-w-4xl'}>
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-3 text-sm font-semibold">
+                <span className="rounded-full bg-congo-yellow px-3 py-1 text-navy-900">{event ? t(`events.categories.${event.category}`, event.category) : t('content_detail.news')}</span>
+                {event
+                  ? <span className="rounded-full border border-white/35 px-3 py-1">{t(upcoming ? 'content_detail.upcoming' : 'content_detail.past')}</span>
+                  : <time dateTime={day} className="flex items-center gap-2 text-white/85"><HiCalendar className="h-5 w-5" />{postDate(day, i18n.language)}</time>}
+              </p>
+              <h1 className="mt-5 text-balance font-heading text-3xl font-bold leading-[1.12] tracking-tight [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl">{content.title}</h1>
+              {article?.excerpt && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85 md:text-xl">{article.excerpt}</p>}
+              {facts.length > 0 && (
+                <dl className="mt-8 space-y-4">
+                  {facts.map(({ icon: Icon, label, text }) => (
+                    <div key={label} className="flex items-start gap-4">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-congo-yellow-light"><Icon className="h-6 w-6" /></span>
+                      <div className="min-w-0"><dt className="text-sm text-white/70">{label}</dt><dd className="font-semibold leading-snug first-letter:uppercase [overflow-wrap:anywhere]">{text}</dd></div>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+            {cover && (
+              <button type="button" disabled={videoOnly} onClick={() => setViewer(0)} aria-label={t('content_detail.enlarge')} className="group mx-auto block w-fit overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-congo-yellow disabled:cursor-default">
+                <img src={getMediaUrl(cover)} alt={content.title} onError={() => setBroken(true)} className="max-h-[30rem] w-auto max-w-full transition-transform duration-500 group-enabled:group-hover:scale-[1.02] motion-reduce:transition-none lg:max-w-[26rem] xl:max-w-[30rem]" />
+              </button>
+            )}
+          </div>
         </div>
+        <div className="congo-stripe" />
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
-        <Link to={backPath} className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-[#315ca8] hover:underline"><HiArrowLeft />{backText}</Link>
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-start">
-          <article className="overflow-hidden rounded-[1.75rem] border border-[#e1ded6] bg-white shadow-sm">
-            {image && <img src={image} alt={title} className="block h-auto max-h-[32rem] w-full object-contain" />}
-            <div className="prose prose-slate max-w-none p-7 md:p-12">{body ? <ReactMarkdown>{body}</ReactMarkdown> : <p>{t("content_detail.no_description", "Aucune description détaillée n’est disponible pour le moment.")}</p>}</div>
-          </article>
-          <aside className="rounded-[1.75rem] border border-[#e1ded6] bg-white p-7 shadow-sm">
-            <h2 className="mb-6 font-heading text-xl font-bold">{t("content_detail.information", "Informations")}</h2>
-            <div className="space-y-5 text-sm">
-              <p className="flex gap-3"><HiCalendar className="mt-0.5 shrink-0 text-xl text-[#315ca8]" /><span><strong className="block text-xs uppercase tracking-wider text-[#5d6573]">Date</strong>{formatDate(content.date || content.created_at)}</span></p>
-              {event?.time && <p className="flex gap-3"><HiClock className="mt-0.5 shrink-0 text-xl text-[#315ca8]" /><span><strong className="block text-xs uppercase tracking-wider text-[#5d6573]">Heure</strong>{event.time}</span></p>}
-              {event?.location && <p className="flex gap-3"><HiLocationMarker className="mt-0.5 shrink-0 text-xl text-[#315ca8]" /><span><strong className="block text-xs uppercase tracking-wider text-[#5d6573]">Lieu</strong>{event.location}</span></p>}
-            </div>
-            <div className="mt-8 border-t border-[#ece9e3] pt-6">
-              <h3 className="mb-3 font-heading text-lg font-bold">Partager</h3>
-              <div className="flex flex-wrap gap-2">
-                <a href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-3 py-2 text-xs font-bold text-white">WhatsApp</a>
-                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#1877f2] px-3 py-2 text-xs font-bold text-white"><HiShare />Facebook</a>
-                <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 rounded-full bg-[#eef3fb] px-3 py-2 text-xs font-bold text-[#315ca8]"><HiClipboardCopy />Copier le lien</button>
-              </div>
-            </div>
-            {event && (
-              <div className="mt-8 border-t border-[#ece9e3] pt-6">
-                <h3 className="font-heading text-lg font-bold">Je participe</h3>
-                <p className="mt-2 text-sm text-[#5d6573]">{registration?.registrations_count ?? event.registrations_count} inscrit{(registration?.registrations_count ?? event.registrations_count) > 1 ? "s" : ""}{event.capacity ? ` sur ${event.capacity}` : ""}.</p>
-                {registration?.is_full && !registration.registered ? (
-                  <p className="mt-3 rounded-xl bg-[#fff4d6] p-3 text-sm font-semibold text-[#795d00]">Cet événement est complet.</p>
-                ) : registration?.registered ? (
-                  <div className="mt-3 space-y-3">
-                    <p className="rounded-xl bg-[#e8f7ee] p-3 text-sm font-semibold text-[#176b3a]">Vous êtes inscrit(e) à cet événement.</p>
-                    {registration.registration && <button type="button" onClick={cancelRegistration} disabled={registrationLoading} className="text-sm font-semibold text-[#b4232d] underline disabled:opacity-50">Annuler mon inscription</button>}
-                  </div>
-                ) : (
-                  <>
-                    <button type="button" onClick={() => setRegistrationOpen(value => !value)} className="mt-4 w-full rounded-xl bg-[#315ca8] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#264b8c]">{registrationOpen ? "Fermer" : "S'inscrire à l'événement"}</button>
-                    {registrationOpen && <form onSubmit={submitRegistration} className="mt-4 space-y-3">
-                      <input required value={registrationForm.name} onChange={e => setRegistrationForm({ ...registrationForm, name: e.target.value })} placeholder="Nom complet" className="w-full rounded-lg border border-[#d9dfe8] px-3 py-2 text-sm outline-none focus:border-[#315ca8]" />
-                      <input required type="email" value={registrationForm.email} onChange={e => setRegistrationForm({ ...registrationForm, email: e.target.value })} placeholder="Adresse e-mail" className="w-full rounded-lg border border-[#d9dfe8] px-3 py-2 text-sm outline-none focus:border-[#315ca8]" />
-                      <input value={registrationForm.phone} onChange={e => setRegistrationForm({ ...registrationForm, phone: e.target.value })} placeholder="Téléphone (facultatif)" className="w-full rounded-lg border border-[#d9dfe8] px-3 py-2 text-sm outline-none focus:border-[#315ca8]" />
-                      <button type="submit" disabled={registrationLoading} className="w-full rounded-lg bg-[#e5262e] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{registrationLoading ? "Enregistrement…" : "Confirmer ma participation"}</button>
-                    </form>}
-                  </>
-                )}
-              </div>
-            )}
-            {registrationMessage && <p className="mt-4 text-xs font-semibold text-[#315ca8]">{registrationMessage}</p>}
-          </aside>
+      <div className="section-container py-12 md:py-16">
+        <div className="mx-auto max-w-3xl">
+          {score && <Scoreboard {...score} />}
+          <div className={prose}>
+            {body ? <ReactMarkdown components={{ a: ({ href, children }) => <TextLink href={href}>{children}</TextLink> }}>{body}</ReactMarkdown> : <p>{t('content_detail.no_description')}</p>}
+          </div>
+          {event && upcoming && <div className="mt-10"><RegistrationCard event={event} /></div>}
         </div>
-      </section>
-    </main>
+
+        {media.length > 0 && (
+          <section className={`mx-auto mt-14 ${media.length > 2 && media.length !== 4 ? 'max-w-5xl' : 'max-w-3xl'}`}>
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 className="text-2xl font-bold md:text-3xl">{t(videos && !photos ? 'content_detail.in_video' : 'content_detail.in_pictures')}</h2>
+              {media.length > 1 && <p className="text-sm text-muted-foreground">{[photos > 0 && t('content_detail.photos', { count: photos }), videos > 0 && t('content_detail.videos', { count: videos })].filter(Boolean).join(' · ')}</p>}
+            </div>
+            <MediaWall items={media} title={content.title} onOpen={(index) => setViewer(all.length - media.length + index)} />
+          </section>
+        )}
+
+        <div className="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-between gap-6 border-t border-border pt-8">
+          <ShareBar title={content.title} />
+          {content.album && (
+            <Link to={`/gallery/${content.album.id}`} className="group inline-flex min-h-11 items-center gap-2 font-bold text-congo-blue hover:underline">
+              <HiPhotograph className="h-5 w-5 shrink-0" />{t('content_detail.see_album')}<HiArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <section className="bg-muted/60 py-14 md:py-20">
+          <div className="section-container">
+            <h2 className="mb-8 text-2xl font-bold md:text-3xl">{t(isEvent ? 'content_detail.other_events' : 'content_detail.other_news')}</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {related.map((item) => (
+                <PostCard
+                  key={item.id}
+                  to={`${back}/${item.id}`}
+                  title={item.title}
+                  text={'description' in item ? item.description : item.excerpt || item.content}
+                  image={item.image_url || item.image}
+                  icon={isEvent ? HiCalendar : HiNewspaper}
+                  date={postDate(dayOf(item), i18n.language)}
+                  action={t(isEvent ? 'events.see' : 'news.read')}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <MediaViewer items={all} title={content.title} index={viewer} onChange={setViewer} />
+    </div>
   );
 }

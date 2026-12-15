@@ -26,6 +26,7 @@ except ImportError:  # Optional until Google OAuth is enabled in the local envir
     google_requests = None
     id_token = None
 
+from django.contrib.sessions.models import Session
 from census.models import CensusData
 from census.serializers import CensusDataSerializer
 from content.models import Alumni, Mandate, Member
@@ -540,6 +541,16 @@ class ApproveAccountView(APIView):
         return Response({'message': f"Compte de {target_user.email} {'approuvé' if action == 'approve' else 'refusé'}."})
 
 
+def _end_sessions(users):
+    """Signs the given people out everywhere, so a former president keeps no open page of the presidency."""
+    ids = {str(user.pk) for user in users}
+    if not ids:
+        return
+    for session in Session.objects.filter(expire_date__gt=timezone.now()):
+        if session.get_decoded().get('_auth_user_id') in ids:
+            session.delete()
+
+
 class AssignPresidentView(APIView):
     def post(self, request):
         if not is_system_admin(request.user):
@@ -552,10 +563,14 @@ class AssignPresidentView(APIView):
             return Response({'error': 'Personne recensée ou utilisateur introuvable.'}, status=status.HTTP_404_NOT_FOUND)
 
         with transaction.atomic():
-            current_presidents = UserProfile.objects.filter(role='president')
+            # There is one president: the outgoing one goes back to being an ordinary member.
+            outgoing = UserProfile.objects.filter(role='president').select_related('user')
             if target_user:
-                current_presidents = current_presidents.exclude(user=target_user)
-            current_presidents.update(role='user')
+                outgoing = outgoing.exclude(user=target_user)
+            outgoing_users = [profile.user for profile in outgoing]
+            outgoing.update(role='user')
+            # An older designation must not make someone president again when they create an account.
+            CensusData.objects.exclude(pk=census_record.pk if census_record else None).exclude(president_designated_at=None).update(president_designated_at=None)
             if census_record:
                 census_record.president_designated_at = timezone.now()
                 census_record.save(update_fields=['president_designated_at'])
@@ -564,9 +579,69 @@ class AssignPresidentView(APIView):
                 profile.role = 'president'
                 profile.approval_status = 'approved'
                 profile.save(update_fields=['role', 'approval_status', 'updated_at'])
+                Notification.objects.create(user=target_user, kind='account', title='Vous êtes président de la communauté', body='Votre compte a maintenant accès à l’espace de la présidence.')
+            for user in outgoing_users:
+                Notification.objects.create(user=user, kind='account', title='Fin de votre mandat de président', body='Votre accès à l’espace de la présidence a pris fin. Votre compte reste un compte de membre.')
+            _end_sessions(outgoing_users)
         if target_user:
             return Response({'message': f'{target_user.email} est désormais le Président de la Communauté.'})
         return Response({'message': 'Désignation enregistrée. La personne pourra créer ses identifiants avec l’email du recensement.'})
+
+
+class RemovePresidentView(APIView):
+    """Ends a mandate without naming a successor yet: the president goes back to being a member."""
+
+    def post(self, request):
+        if not is_system_admin(request.user):
+            return Response({'error': "Seul l'administrateur système peut retirer le rôle de président."}, status=status.HTTP_403_FORBIDDEN)
+        presidents = list(UserProfile.objects.filter(role='president').select_related('user'))
+        designated = CensusData.objects.exclude(president_designated_at=None)
+        if not presidents and not designated.exists():
+            return Response({'error': "Personne n'a le rôle de président."}, status=status.HTTP_404_NOT_FOUND)
+        with transaction.atomic():
+            UserProfile.objects.filter(pk__in=[profile.pk for profile in presidents]).update(role='user')
+            designated.update(president_designated_at=None)
+            for profile in presidents:
+                Notification.objects.create(user=profile.user, kind='account', title='Fin de votre mandat de président', body='Votre accès à l’espace de la présidence a pris fin. Votre compte reste un compte de membre.')
+            _end_sessions([profile.user for profile in presidents])
+        return Response({'message': 'Le rôle de président a été retiré. La communauté n’a pas de président tant que vous n’en nommez pas un nouveau.'})
+
+
+class TreasuryView(APIView):
+    """The community's cash box: every contribution recorded, whoever was president at the time."""
+
+    def get(self, request):
+        if not is_community_manager(request.user):
+            return Response({'error': 'Permissions insuffisantes.'}, status=status.HTTP_403_FORBIDDEN)
+        today = timezone.localdate()
+        current = _month_start(today)
+        payments = MembershipPayment.objects.select_related('user', 'recorded_by')
+        total = sum((payment.amount for payment in payments), Decimal('0'))
+        months = []
+        for offset in range(-11, 1):
+            month = _shift_month(current, offset)
+            months.append({'month': month, 'amount': sum((payment.amount for payment in payments if _month_start(payment.payment_date) == month), Decimal('0'))})
+        accounts = [_dues(profile.user, profile) for profile in UserProfile.objects.filter(approval_status='approved').select_related('user')]
+
+        def name(user):
+            record = getattr(getattr(user, 'profile', None), 'census_record', None)
+            return f'{record.first_name} {record.last_name}' if record else (user.get_full_name() or user.username) if user else ''
+
+        latest = sorted(payments, key=lambda payment: (payment.payment_date, payment.pk), reverse=True)[:8]
+        return Response({
+            'currency': 'TL',
+            'total_collected': total,
+            'collected_this_month': months[-1]['amount'],
+            'collected_this_year': sum((payment.amount for payment in payments if payment.payment_date.year == today.year), Decimal('0')),
+            'outstanding': sum((account['debt_amount'] for account in accounts), Decimal('0')),
+            'members': len(accounts),
+            'members_up_to_date': sum(1 for account in accounts if account['up_to_date']),
+            'months': months,
+            'latest': [
+                {'id': payment.id, 'member': (name(payment.user) if payment.user else payment.member_name) or 'Ancien membre', 'amount': payment.amount, 'payment_month': payment.payment_month, 'payment_date': payment.payment_date, 'recorded_by': name(payment.recorded_by) if payment.recorded_by else payment.recorded_by_name}
+                for payment in latest
+            ],
+        })
 
 
 class MandateManagementView(APIView):

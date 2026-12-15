@@ -18,7 +18,8 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-load_dotenv(os.path.join(BASE_DIR, '.env'))
+# Windows editors add an invisible mark at the start of the file: « utf-8-sig » ignores it.
+load_dotenv(os.path.join(BASE_DIR, '.env'), encoding='utf-8-sig')
 
 
 def _env_bool(name, default):

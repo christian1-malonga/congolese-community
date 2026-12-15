@@ -1,14 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { HiX, HiChevronLeft, HiChevronRight, HiDownload, HiHeart, HiBookmark, HiShare } from 'react-icons/hi';
-import { FaWhatsapp, FaFacebook, FaInstagram, FaEnvelope } from 'react-icons/fa';
-import api, { getMediaUrl, getGalleryHighlights } from '../api/api';
+import { motion } from 'framer-motion';
+import { HiPhotograph, HiVideoCamera } from 'react-icons/hi';
+import { getMediaUrl, getGalleryHighlights } from '../api/api';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
-import { GalleryHighlight, GalleryImage } from '@/types';
-import { useToast } from '@/hooks/use-toast';
+import { GalleryHighlight } from '@/types';
 
 export const GalleryPage = () => {
   const { t } = useTranslation();
@@ -55,9 +52,8 @@ export const GalleryPage = () => {
       </section>
 
 
-
       {/* Highlights Grid */}
-      <section className="py-24">
+      <section className="py-12 md:py-20">
         <div className="section-container">
           {loading ? (
             <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
@@ -68,30 +64,42 @@ export const GalleryPage = () => {
                 </div>
               ))}
             </div>
+          ) : error ? (
+            <p className="py-16 text-center text-muted-foreground">{error}</p>
           ) : (
-            <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {highlights.map((highlight, index) => (
+            <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {highlights.map((highlight, index) => {
+                const videos = highlight.images.filter((item) => item.media_type === 'video').length;
+                const photos = highlight.images.length - videos;
+                return (
                 <motion.div
                   key={highlight.id}
-                  initial={{ opacity: 0, scale: 0.8 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: index * 0.1 }}
+                  transition={{ delay: Math.min(index, 6) * 0.08 }}
                   className="group flex h-full cursor-pointer flex-col"
                 >
-                  <Link to={`/gallery/${highlight.id}`}>
-                    <div className="relative mb-5 flex aspect-[4/3] w-full items-center justify-center overflow-hidden transition-all duration-300 group-hover:-translate-y-1">
+                  <Link to={`/gallery/${highlight.id}`} className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-4">
+                    {/* Every cover fills the same frame, whatever the shape of the photo. */}
+                    <div className="relative mb-4 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted shadow-[var(--shadow-card)] transition-shadow duration-300 group-hover:shadow-xl">
                       <img
                         src={getMediaUrl(highlight.cover_image_url || highlight.cover_image)}
                         alt={highlight.title}
-                        className="block h-full w-full object-contain"
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
+                      <span className="absolute bottom-3 right-3 flex items-center gap-3 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white">
+                        {photos > 0 && <span className="flex items-center gap-1.5"><HiPhotograph aria-hidden className="h-4 w-4" />{photos}<span className="sr-only"> photos</span></span>}
+                        {videos > 0 && <span className="flex items-center gap-1.5"><HiVideoCamera aria-hidden className="h-4 w-4" />{videos}<span className="sr-only"> {t('gallery.videos')}</span></span>}
+                      </span>
                     </div>
                     <span className="block min-h-7 line-clamp-2 font-heading text-xl font-bold leading-7 tracking-tight text-foreground transition-colors group-hover:text-congo-blue">
                       {highlight.title}
                     </span>
                   </Link>
                 </motion.div>
-                ))}
+                );
+              })}
               </div>
           )}
         </div>

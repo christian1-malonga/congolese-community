@@ -3,6 +3,7 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 class Event(models.Model):
@@ -21,6 +22,10 @@ class Event(models.Model):
     time = models.CharField(max_length=50, blank=True, null=True)
     location = models.CharField(max_length=255, blank=True, null=True)
     image = models.ImageField(upload_to='events/', blank=True, null=True)
+    album = models.ForeignKey(
+        'gallery.GalleryHighlight', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name='Album photo',
+    )
     capacity = models.PositiveIntegerField(
         'Places disponibles', blank=True, null=True,
         help_text="Nombre maximum de participants. Laisser vide pour un nombre illimité.",
@@ -65,7 +70,12 @@ class NewsArticle(models.Model):
     excerpt = models.TextField(blank=True)
     content = models.TextField()
     image = models.ImageField(upload_to='news/', blank=True, null=True)
-    date = models.DateField(auto_now_add=True)
+    album = models.ForeignKey(
+        'gallery.GalleryHighlight', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name='Album photo',
+    )
+    # Day of publication. Editable, so that an older post keeps its own date.
+    date = models.DateField(default=timezone.localdate)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -74,6 +84,34 @@ class NewsArticle(models.Model):
 
     class Meta:
         ordering = ['-date', '-created_at']
+
+
+class ContentMedia(models.Model):
+    """A photo or a video shown on the page of one event or one news article."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, null=True, blank=True, related_name='media')
+    article = models.ForeignKey(NewsArticle, on_delete=models.CASCADE, null=True, blank=True, related_name='media')
+    file = models.FileField('Photo ou vidéo', upload_to='content/media/')
+    poster = models.ImageField('Image avant lecture', upload_to='content/posters/', blank=True)
+    order = models.PositiveIntegerField('Ordre', default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Photo ou vidéo'
+        verbose_name_plural = 'Photos et vidéos'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(event__isnull=False, article__isnull=True) | models.Q(event__isnull=True, article__isnull=False),
+                name='content_media_one_parent',
+            ),
+        ]
+
+    def __str__(self):
+        return self.file.name
+
+    @property
+    def is_video(self):
+        return self.file.name.lower().endswith(('.mp4', '.webm', '.ogg', '.mov'))
 
 
 class Opportunity(models.Model):
@@ -231,23 +269,115 @@ class FAQ(models.Model):
 
 class Document(models.Model):
     CATEGORY_CHOICES = [
-        ('constitution', 'Constitution'),
-        ('regulations', 'Regulations'),
-        ('minutes', 'Meeting Minutes'),
-        ('letters', 'Letters'),
-        ('notices', 'Notices'),
-        ('other', 'Other'),
+        ('constitution', 'Statuts / constitution'),
+        ('regulations', 'Règlements'),
+        ('minutes', 'Procès-verbaux'),
+        ('letters', 'Lettres'),
+        ('notices', 'Avis et communiqués'),
+        ('other', 'Autre'),
     ]
 
-    title = models.CharField(max_length=255)
-    description = models.TextField(blank=True)
-    file = models.FileField(upload_to='documents/')
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='other')
-    other_category_name = models.CharField(max_length=255, blank=True, null=True)
-    uploaded_at = models.DateTimeField(auto_now_add=True)
+    title = models.CharField('Titre', max_length=255)
+    description = models.TextField('Description', blank=True, help_text='Une ou deux phrases : ce que contient le document et à qui il sert.')
+    file = models.FileField('Fichier', upload_to='documents/', help_text='PDF de préférence : il s’ouvre directement dans le navigateur.')
+    category = models.CharField('Catégorie', max_length=20, choices=CATEGORY_CHOICES, default='other')
+    other_category_name = models.CharField('Nom de la catégorie (si « Autre »)', max_length=255, blank=True, null=True)
+    uploaded_at = models.DateTimeField('Ajouté le', auto_now_add=True)
 
     def __str__(self):
         return self.title
 
     class Meta:
         ordering = ['-uploaded_at']
+
+
+def _lines(text):
+    """Text typed one item per line in the admin, as a list without the empty lines."""
+    return [line.strip().lstrip('-•').strip() for line in (text or '').splitlines() if line.strip().lstrip('-•').strip()]
+
+
+class Service(models.Model):
+    """A practical guide of the Services page (passport, residence permit, Adakart…)."""
+    ICON_CHOICES = [
+        ('passport', 'Passeport'),
+        ('residence', 'Permis de séjour'),
+        ('card', 'Carte / application'),
+        ('bus', 'Transport'),
+        ('health', 'Santé'),
+        ('money', 'Argent / banque'),
+        ('home', 'Logement'),
+        ('school', 'Université'),
+        ('info', 'Information'),
+    ]
+
+    title = models.CharField('Titre', max_length=200)
+    summary = models.CharField('Résumé', max_length=300, help_text='Une phrase qui dit à quoi sert ce guide.')
+    icon = models.CharField('Icône', max_length=20, choices=ICON_CHOICES, default='info')
+    documents = models.TextField('Documents à préparer', blank=True, help_text='Un document par ligne.')
+    notes = models.TextField('À savoir', blank=True, help_text='Un conseil par ligne.')
+    order = models.PositiveIntegerField('Ordre', default=0)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+    updated_at = models.DateTimeField('Mis à jour le', auto_now=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Service (guide)'
+        verbose_name_plural = 'Services (guides)'
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def document_list(self):
+        return _lines(self.documents)
+
+    @property
+    def note_list(self):
+        return _lines(self.notes)
+
+
+class ServiceStep(models.Model):
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='steps', verbose_name='Service')
+    title = models.CharField('Titre de l’étape', max_length=255)
+    points = models.TextField('Détails', help_text='Un point par ligne. Commencez par « Important : » ou « Attention : » pour le mettre en avant. Les liens https://… deviennent cliquables.')
+    order = models.PositiveIntegerField('Ordre', default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Étape'
+        verbose_name_plural = 'Étapes'
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def point_list(self):
+        return _lines(self.points)
+
+
+class ShuttleLine(models.Model):
+    """A Near East University shuttle line, with its stops and departure times."""
+    KIND_CHOICES = [('circular', 'Circulaire (boucle)'), ('city', 'Campus ⇄ ville')]
+
+    name = models.CharField('Nom de la ligne', max_length=120)
+    area = models.CharField('Région', max_length=120, blank=True, help_text='Par exemple : Nicosie, Kyrenia…')
+    kind = models.CharField('Type', max_length=20, choices=KIND_CHOICES, default='circular')
+    stops = models.TextField('Arrêts', help_text='Un arrêt par ligne, dans l’ordre.')
+    weekday = models.CharField('Départs du lundi au vendredi', max_length=400, blank=True, help_text='Heures séparées par des virgules : 07:15, 08:15… Pour une ligne campus ⇄ ville : départs du campus.')
+    saturday = models.CharField('Départs le samedi', max_length=400, blank=True)
+    sunday = models.CharField('Départs le dimanche', max_length=400, blank=True)
+    city_to_campus = models.CharField('Retours ville → campus (lundi au vendredi)', max_length=400, blank=True)
+    order = models.PositiveIntegerField('Ordre', default=0)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Ligne de navette'
+        verbose_name_plural = 'Lignes de navette'
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def stop_list(self):
+        return _lines(self.stops)

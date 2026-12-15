@@ -8,9 +8,9 @@ class GalleryImageInline(admin.TabularInline):
 
 @admin.register(GalleryHighlight)
 class GalleryHighlightAdmin(ImageCroppingMixin, admin.ModelAdmin):
-    list_display = ('title', 'created_at', 'order')
+    list_display = ('title', 'event_date', 'is_active', 'created_at', 'order')
     inlines = [GalleryImageInline]
-    list_editable = ('order',)
+    list_editable = ('event_date', 'is_active', 'order')
 
 @admin.register(GalleryImage)
 class GalleryImageAdmin(admin.ModelAdmin):

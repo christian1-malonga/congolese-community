@@ -1,10 +1,15 @@
+import datetime
+
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
-from content.models import Event, EventRegistration, FAQ
+from content.models import ContentMedia, Event, EventRegistration, FAQ, NewsArticle
 from core.models import UserProfile
+from gallery.models import GalleryHighlight
 
 
 class EventRegistrationTests(TestCase):
@@ -68,6 +73,31 @@ class EventRegistrationTests(TestCase):
         self.assertEqual(len(res.json()), 1)
 
 
+class ContentPageTests(TestCase):
+    def test_article_keeps_its_date_and_sends_its_media(self):
+        # bulk_create: the cover is only a name here, there is no file to resize.
+        GalleryHighlight.objects.bulk_create([GalleryHighlight(title='Album', cover_image='gallery/covers/a.jpg')])
+        album = GalleryHighlight.objects.get(title='Album')
+        article = NewsArticle.objects.create(title='A', content='Texte', date=datetime.date(2024, 1, 1), album=album)
+        ContentMedia.objects.create(article=article, file='content/media/b.jpg', order=2)
+        ContentMedia.objects.create(article=article, file='content/media/a.mp4', poster='content/posters/a.jpg', order=1)
+        body = APIClient().get(f'/api/news/{article.pk}/').json()
+        self.assertEqual(body['date'], '2024-01-01')
+        self.assertEqual([item['type'] for item in body['media']], ['video', 'image'])
+        self.assertEqual(body['album'], {'id': album.pk, 'title': 'Album'})
+        self.assertNotIn('media', APIClient().get('/api/news/').json()[0])
+
+        GalleryHighlight.objects.filter(pk=album.pk).update(is_active=False)
+        self.assertIsNone(APIClient().get(f'/api/news/{article.pk}/').json()['album'])
+
+    def test_article_without_date_gets_today(self):
+        self.assertEqual(NewsArticle.objects.create(title='A', content='T').date, timezone.localdate())
+
+    def test_media_needs_exactly_one_page(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ContentMedia.objects.create(file='content/media/a.jpg')
+
+
 class PaginationTests(TestCase):
     def setUp(self):
         for i in range(25):
@@ -104,3 +134,28 @@ class ThrottlingTests(TestCase):
             codes.append(res.status_code)
         self.assertNotEqual(codes[0], 429, codes)
         self.assertIn(429, codes)
+
+
+class ServicePageTests(TestCase):
+    """The guides and shuttles of the Services page come from the database."""
+
+    def test_the_default_guides_and_lines_are_listed(self):
+        guides = self.client.get('/api/services/').json()
+        self.assertEqual([guide['icon'] for guide in guides], ['passport', 'residence', 'card'])
+        self.assertIn('https://e-nif.dgirdc.cd/', ' '.join(guides[0]['steps'][0]['points']))
+        self.assertTrue(guides[0]['documents'])
+        lines = self.client.get('/api/shuttle-lines/').json()
+        self.assertEqual(len(lines), 8)
+        self.assertEqual(lines[0]['stops'][0], 'NEU Campus Main Station (8th Dormitory)')
+
+    def test_a_hidden_guide_is_not_listed_and_lines_are_split(self):
+        from .models import Service, ServiceStep
+        Service.objects.update(is_active=False)
+        guide = Service.objects.create(title='Ouvrir un compte', summary='La banque.', icon='money', notes='- Venez tôt\n\n• Prenez votre passeport')
+        ServiceStep.objects.create(service=guide, title='Aller à la banque', points='Prendre le bus\n\n  Attention : fermée le dimanche  ')
+        [listed] = self.client.get('/api/services/').json()
+        self.assertEqual(listed['notes'], ['Venez tôt', 'Prenez votre passeport'])
+        self.assertEqual(listed['steps'][0]['points'], ['Prendre le bus', 'Attention : fermée le dimanche'])
+
+    def test_visitors_cannot_change_a_guide(self):
+        self.assertEqual(self.client.post('/api/services/', {'title': 'x'}).status_code, 405)

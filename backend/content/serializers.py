@@ -2,7 +2,7 @@ import datetime
 import re
 
 from rest_framework import serializers
-from .models import Event, EventRegistration, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate
+from .models import ContentMedia, Event, EventRegistration, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate, Service, ServiceStep, ShuttleLine
 
 
 class MandateSerializer(serializers.ModelSerializer):
@@ -72,13 +72,70 @@ class AlumniSerializer(serializers.ModelSerializer):
         return None
 
 
+class ServiceStepSerializer(serializers.ModelSerializer):
+    points = serializers.ListField(source='point_list', read_only=True)
+
+    class Meta:
+        model = ServiceStep
+        fields = ['id', 'title', 'points', 'order']
+
+
+class ServiceSerializer(serializers.ModelSerializer):
+    steps = ServiceStepSerializer(many=True, read_only=True)
+    documents = serializers.ListField(source='document_list', read_only=True)
+    notes = serializers.ListField(source='note_list', read_only=True)
+
+    class Meta:
+        model = Service
+        fields = ['id', 'title', 'summary', 'icon', 'steps', 'documents', 'notes', 'order', 'updated_at']
+
+
+class ShuttleLineSerializer(serializers.ModelSerializer):
+    stops = serializers.ListField(source='stop_list', read_only=True)
+
+    class Meta:
+        model = ShuttleLine
+        fields = ['id', 'name', 'area', 'kind', 'stops', 'weekday', 'saturday', 'sunday', 'city_to_campus', 'order']
+
+
 class FAQSerializer(serializers.ModelSerializer):
     class Meta:
         model = FAQ
         fields = ['id', 'question', 'answer', 'is_active', 'order']
 
 
-class EventSerializer(serializers.ModelSerializer):
+class ContentMediaSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+    poster_url = serializers.SerializerMethodField()
+    type = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ContentMedia
+        fields = ['id', 'url', 'poster_url', 'type']
+
+    def get_url(self, obj):
+        return obj.file.url
+
+    def get_poster_url(self, obj):
+        return obj.poster.url if obj.poster else None
+
+    def get_type(self, obj):
+        return 'video' if obj.is_video else 'image'
+
+
+class PageDetailsMixin:
+    """Photos and album of one page. The lists do not need them."""
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        if getattr(self.context.get('view'), 'action', None) == 'retrieve':
+            data['media'] = ContentMediaSerializer(obj.media.all(), many=True).data
+            album = obj.album
+            data['album'] = {'id': album.pk, 'title': album.title} if album and album.is_active else None
+        return data
+
+
+class EventSerializer(PageDetailsMixin, serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
     registrations_count = serializers.SerializerMethodField()
     is_full = serializers.SerializerMethodField()
@@ -111,7 +168,7 @@ class EventRegistrationSerializer(serializers.ModelSerializer):
         read_only_fields = ('event', 'user', 'created_at')
 
 
-class NewsArticleSerializer(serializers.ModelSerializer):
+class NewsArticleSerializer(PageDetailsMixin, serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -120,7 +177,7 @@ class NewsArticleSerializer(serializers.ModelSerializer):
             'id', 'title', 'excerpt', 'content', 'image', 'image_url',
             'date', 'is_active', 'created_at',
         ]
-        read_only_fields = ('date', 'created_at')
+        read_only_fields = ('created_at',)
 
     def get_image_url(self, obj):
         if obj.image:
@@ -153,9 +210,21 @@ class DocumentSerializer(serializers.ModelSerializer):
         model = Document
         fields = [
             'id', 'title', 'description', 'file', 'file_url', 'category',
-            'other_category_name', 'uploaded_at',
+            'other_category_name', 'uploaded_at', 'file_size', 'file_type',
         ]
         read_only_fields = ('uploaded_at',)
+
+    file_size = serializers.SerializerMethodField()
+    file_type = serializers.SerializerMethodField()
+
+    def get_file_size(self, obj):
+        try:
+            return obj.file.size if obj.file else None
+        except OSError:
+            return None
+
+    def get_file_type(self, obj):
+        return obj.file.name.rsplit('.', 1)[-1].lower() if obj.file and '.' in obj.file.name else ''
 
     def get_file_url(self, obj):
         if obj.file:
