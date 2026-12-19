@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 const CEREMONY_ALBUM = '/gallery/160';
 
 export const AlumniPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [alumni, setAlumni] = useState<AlumniMember[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [year, setYear] = useState('all');
@@ -24,11 +24,18 @@ export const AlumniPage = () => {
   }, []);
 
   const list = useMemo(() => alumni ?? [], [alumni]);
-  const years = useMemo(() => [...new Set(list.map((item) => item.academic_year).filter(Boolean))].sort().reverse(), [list]);
+  // A promotion is the month of its graduation (« 2026-06 »), or the year alone when no date is known.
+  const promotionOf = (item: AlumniMember) => item.graduation_date?.slice(0, 7) || item.academic_year;
+  const years = useMemo(() => [...new Set(list.map(promotionOf).filter(Boolean))].sort().reverse(), [list]);
+  const promotionName = (value: string) => {
+    if (!/^\d{4}-\d{2}$/.test(value)) return value;
+    const [year, month] = value.split('-').map(Number);
+    return new Date(year, month - 1, 1).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' });
+  };
   // A diploma reads "Licence en Architecture": the field is what follows « en ».
   const fields = useMemo(() => new Set(list.map((item) => item.role.replace(/^.*?\ben\s+/i, '').replace(/\s*\(.*\)$/, ''))), [list]);
   const query = search.trim().toLowerCase();
-  const shown = list.filter((item) => (year === 'all' || item.academic_year === year) && `${item.name} ${item.role}`.toLowerCase().includes(query));
+  const shown = list.filter((item) => (year === 'all' || promotionOf(item) === year) && `${item.name} ${item.role}`.toLowerCase().includes(query));
 
   return (
     <div className="min-h-screen bg-background">
@@ -46,7 +53,7 @@ export const AlumniPage = () => {
       <section className="section-container py-12 md:py-16">
         {alumni === null ? (
           failed ? <p className="py-16 text-center text-muted-foreground">{t('community_pages.load_error')}</p> : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((item) => <div key={item} className="aspect-[3/4] animate-pulse rounded-3xl bg-muted" />)}</div>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((item) => <div key={item} className="aspect-[4/5] animate-pulse rounded-3xl bg-muted" />)}</div>
           )
         ) : list.length === 0 ? (
           <div className="rounded-3xl bg-card px-6 py-14 text-center shadow-[var(--shadow-card)]">
@@ -66,7 +73,7 @@ export const AlumniPage = () => {
                     className={cn('min-h-10 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-2',
                       year === value ? 'border-congo-blue bg-congo-blue text-white' : 'border-border bg-card hover:border-congo-blue/50')}
                   >
-                    {value === 'all' ? t('community_pages.alumni.all_years') : t('community_pages.alumni.class_of', { year: value })}
+                    {value === 'all' ? t('community_pages.alumni.all_years') : t('community_pages.alumni.class_of', { year: promotionName(value) })}
                   </button>
                 ))}
               </div>
@@ -77,30 +84,31 @@ export const AlumniPage = () => {
             </div>
 
             {years.filter((value) => year === 'all' || value === year).map((value) => {
-              const group = shown.filter((item) => item.academic_year === value);
+              const group = shown.filter((item) => promotionOf(item) === value);
               if (!group.length) return null;
               return (
                 <div key={value} className="mt-10">
                   <div className="flex items-baseline gap-3">
-                    <h2 className="text-2xl md:text-3xl">{t('community_pages.alumni.class_of', { year: value })}</h2>
+                    <h2 className="text-2xl md:text-3xl">{t('community_pages.alumni.class_of', { year: promotionName(value) })}</h2>
                     <span className="text-sm font-semibold text-muted-foreground">{t('community_pages.alumni.count', { count: group.length })}</span>
                   </div>
-                  <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+                  <ul className="mt-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                     {group.map((item) => {
                       const picture = item.image_url || item.image;
                       return (
-                        <li key={item.id} className="group relative overflow-hidden rounded-3xl bg-hero shadow-[var(--shadow-card)]">
-                          <div className="aspect-[3/4]">
-                            {picture ? (
-                              <img src={getMediaUrl(picture)} alt="" loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
-                            ) : (
-                              <span className="flex h-full items-center justify-center font-heading text-4xl font-bold text-white/80" aria-hidden="true">{initials(item.name)}</span>
-                            )}
-                          </div>
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 pt-16 text-white">
+                        <li key={item.id} className="flex flex-col overflow-hidden rounded-3xl bg-card shadow-[var(--shadow-card)]">
+                          {picture ? (
+                            // The community's poster, shown whole and untouched.
+                            <a href={getMediaUrl(picture)} target="_blank" rel="noopener noreferrer" className="block bg-muted" aria-label={t('community_pages.alumni.open_poster', { name: item.name })}>
+                              <img src={getMediaUrl(picture)} alt={t('community_pages.alumni.poster_alt', { name: item.name })} loading="lazy" className="block h-auto w-full" />
+                            </a>
+                          ) : (
+                            <span className="flex aspect-[4/5] items-center justify-center bg-hero font-heading text-4xl font-bold text-white/80" aria-hidden="true">{initials(item.name)}</span>
+                          )}
+                          <div className="flex flex-1 flex-col p-4">
                             <p className="break-words font-heading text-base font-bold leading-tight sm:text-lg">{item.name}</p>
-                            <p className="mt-1 line-clamp-2 text-xs leading-snug text-white/85 sm:text-sm">{item.role}</p>
-                            {item.bio && <p className="mt-2 rounded-lg bg-congo-yellow/90 px-2 py-1 text-[11px] font-bold leading-snug text-black">{item.bio}</p>}
+                            <p className="mt-1 text-xs leading-snug text-muted-foreground sm:text-sm">{item.role}</p>
+                            {item.bio && <p className="mt-3 w-fit rounded-lg bg-congo-yellow/90 px-2 py-1 text-[11px] font-bold leading-snug text-black">{item.bio}</p>}
                           </div>
                         </li>
                       );

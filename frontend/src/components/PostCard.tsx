@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { HiArrowRight, HiCalendar } from 'react-icons/hi';
 import type { IconType } from 'react-icons';
 import { getMediaUrl } from '@/api/api';
+import { plainSummary } from '@/lib/utils';
 
 interface PostCardProps {
   to: string;
@@ -31,7 +32,7 @@ export const PostCard = ({ to, title, text, image, icon: Icon, date, badge, deta
         <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
           <p className="flex items-center gap-2 text-sm font-semibold text-amber-700"><HiCalendar className="h-4 w-4 shrink-0" />{date}</p>
           <h3 className="mt-2 line-clamp-3 break-words font-heading text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-congo-blue">{title}</h3>
-          <p className="mt-2 line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">{text}</p>
+          <p className="mt-2 line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">{plainSummary(text)}</p>
           {details.length > 0 && (
             <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
               {details.map(({ icon: DetailIcon, text: detail }) => <li key={detail} className="flex min-w-0 items-start gap-2"><DetailIcon className="mt-0.5 h-4 w-4 shrink-0 text-congo-blue" /><span className="min-w-0 break-words">{detail}</span></li>)}

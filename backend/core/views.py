@@ -1,12 +1,13 @@
 import datetime
-import json
-import os
+import logging
 import re
-from decimal import Decimal, InvalidOperation
-from urllib.request import Request, urlopen
+from decimal import Decimal
 
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
+from django.contrib.auth.tokens import default_token_generator
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
@@ -31,7 +32,9 @@ from census.models import CensusData
 from census.serializers import CensusDataSerializer
 from content.models import Alumni, Mandate, Member
 from content.serializers import AlumniSerializer, MandateSerializer
-from .models import MembershipPayment, Notification, UserProfile
+from .models import MembershipPayment, Notification, UserProfile, person_name
+
+logger = logging.getLogger(__name__)
 
 
 def get_profile(user):
@@ -137,6 +140,63 @@ class RegisterView(APIView):
             ),
             'user': get_user_profile_data(user),
         }, status=status.HTTP_201_CREATED)
+
+
+class PasswordResetRequestView(APIView):
+    """Send a link to choose a new password.  The answer never says whether the email exists."""
+    permission_classes = [permissions.AllowAny]
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        value = request.data.get('email', '')
+        email = value.strip().lower() if isinstance(value, str) else ''
+        if not email:
+            return Response({'error': 'Indiquez votre adresse email.'}, status=status.HTTP_400_BAD_REQUEST)
+        for user in User.objects.filter(email__iexact=email, is_active=True):
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            link = f'{settings.FRONTEND_URL}/reinitialiser-mot-de-passe/{uid}/{token}'
+            try:
+                send_mail(
+                    'NEUCA : choisir un nouveau mot de passe',
+                    (
+                        'Bonjour,\n\n'
+                        'Une demande de nouveau mot de passe a été faite pour votre compte NEUCA.\n'
+                        f'Pour choisir votre nouveau mot de passe, ouvrez ce lien (valable 3 jours) :\n{link}\n\n'
+                        'Si vous n’avez rien demandé, ignorez simplement cet email : votre mot de passe ne change pas.\n\n'
+                        'La Communauté Congolaise NEUCA'
+                    ),
+                    settings.DEFAULT_FROM_EMAIL,
+                    [user.email],
+                )
+            except Exception:  # noqa: BLE001 - the answer stays the same, the error is logged
+                logger.exception('Password reset email could not be sent')
+        return Response({'message': 'Si un compte existe avec cette adresse, un email avec un lien vient d’être envoyé.'})
+
+
+class PasswordResetConfirmView(APIView):
+    """Set the new password chosen from the link of the email."""
+    permission_classes = [permissions.AllowAny]
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        uid, token, password = (request.data.get(key, '') for key in ('uid', 'token', 'password'))
+        if not all(isinstance(v, str) and v for v in (uid, token, password)):
+            return Response({'error': 'Lien ou mot de passe manquant.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            user = User.objects.get(pk=force_str(urlsafe_base64_decode(uid)), is_active=True)
+        except (User.DoesNotExist, ValueError, TypeError, OverflowError):
+            user = None
+        if user is None or not default_token_generator.check_token(user, token):
+            return Response({'error': 'Ce lien n’est plus valable. Demandez-en un nouveau.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_password(password, user)
+        except DjangoValidationError as error:
+            return Response({'error': ' '.join(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(password)
+        user.save(update_fields=['password'])
+        _end_sessions([user])
+        return Response({'message': 'Votre mot de passe a été changé. Vous pouvez vous connecter.'})
 
 
 class CsrfTokenView(APIView):
@@ -282,6 +342,37 @@ class NotificationListView(APIView):
         Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
         return Response({'message': 'Notifications lues.'})
 
+    def delete(self, request):
+        """Delete all the notifications of the signed-in user."""
+        if not request.user.is_authenticated:
+            return Response({'error': 'Non autorisé.'}, status=status.HTTP_401_UNAUTHORIZED)
+        Notification.objects.filter(user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class NotificationDetailView(APIView):
+    """PATCH: mark one notification as read.  DELETE: remove it.  Only the owner can."""
+
+    def _mine(self, request, pk):
+        if not request.user.is_authenticated:
+            return None
+        return Notification.objects.filter(user=request.user, pk=pk).first()
+
+    def patch(self, request, pk):
+        item = self._mine(request, pk)
+        if not item:
+            return Response({'error': 'Notification introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        item.is_read = True
+        item.save(update_fields=['is_read'])
+        return Response({'id': item.id, 'is_read': True})
+
+    def delete(self, request, pk):
+        item = self._mine(request, pk)
+        if not item:
+            return Response({'error': 'Notification introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        item.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 MONTHLY_FEE = 200
 ALERT_AFTER_MONTHS = 3
@@ -346,41 +437,50 @@ def _dues(user, profile=None):
         'consecutive_unpaid_months': consecutive_unpaid,
         'alert': consecutive_unpaid >= ALERT_AFTER_MONTHS,
         'payments': [
-            {'id': payment.id, 'amount': payment.amount, 'payment_month': payment.payment_month, 'payment_date': payment.payment_date, 'note': payment.note}
+            {'id': payment.id, 'amount': payment.amount, 'currency': payment.currency, 'paid_amount': payment.paid_amount,
+             'payment_month': payment.payment_month, 'payment_date': payment.payment_date, 'note': payment.note}
             for payment in payments
         ],
     }
 
 
 def _send_debt_reminder(user, profile, dues):
-    message = (
-        f"Bonjour {user.first_name or user.username}, votre cotisation NEUCA présente "
-        f"{dues['consecutive_unpaid_months']} mois impayés ({dues['debt_amount']:.0f} TL). Merci de régulariser votre situation."
+    from community.messaging import deliver
+
+    body = (
+        f"Bonjour {person_name(user).split(' ')[0]},\n\n"
+        f"Votre cotisation NEUCA présente {dues['consecutive_unpaid_months']} mois impayés de suite "
+        f"({dues['debt_amount']:.0f} TL). Merci de régulariser votre situation : le virement se fait depuis votre espace membre, "
+        "rubrique « Cotisation ».\n\nSi vous avez déjà payé, ne tenez pas compte de ce message : le bureau le validera bientôt.\n\n"
+        "Le Bureau de la NEUCA"
     )
-    Notification.objects.create(user=user, kind='community', title='Alerte cotisation impayée', body=message)
-    try:
-        if user.email:
-            send_mail('Rappel de cotisation NEUCA', message, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
-        webhook_url = os.environ.get('WHATSAPP_WEBHOOK_URL')
-        record = profile.census_record
-        if webhook_url and record and (record.whatsapp_number or record.phone_number):
-            number = ''.join(filter(str.isdigit, record.whatsapp_number or record.phone_number or ''))
-            payload = json.dumps({'to': number, 'message': message}).encode('utf-8')
-            headers = {'Content-Type': 'application/json'}
-            token = os.environ.get('WHATSAPP_WEBHOOK_TOKEN')
-            if token:
-                headers['Authorization'] = f'Bearer {token}'
-            urlopen(Request(webhook_url, data=payload, headers=headers, method='POST'), timeout=15)
-    except Exception:
-        pass
+    deliver(kind='dues', subject='Alerte cotisation impayée', body=body, user=user)
     profile.debt_reminder_sent_at = timezone.now()
     profile.save(update_fields=['debt_reminder_sent_at', 'updated_at'])
+
+
+def _debt_reminder_due(profile, dues):
+    return dues['alert'] and (not profile.debt_reminder_sent_at or (timezone.now() - profile.debt_reminder_sent_at).days >= 7)
+
+
+def send_dues_reminders(dry_run=False):
+    """Every approved member with three unpaid months in a row: one reminder a week, even if they never sign in."""
+    members = User.objects.filter(is_active=True, profile__approval_status='approved').select_related('profile__census_record')
+    count = 0
+    for user in members:
+        profile = user.profile
+        dues = _dues(user, profile)
+        if _debt_reminder_due(profile, dues):
+            count += 1
+            if not dry_run:
+                _send_debt_reminder(user, profile, dues)
+    return count
 
 
 def _membership_summary(user):
     profile = get_profile(user)
     dues = _dues(user, profile)
-    if dues['alert'] and (not profile.debt_reminder_sent_at or (timezone.now() - profile.debt_reminder_sent_at).days >= 7):
+    if _debt_reminder_due(profile, dues):
         _send_debt_reminder(user, profile, dues)
     return dues
 
@@ -446,22 +546,31 @@ class MembershipPaymentsView(APIView):
         if error:
             return error
         month = self._parse_month(request.data.get('payment_month') or '')
-        try:
-            amount = Decimal(str(request.data.get('amount', MONTHLY_FEE)))
-            valid_amount = amount.is_finite() and Decimal('0') < amount < Decimal('1000000')
-        except InvalidOperation:
-            valid_amount = False
-        if not month or not valid_amount:
+        from .currency import clean_currency, parse_amount, rate, symbol
+
+        paid = parse_amount(request.data.get('amount', MONTHLY_FEE))
+        currency = clean_currency(request.data.get('currency'))
+        day_rate = rate(currency)
+        if not month or paid is None:
             return Response({'error': 'Le mois ou le montant est invalide.'}, status=status.HTTP_400_BAD_REQUEST)
+        if day_rate is None:
+            return Response({'error': 'Le taux de change n’est pas encore connu. Réessayez dans un instant.'}, status=status.HTTP_400_BAD_REQUEST)
+        # The months are counted in TL: a payment in $, € or £ is turned into TL at the day's rate.
+        amount = (paid * day_rate).quantize(Decimal('0.01'))
+        foreign = currency != 'TRY'
         payment, _ = MembershipPayment.objects.update_or_create(
             user=target_user,
             payment_month=month,
-            defaults={'amount': amount, 'note': request.data.get('note', ''), 'recorded_by': request.user},
+            defaults={
+                'amount': amount, 'currency': currency, 'paid_amount': paid if foreign else None, 'exchange_rate': day_rate if foreign else None,
+                'note': request.data.get('note', ''), 'recorded_by': request.user,
+            },
         )
         dues = _dues(target_user)
+        shown = f'{paid:.2f} {symbol(currency)} (soit {amount:.0f} TL)' if foreign else f'{amount:.0f} TL'
         Notification.objects.create(
             user=target_user, kind='community', title='Cotisation enregistrée',
-            body=f'Votre cotisation de {payment.amount:.0f} TL pour {month:%m/%Y} a été enregistrée par le bureau. {_dues_sentence(dues)}',
+            body=f'Votre cotisation de {shown} pour {month:%m/%Y} a été enregistrée par le bureau. {_dues_sentence(dues)}',
         )
         return Response(dues, status=status.HTTP_201_CREATED)
 

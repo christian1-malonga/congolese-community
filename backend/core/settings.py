@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'gallery',
     'chatbot',
     'content',
+    'community',
     'core',
 ]
 
@@ -186,16 +187,31 @@ IMAGE_CROPPING_JQUERY_URL = "https://code.jquery.com/jquery-3.6.0.min.js"
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Email (contact form)
-EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+# Email (contact form, password reset).  Fill EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
+# in backend/.env (see .env.example).  Until then, emails are printed in the
+# Django console instead of failing.
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.smtp.EmailBackend' if os.environ.get('EMAIL_HOST_USER') else 'django.core.mail.backends.console.EmailBackend',
+)
 EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+# Google shows app passwords in groups of four: the spaces are not part of it.
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')
+# A slow mail server must not freeze the site.
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
+
+# Daily reminders (calendar, events, birthdays, passports, unpaid dues): sent once a day by the server itself,
+# from this hour on (in TIME_ZONE, UTC: 6 = 8 or 9 in the morning in Cyprus).  See community/scheduler.py.
+DAILY_JOBS_AUTORUN = os.environ.get('DAILY_JOBS_AUTORUN', 'True') == 'True'
+DAILY_JOBS_HOUR = int(os.environ.get('DAILY_JOBS_HOUR', '6'))
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'neucongoleseassociation@gmail.com')
 CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', 'neucongoleseassociation@gmail.com')
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
+# Address of the React site, used in the links sent by email.
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
 
 # --- HTTPS / cookies ---
 SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', False)
@@ -208,6 +224,10 @@ CSRF_COOKIE_SECURE = _secure_browser_cookies
 SESSION_COOKIE_SAMESITE = 'None' if _secure_browser_cookies else 'Lax'
 CSRF_COOKIE_SAMESITE = 'None' if _secure_browser_cookies else 'Lax'
 SESSION_COOKIE_HTTPONLY = True
+# Staying signed in: a refresh never signs anyone out.  The session is extended at each visit and
+# ends only after this many days without using the site (then the person signs in again).
+SESSION_COOKIE_AGE = int(os.environ.get('SESSION_IDLE_DAYS', '7')) * 24 * 60 * 60
+SESSION_SAVE_EVERY_REQUEST = True
 CSRF_COOKIE_HTTPONLY = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = os.environ.get('X_FRAME_OPTIONS', 'SAMEORIGIN')
@@ -230,10 +250,13 @@ REST_FRAMEWORK = {
         'anon': os.environ.get('THROTTLE_ANON', '1000/hour'),
         'user': os.environ.get('THROTTLE_USER', '3000/hour'),
         'contact': os.environ.get('THROTTLE_CONTACT', '5/hour'),
+        'payment_claim': os.environ.get('THROTTLE_PAYMENT_CLAIM', '10/hour'),
         'auth': os.environ.get('THROTTLE_AUTH', '20/hour'),
+        'password_reset': os.environ.get('THROTTLE_PASSWORD_RESET', '5/hour'),
         'chatbot': os.environ.get('THROTTLE_CHATBOT', '40/hour'),
         'census': os.environ.get('THROTTLE_CENSUS', '20/hour'),
         'event_registration': os.environ.get('THROTTLE_EVENT_REGISTRATION', '30/hour'),
+        'community_post': os.environ.get('THROTTLE_COMMUNITY_POST', '20/hour'),
     },
 }
 
@@ -243,3 +266,6 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 MEDIA_UPLOAD_MAX_BYTES = 20 * 1024 * 1024
+
+# Private files (payment receipts) live outside MEDIA_ROOT and are only sent through permission-checked views.
+PRIVATE_MEDIA_ROOT = os.environ.get('PRIVATE_MEDIA_ROOT', os.path.join(BASE_DIR, 'private_media'))

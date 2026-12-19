@@ -2,7 +2,7 @@ import datetime
 import re
 
 from rest_framework import serializers
-from .models import ContentMedia, Event, EventRegistration, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate, Service, ServiceStep, ShuttleLine, Faculty, Department, faculty_key
+from .models import AboutPage, ContentMedia, Event, EventRegistration, NewsArticle, Opportunity, Document, Member, Partner, Alumni, FAQ, Mandate, Service, ServiceStep, ShuttleLine, Faculty, Department, faculty_key
 
 
 class MandateSerializer(serializers.ModelSerializer):
@@ -64,7 +64,7 @@ class AlumniSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Alumni
-        fields = ['id', 'name', 'role', 'bio', 'image', 'image_url', 'academic_year', 'is_active', 'order']
+        fields = ['id', 'name', 'role', 'bio', 'image', 'image_url', 'academic_year', 'graduation_date', 'is_active', 'order']
 
     def get_image_url(self, obj):
         if obj.image:
@@ -252,4 +252,71 @@ class DocumentSerializer(serializers.ModelSerializer):
             return obj.file.url
         return None
 
+
+class _JsonList(serializers.JSONField):
+    """A list sent either as JSON or, from a form with a photo, as a JSON string."""
+
+    def to_internal_value(self, data):
+        if isinstance(data, str):
+            import json
+            try:
+                data = json.loads(data)
+            except ValueError:
+                raise serializers.ValidationError('Liste illisible.')
+        return super().to_internal_value(data)
+
+
+def _clean_items(value, keys, label, limit=12, optional=()):
+    if not isinstance(value, list):
+        raise serializers.ValidationError(f'{label} : une liste est attendue.')
+    if len(value) > limit:
+        raise serializers.ValidationError(f'{label} : {limit} éléments au maximum.')
+    cleaned = []
+    for item in value:
+        if not isinstance(item, dict):
+            raise serializers.ValidationError(f'{label} : élément illisible.')
+        row = {key: str(item.get(key) or '').strip()[:600] for key in keys}
+        if any(not row[key] for key in keys if key not in optional):
+            raise serializers.ValidationError(f'{label} : chaque élément doit avoir {", ".join(k for k in keys if k not in optional)}.')
+        cleaned.append(row)
+    return cleaned
+
+
+class AboutPageSerializer(serializers.ModelSerializer):
+    mission_points = _JsonList(required=False)
+    activities = _JsonList(required=False)
+    values = _JsonList(required=False)
+    history = _JsonList(required=False)
+    remove_hero_image = serializers.BooleanField(write_only=True, required=False)
+    remove_advisor_photo = serializers.BooleanField(write_only=True, required=False)
+
+    class Meta:
+        model = AboutPage
+        exclude = ('id',)
+        read_only_fields = ('updated_at',)
+
+    def validate_mission_points(self, value):
+        if not isinstance(value, list) or len(value) > 12:
+            raise serializers.ValidationError('12 engagements au maximum.')
+        return [str(point).strip()[:600] for point in value if str(point).strip()]
+
+    def validate_activities(self, value):
+        rows = _clean_items(value, ('title', 'text', 'link'), 'Activités', optional=('link',))
+        for row in rows:
+            if row['link'] and not row['link'].startswith('/'):
+                raise serializers.ValidationError('Activités : le lien doit être une page du site, par exemple /services.')
+        return rows
+
+    def validate_values(self, value):
+        return _clean_items(value, ('title', 'text'), 'Valeurs', limit=8)
+
+    def validate_history(self, value):
+        return _clean_items(value, ('year', 'title', 'text'), 'Histoire', limit=20)
+
+    def update(self, instance, validated_data):
+        for flag, field in (('remove_hero_image', 'hero_image'), ('remove_advisor_photo', 'advisor_photo')):
+            if validated_data.pop(flag, False) and field not in validated_data:
+                getattr(instance, field).delete(save=False)
+                setattr(instance, field, None)
+        return super().update(instance, validated_data)
 

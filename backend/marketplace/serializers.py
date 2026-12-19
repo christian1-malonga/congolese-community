@@ -17,7 +17,12 @@ class ArticleSerializer(NewPictureMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Article
-        fields = ['id', 'brand', 'name', 'price', 'short_description', 'image', 'cropping', 'image_url']
+        fields = ['id', 'brand', 'name', 'price', 'currency', 'short_description', 'image', 'cropping', 'image_url']
+
+    def validate_price(self, value):
+        # « 250 TL » or « 250 $ » typed in the price: the currency has its own field.
+        import re
+        return re.sub(r'\s*(TL|TRY|₺|\$|USD|€|EUR|£|GBP)\s*$', '', str(value).strip(), flags=re.IGNORECASE).strip()
 
     def get_image_url(self, obj):
         if obj.image:

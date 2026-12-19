@@ -9,7 +9,11 @@ import { formatAmount, formatMonth } from '@/components/portal/labels';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { TreasuryPanel } from './TreasuryPanel';
+import { PaymentClaimsManager } from './PaymentClaimsManager';
 import { deleteMembershipPayment, fetchDuesOverview, fetchMembershipSummary, recordMembershipPayment, updateDuesStart, type DuesAccount, type MembershipSummary } from '@/api/api';
+import { CurrencySelect } from '@/components/ui/CurrencySelect';
+import { fetchExchangeRates } from '@/api/community';
+import { convertToTry, formatMoney, type Currency, type ExchangeRates } from '@/lib/currency';
 
 const thisMonth = () => {
   const now = new Date();
@@ -25,6 +29,10 @@ export const DuesManager = () => {
   const [summary, setSummary] = useState<MembershipSummary | null>(null);
   const [month, setMonth] = useState(thisMonth());
   const [amount, setAmount] = useState('200');
+  const [currency, setCurrency] = useState<Currency>('TRY');
+  const [rates, setRates] = useState<ExchangeRates | null>(null);
+  useEffect(() => { fetchExchangeRates().then(setRates).catch(() => setRates(null)); }, []);
+  const amountTry = convertToTry(Number(amount.replace(',', '.')), currency, rates);
   const [start, setStart] = useState('');
   const [busy, setBusy] = useState(false);
   const [treasuryKey, setTreasuryKey] = useState(0);
@@ -77,6 +85,11 @@ export const DuesManager = () => {
   return (
     <div className="space-y-6">
     <TreasuryPanel refreshKey={treasuryKey} />
+    <PaymentClaimsManager onChanged={() => {
+      void loadAccounts();
+      setTreasuryKey((key) => key + 1);
+      if (selectedId) fetchMembershipSummary(selectedId).then(show).catch(() => undefined);
+    }} />
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
       <Panel className="min-w-0 overflow-hidden">
         <PanelTitle title="Membres" description="Choisissez un compte." />
@@ -115,12 +128,21 @@ export const DuesManager = () => {
               />
               <div className="px-5 pb-6 md:px-6">
                 <DuesCalendar compact months={summary.months} selected={month} onPick={setMonth} />
-                <form onSubmit={(event) => { event.preventDefault(); void apply(() => recordMembershipPayment({ user_id: selectedId, payment_month: `${month}-01`, amount: Number(amount) }), 'Versement enregistré'); }} className="mt-6 grid items-end gap-4 sm:grid-cols-[1fr_160px_auto]">
+                <form onSubmit={(event) => { event.preventDefault(); void apply(() => recordMembershipPayment({ user_id: selectedId, payment_month: `${month}-01`, amount: Number(amount.replace(',', '.')), currency }), 'Versement enregistré'); }} className="mt-6 grid items-end gap-4 sm:grid-cols-[1fr_220px_auto]">
                   <div className="min-w-0 space-y-2"><Label htmlFor="paymentMonth">Mois réglé</Label><Input id="paymentMonth" type="month" required value={month} onChange={(event) => setMonth(event.target.value)} /></div>
-                  <div className="min-w-0 space-y-2"><Label htmlFor="paymentAmount">Total versé (TL)</Label><Input id="paymentAmount" type="number" min="1" step="any" required value={amount} onChange={(event) => setAmount(event.target.value)} /></div>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="paymentAmount">Total versé</Label>
+                    <div className="flex gap-2">
+                      <Input id="paymentAmount" inputMode="decimal" required value={amount} onChange={(event) => setAmount(event.target.value)} />
+                      <CurrencySelect value={currency} onChange={setCurrency} short className="w-20 shrink-0" />
+                    </div>
+                  </div>
                   <Button type="submit" variant="hero" disabled={busy}>Enregistrer</Button>
                 </form>
-                <p className="mt-3 text-xs text-muted-foreground">Pour un mois déjà enregistré, le nouveau total remplace l’ancien.</p>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {currency !== 'TRY' && (amountTry !== null && Number.isFinite(amountTry) ? `Soit ${formatMoney(amountTry, 'TRY')} au taux du jour : c’est ce montant en TL qui compte pour les mois. ` : 'Taux de change pas encore connu. ')}
+                  Pour un mois déjà enregistré, le nouveau total remplace l’ancien.
+                </p>
               </div>
             </Panel>
 
@@ -142,7 +164,9 @@ export const DuesManager = () => {
                   {summary.payments.map((payment) => (
                     <li key={payment.id} className="flex items-center gap-3 px-5 py-2.5 text-sm md:px-6">
                       <span className="min-w-0 flex-1 first-letter:uppercase">{formatMonth(payment.payment_month)}</span>
-                      <span className="font-heading font-bold">{formatAmount(payment.amount)} TL</span>
+                      <span className="text-right font-heading font-bold">
+                        {payment.currency !== 'TRY' && payment.paid_amount ? <>{formatMoney(payment.paid_amount, payment.currency)} <span className="block text-xs font-normal text-muted-foreground">soit {formatMoney(payment.amount, 'TRY')}</span></> : formatMoney(payment.amount, 'TRY')}
+                      </span>
                       <Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={`Retirer le versement de ${formatMonth(payment.payment_month)}`} onClick={() => setConfirm({ kind: 'remove', month: payment.payment_month })}><Trash2 className="h-4 w-4 text-congo-red" /></Button>
                     </li>
                   ))}

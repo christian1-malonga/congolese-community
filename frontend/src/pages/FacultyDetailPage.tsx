@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ContactBand } from '@/components/community/PageIntro';
 import { AREA_TONES, FACULTY_ICONS, NEU_WEBSITE, plain } from '@/components/faculties/facultyMeta';
 import { cn } from '@/lib/utils';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const useFaculties = () => {
   const [faculties, setFaculties] = useState<Faculty[] | null>(null);
@@ -79,6 +80,7 @@ export const FacultyDetailPage = () => {
   const [openIds, setOpenIds] = useState<number[]>([]);
 
   const faculty = faculties?.find((item) => String(item.id) === facultyId);
+  usePageTitle(faculty?.name);
 
   // A link to #department-12 opens that department and scrolls to it.
   useEffect(() => {
@@ -111,7 +113,6 @@ export const FacultyDetailPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <section className="relative overflow-hidden bg-hero text-primary-foreground">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5" aria-hidden="true" />
         <div className="section-container relative py-12 md:py-16">
           <Link to="/faculties" className="inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground/80 hover:text-primary-foreground">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

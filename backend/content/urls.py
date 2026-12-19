@@ -12,6 +12,7 @@ from .views import (
     ServiceViewSet,
     ShuttleLineViewSet,
     FacultyViewSet,
+    AboutPageView,
 )
 
 router = DefaultRouter()
@@ -28,5 +29,6 @@ router.register(r'faculties', FacultyViewSet)
 router.register(r'shuttle-lines', ShuttleLineViewSet)
 
 urlpatterns = [
+    path('about/', AboutPageView.as_view(), name='about-page'),
     path('', include(router.urls)),
 ]

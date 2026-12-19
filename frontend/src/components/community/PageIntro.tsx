@@ -9,8 +9,6 @@ export const PageIntro = ({ eyebrow, title, description, stats, children }: {
   children?: ReactNode;
 }) => (
   <section className="relative overflow-hidden bg-hero text-primary-foreground">
-    <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5" aria-hidden="true" />
-    <div className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-congo-yellow/10 blur-3xl" aria-hidden="true" />
     <div className="section-container relative py-16 text-center md:py-20 lg:py-24">
       <div className="congo-stripe mx-auto mb-6 w-24 rounded-full" />
       <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary-foreground/70">{eyebrow}</p>

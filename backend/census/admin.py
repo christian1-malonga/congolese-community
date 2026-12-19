@@ -13,7 +13,7 @@ class CensusDataAdmin(admin.ModelAdmin):
             'fields': ('first_name', 'last_name', 'post_name', 'gender', 'place_of_birth', 'date_of_birth', 'status', 'other_status', 'student_number', 'faculty', 'department', 'profession')
         }),
         ('Residence & Contact', {
-            'fields': ('home_country_residence', 'street_name', 'building_name', 'apartment_number', 'door_number', 'city_of_residence', 'latitude', 'longitude', 'email', 'phone_number', 'whatsapp_number')
+            'fields': ('home_country_residence', 'street_name', 'building_name', 'door_number', 'city_of_residence', 'latitude', 'longitude', 'email', 'phone_number', 'whatsapp_number')
         }),
         ('Occupation & Travel', {
             'fields': ('field_of_study', 'level_of_study', 'year_of_arrival', 'passport_number', 'passport_expiration_date')

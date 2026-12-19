@@ -10,6 +10,8 @@ import { Field, FormDialog, ListSkeleton, LoadFailed, PictureField, RemovalDialo
 import { useManagedList } from './useManagedList';
 import { BRAND_CATEGORIES } from '@/components/marketplace/shared';
 import type { BrandCategory } from '@/types';
+import { CurrencySelect } from '@/components/ui/CurrencySelect';
+import { formatMoney, type Currency } from '@/lib/currency';
 
 const CATEGORY_LABELS: Record<BrandCategory, string> = { food: 'Cuisine et traiteur', fashion: 'Mode et accessoires', beauty: 'Beauté et coiffure', services: 'Services', tech: 'Technologie', events: 'Événements et photo', other: 'Autre' };
 
@@ -36,7 +38,7 @@ export const BusinessManager = () => {
   };
   const openArticle = (brand: Brand, article: Article | null) => {
     setPhoto(null);
-    setArticleForm({ brand, article, draft: { brand: brand.id, name: article?.name ?? '', price: article?.price ?? '', short_description: article?.short_description ?? '' } });
+    setArticleForm({ brand, article, draft: { brand: brand.id, name: article?.name ?? '', price: article?.price ?? '', currency: article?.currency ?? 'TRY', short_description: article?.short_description ?? '' } });
   };
   const changeBrand = (values: Partial<BrandDraft>) => setBrandForm((current) => current && { ...current, draft: { ...current.draft, ...values } });
   const changeArticle = (values: Partial<ArticleDraft>) => setArticleForm((current) => current && { ...current, draft: { ...current.draft, ...values } });
@@ -97,7 +99,7 @@ export const BusinessManager = () => {
                     <img src={picture(article)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-md object-cover" />
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 break-words text-sm font-semibold">{article.name}</span>
-                      <span className="mt-0.5 block break-words text-sm text-congo-blue">{article.price}</span>
+                      <span className="mt-0.5 block break-words text-sm text-congo-blue">{formatMoney(article.price, article.currency)}</span>
                     </span>
                     <Button variant="ghost" size="icon" className="shrink-0" aria-label={`Modifier ${article.name}`} onClick={() => openArticle(brand, article)}><Edit2 className="h-4 w-4" /></Button>
                     <Button variant="ghost" size="icon" className="shrink-0 text-congo-red hover:text-congo-red" aria-label={`Supprimer ${article.name}`} onClick={() => setRemoval({ title: `Supprimer « ${article.name} » ?`, description: 'La suppression est définitive.', run: () => perform(() => deleteArticle(article.id), 'Article supprimé', article.name) })}><Trash2 className="h-4 w-4" /></Button>
@@ -127,7 +129,12 @@ export const BusinessManager = () => {
       {articleForm && (
         <FormDialog open title={articleForm.article ? 'Modifier l’article' : 'Ajouter un article'} description={`Vendu par ${articleForm.brand.name}.`} submitLabel={articleForm.article ? 'Enregistrer' : 'Ajouter'} saving={saving} onClose={() => setArticleForm(null)} onSubmit={submitArticle}>
           <Field id="articleName" label="Nom de l’article"><Input id="articleName" required maxLength={200} value={articleForm.draft.name} onChange={(event) => changeArticle({ name: event.target.value })} /></Field>
-          <Field id="articlePrice" label="Prix"><Input id="articlePrice" required maxLength={50} placeholder="250 TL" value={articleForm.draft.price} onChange={(event) => changeArticle({ price: event.target.value })} /></Field>
+          <Field id="articlePrice" label="Prix">
+            <div className="flex gap-2">
+              <Input id="articlePrice" required maxLength={50} inputMode="decimal" placeholder="250" value={articleForm.draft.price} onChange={(event) => changeArticle({ price: event.target.value })} />
+              <CurrencySelect value={(articleForm.draft.currency || 'TRY') as Currency} onChange={(currency) => changeArticle({ currency })} short className="w-24 shrink-0" />
+            </div>
+          </Field>
           <Field id="articleDescription" label="Description (facultatif)" wide><Textarea id="articleDescription" rows={3} value={articleForm.draft.short_description} onChange={(event) => changeArticle({ short_description: event.target.value })} /></Field>
           <PictureField id="articlePhoto" file={photo} current={articleForm.article && picture(articleForm.article)} required={!articleForm.article} onPick={setPhoto} />
         </FormDialog>

@@ -28,6 +28,7 @@ export interface Article {
   name: string;
   short_description: string;
   price: string;
+  currency?: string;
   image: string;
   image_url?: string;
 }

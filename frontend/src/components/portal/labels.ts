@@ -30,3 +30,13 @@ export const formatMonth = (value: string) =>
 
 /** The API sends money as text such as "200.00". */
 export const formatAmount = (value: number | string) => Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+
+/** How a bank-transfer receipt stands, with the colour of its badge. */
+export const claimStatus: Record<'pending' | 'confirmed' | 'rejected', { label: string; tone: 'yellow' | 'green' | 'red' }> = {
+  pending: { label: 'En attente', tone: 'yellow' },
+  confirmed: { label: 'Confirmé', tone: 'green' },
+  rejected: { label: 'Refusé', tone: 'red' },
+};
+
+export const formatFileSize = (bytes: number) =>
+  bytes >= 1e6 ? `${(bytes / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo` : `${Math.max(1, Math.round(bytes / 1e3))} Ko`;

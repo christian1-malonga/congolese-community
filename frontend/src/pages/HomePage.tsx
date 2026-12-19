@@ -5,6 +5,7 @@ import { HiUsers, HiPhotograph, HiAcademicCap, HiDocumentText, HiStar, HiInforma
 import { Button } from '@/components/ui/button';
 import heroBg from '@/assets/congo_logo.jpg';
 import { EventsAndActualities } from '@/components/EventsAndActualities';
+import { HomeCommunity } from '@/components/community/HomeCommunity';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -175,6 +176,7 @@ export const HomePage = () => {
 
       {/* Events & Actualities Section */}
       <EventsAndActualities />
+      <HomeCommunity />
       <section className="py-16 lg:py-24 bg-hero">
         <div className="section-container text-center">
           <motion.div

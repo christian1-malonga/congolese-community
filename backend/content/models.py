@@ -31,6 +31,10 @@ class Event(models.Model):
         help_text="Nombre maximum de participants. Laisser vide pour un nombre illimité.",
     )
     is_active = models.BooleanField(default=True)
+    reminder_refused = models.BooleanField(
+        'Rappel refusé', default=False,
+        help_text='Le bureau a choisi de ne pas envoyer le rappel de la veille aux inscrits.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -52,6 +56,7 @@ class EventRegistration(models.Model):
     email = models.EmailField('E-mail')
     phone = models.CharField('Téléphone', max_length=50, blank=True)
     created_at = models.DateTimeField('Inscrit le', auto_now_add=True)
+    reminder_sent_at = models.DateTimeField('Rappel envoyé le', null=True, blank=True)
 
     class Meta:
         ordering = ['-created_at']
@@ -244,11 +249,13 @@ class Alumni(models.Model):
     bio = models.TextField(blank=True)
     image = models.ImageField(upload_to='alumni/', blank=True, null=True)
     academic_year = models.CharField(max_length=50, blank=True)
+    # The graduation the person belongs to: the site shows its month and year, such as « juin 2026 ».
+    graduation_date = models.DateField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ['order', 'name']
+        ordering = ['-graduation_date', 'order', 'name']
 
     def __str__(self):
         return self.name
@@ -450,3 +457,83 @@ class Department(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class AboutPage(models.Model):
+    """The single editable text of the About page. The president edits it from the presidency space."""
+
+    title = models.CharField(max_length=200)
+    intro = models.TextField()
+    hero_image = models.ImageField(upload_to='about/', blank=True, null=True)
+    mission_title = models.CharField(max_length=200)
+    mission_text = models.TextField()
+    mission_points = models.JSONField(default=list, blank=True)
+    mission_quote = models.CharField(max_length=300, blank=True)
+    activities = models.JSONField(default=list, blank=True)
+    values = models.JSONField(default=list, blank=True)
+    president_quote = models.TextField(blank=True)
+    advisor_name = models.CharField(max_length=200, blank=True)
+    advisor_role = models.CharField(max_length=200, blank=True)
+    advisor_text = models.TextField(blank=True)
+    advisor_photo = models.ImageField(upload_to='about/', blank=True, null=True)
+    history = models.JSONField(default=list, blank=True)
+    cta_title = models.CharField(max_length=200, blank=True)
+    cta_text = models.TextField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Page À propos'
+        verbose_name_plural = 'Page À propos'
+
+    def __str__(self):
+        return 'Page À propos'
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        page = cls.objects.filter(pk=1).first()
+        return page or cls.objects.create(pk=1, **DEFAULT_ABOUT)
+
+
+DEFAULT_ABOUT = {
+    'title': 'Une famille congolaise au cœur de NEU',
+    'intro': 'La NEUCA rassemble les étudiants et travailleurs congolais de Near East University. Nous accueillons les nouveaux, nous nous entraidons et nous faisons vivre la culture de la RDC, loin de chez nous.',
+    'mission_title': 'Que personne ne se sente seul, loin de la RDC',
+    'mission_text': 'Arriver à Chypre du Nord, c’est découvrir une nouvelle langue, une nouvelle université et des démarches inconnues. La communauté est là pour que chaque Congolais trouve, dès son arrivée, des visages familiers et des réponses claires.',
+    'mission_points': [
+        'Accueillir les nouveaux étudiants et les guider dans leurs premières démarches.',
+        'Soutenir chaque membre en cas de difficulté : santé, études, argent ou moral.',
+        'Faire connaître et célébrer la culture congolaise sur le campus.',
+        'Aider chacun à grandir : études, leadership et opportunités professionnelles.',
+    ],
+    'mission_quote': 'Ambassadeurs de la RDC, nous avançons ensemble dans l’unité, la dignité et le progrès.',
+    'activities': [
+        {'title': 'Accueil des nouveaux', 'text': 'Aéroport, logement, inscription : un membre vous accompagne pour vos premiers pas.', 'link': '/services'},
+        {'title': 'Entraide et solidarité', 'text': 'Quand un membre traverse un moment difficile, la communauté se mobilise.', 'link': '/contact'},
+        {'title': 'Culture et fêtes', 'text': 'Fête de l’indépendance, soirées et journées culturelles aux couleurs du Congo.', 'link': '/events'},
+        {'title': 'Sport', 'text': 'Matchs, tournois et sorties pour garder la forme et l’esprit d’équipe.', 'link': '/gallery'},
+        {'title': 'Démarches et services', 'text': 'Résidence, passeport, bus : des guides simples pour la vie à Chypre du Nord.', 'link': '/services'},
+        {'title': 'Business de la communauté', 'text': 'Nous mettons en avant les activités et les talents de nos membres.', 'link': '/marketplace'},
+    ],
+    'values': [
+        {'title': 'Solidarité', 'text': 'Nous ne laissons personne seul face aux difficultés.'},
+        {'title': 'Excellence', 'text': 'Nous encourageons la réussite dans les études et au travail.'},
+        {'title': 'Unité', 'text': 'Toutes les provinces, une seule communauté.'},
+        {'title': 'Ouverture', 'text': 'Nous partageons notre culture et accueillons celle des autres.'},
+    ],
+    'president_quote': 'Notre force, c’est d’être ensemble. Chaque membre compte, et chaque nouveau doit se sentir chez lui dès le premier jour.',
+    'advisor_name': 'Nick Kabongo',
+    'advisor_role': 'Conseiller de la communauté',
+    'advisor_text': 'M. Nick Kabongo accompagne le comité de son expérience et de ses conseils, pour que la communauté avance avec sagesse.',
+    'history': [
+        {'year': '2019', 'title': 'La naissance', 'text': 'La communauté congolaise de Near East University est créée pour représenter et rassembler les Congolais du campus.'},
+        {'year': '2019 – 2022', 'title': 'Des années difficiles', 'text': 'Des défis d’organisation ralentissent les activités, mais le lien entre les membres demeure.'},
+        {'year': '2023', 'title': 'La renaissance', 'text': 'Sous la direction de M. Henock Ngitukukulu, la communauté retrouve une structure, un comité et de l’élan.'},
+        {'year': 'Depuis 2025', 'title': 'Croissance et stabilité', 'text': 'Avec M. Christian Malonga comme président, la communauté se modernise : recensement, site web, services et nouveaux projets.'},
+    ],
+    'cta_title': 'Faites partie de notre histoire',
+    'cta_text': 'Faites-vous recenser pour être accueilli, informé et soutenu. Une question ? Le comité vous répond.',
+}

@@ -25,6 +25,12 @@ def tiny_png():
     return buffer.getvalue()
 
 
+# Models that keep exactly one row; their admin refuses to add another.
+SINGLE_ROW_MODELS = {('content', 'aboutpage')}
+# Rows written only by members from their portal (the anonymous suggestion box): no add form.
+NO_ADD_MODELS = {('community', 'suggestion'), ('community', 'sentmessage'), ('community', 'dailyjobrun')}
+
+
 @override_settings(MEDIA_ROOT=MEDIA)
 class AdminMirrorTests(TestCase):
     @classmethod
@@ -76,6 +82,10 @@ class AdminMirrorTests(TestCase):
                 self.assertEqual(cl.status_code, 200, cl.content[:500])
                 self.assertIn('columns', cl.json())
                 add = self.client.get(f'/api/admin-site/{app_label}/{model_name}/add/')
+                if (app_label, model_name) in SINGLE_ROW_MODELS | NO_ADD_MODELS:
+                    # A page with a single row, already created, or rows only members write: no add form.
+                    self.assertEqual(add.status_code, 403, add.content[:500])
+                    continue
                 self.assertEqual(add.status_code, 200, add.content[:500])
                 self.assertTrue(add.json()['fieldsets'])
 

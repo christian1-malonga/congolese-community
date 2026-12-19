@@ -134,10 +134,10 @@ export const CommitteeManager = ({ mandates, members, onChanged }: { mandates: M
     run: () => perform(() => deleteCommitteeMember(member.id), { title: 'Membre retiré', description: `${member.name} ne figure plus dans ce comité.` }, 'Impossible de retirer ce membre.'),
   });
   const askTransfer = (member: Member) => setConfirmation({
-    title: `Passer ${member.name} en ancien membre ?`,
-    description: 'Cette personne quittera ce comité et apparaîtra dans la liste des anciens membres.',
+    title: `Ajouter ${member.name} aux diplômés ?`,
+    description: 'Cette personne quittera ce comité et apparaîtra sur la page des diplômés de la NEUCA.',
     label: 'Confirmer',
-    run: () => perform(() => transferMemberToAlumni(member.id), { title: 'Membre transféré', description: `${member.name} est maintenant dans les anciens membres.` }, 'Impossible de transférer ce membre.'),
+    run: () => perform(() => transferMemberToAlumni(member.id), { title: 'Membre transféré', description: `${member.name} est maintenant parmi les diplômés.` }, 'Impossible de transférer ce membre.'),
   });
   const askDeleteMandate = (item: Mandate) => setConfirmation({
     title: `Supprimer « ${item.title} » ?`,
@@ -231,7 +231,7 @@ export const CommitteeManager = ({ mandates, members, onChanged }: { mandates: M
                     <div className="mt-auto flex flex-wrap gap-2 pt-5">
                       <Button variant="outline" size="sm" className="flex-1" onClick={() => openMember(member)}><Edit2 className="h-3.5 w-3.5" /> Modifier</Button>
                       <Button variant="outline" size="sm" className="flex-1 text-congo-red hover:text-congo-red" onClick={() => askRemove(member)}><Trash2 className="h-3.5 w-3.5" /> Retirer</Button>
-                      <Button variant="ghost" size="sm" className="w-full" onClick={() => askTransfer(member)}><Award className="h-3.5 w-3.5" /> Passer en ancien membre</Button>
+                      <Button variant="ghost" size="sm" className="w-full" onClick={() => askTransfer(member)}><Award className="h-3.5 w-3.5" /> Ajouter aux diplômés</Button>
                     </div>
                   </div>
                 </Panel>

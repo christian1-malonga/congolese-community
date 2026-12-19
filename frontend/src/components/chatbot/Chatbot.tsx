@@ -203,8 +203,21 @@ export function Chatbot() {
       </motion.button>
 
       <AnimatePresence>
+        {isOpen && !wide && (
+          // On a phone the page stays visible above the chat; a tap on it closes the chat.
+          <motion.div
+            key="nika-backdrop"
+            aria-hidden="true"
+            onClick={close}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="nika-backdrop fixed inset-0 z-[998] bg-black/40 sm:hidden"
+          />
+        )}
         {isOpen && (
           <motion.section
+            key="nika-panel"
             role="dialog"
             data-theme={dark ? 'dark' : 'light'}
             onDragOver={(event) => event.preventDefault()}
@@ -216,10 +229,14 @@ export function Chatbot() {
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onKeyDown={(event) => event.key === 'Escape' && close()}
             className={cn(
-              'nika fixed inset-0 z-[999] flex h-[100dvh] flex-col overflow-hidden bg-[var(--n-bg)] pb-[env(safe-area-inset-bottom)] text-[var(--n-text)] sm:h-auto sm:rounded-2xl sm:border sm:border-[var(--n-line)] sm:shadow-[0_24px_70px_rgba(40,32,15,0.25)]',
-              wide ? 'sm:inset-6 lg:inset-x-[max(1.5rem,calc(50vw-30rem))]' : 'sm:inset-auto sm:bottom-28 sm:right-6 sm:h-[min(680px,calc(100dvh-8.5rem))] sm:w-[min(440px,calc(100vw-3rem))]',
+              'nika fixed z-[999] flex flex-col overflow-hidden bg-[var(--n-bg)] pb-[env(safe-area-inset-bottom)] text-[var(--n-text)] sm:h-auto sm:rounded-2xl sm:border sm:border-[var(--n-line)] sm:shadow-[0_24px_70px_rgba(40,32,15,0.25)]',
+              wide
+                ? 'inset-0 h-[100dvh] sm:inset-6 lg:inset-x-[max(1.5rem,calc(50vw-30rem))]'
+                // Phone: a sheet over the lower part of the screen. Computer: a window above the button.
+                : 'inset-x-0 bottom-0 h-[min(85dvh,44rem)] rounded-t-3xl border-t border-[var(--n-line)] shadow-[0_-12px_40px_rgba(0,0,0,0.25)] sm:inset-auto sm:bottom-28 sm:right-6 sm:h-[min(680px,calc(100dvh-8.5rem))] sm:w-[min(440px,calc(100vw-3rem))]',
             )}
           >
+            {!wide && <span className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-[var(--n-line)] sm:hidden" aria-hidden="true" />}
             <header className="flex h-16 shrink-0 items-center justify-between gap-2 pl-4 pr-2 sm:pl-5">
               <div className="flex min-w-0 items-center gap-2.5">
                 <Stars className="h-6 w-6" />
@@ -228,7 +245,7 @@ export function Chatbot() {
               <div className="flex shrink-0 items-center">
                 {messages.length > 0 && <button type="button" onClick={restart} aria-label={t('chatbot.new_chat')} title={t('chatbot.new_chat')} className={iconButton}><SquarePen className="h-[18px] w-[18px]" /></button>}
                 <button type="button" onClick={changeTheme} aria-label={t(dark ? 'chatbot.theme_light' : 'chatbot.theme_dark')} title={t(dark ? 'chatbot.theme_light' : 'chatbot.theme_dark')} className={iconButton}>{dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}</button>
-                <button type="button" onClick={() => setWide((current) => !current)} aria-label={t(wide ? 'chatbot.reduce' : 'chatbot.enlarge')} title={t(wide ? 'chatbot.reduce' : 'chatbot.enlarge')} className={cn(iconButton, 'hidden sm:flex')}>{wide ? <Minimize2 className="h-[18px] w-[18px]" /> : <Maximize2 className="h-[18px] w-[18px]" />}</button>
+                <button type="button" onClick={() => setWide((current) => !current)} aria-label={t(wide ? 'chatbot.reduce' : 'chatbot.enlarge')} title={t(wide ? 'chatbot.reduce' : 'chatbot.enlarge')} className={iconButton}>{wide ? <Minimize2 className="h-[18px] w-[18px]" /> : <Maximize2 className="h-[18px] w-[18px]" />}</button>
                 <button type="button" onClick={close} aria-label={t('chatbot.close')} title={t('chatbot.close')} className={iconButton}><X className="h-5 w-5" /></button>
               </div>
             </header>

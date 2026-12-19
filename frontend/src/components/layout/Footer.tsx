@@ -15,6 +15,10 @@ export const Footer = () => {
     { name: t('footer.committee'), path: '/committee' },
     { name: t('footer.contact'), path: '/contact' },
     { name: t('footer.census'), path: '/census' },
+    { name: 'Guide du nouvel arrivant', path: '/guide' },
+    { name: 'Numéros d’urgence', path: '/urgences' },
+    { name: 'Calendrier universitaire', path: '/calendrier' },
+    { name: 'Soutenir la NEUCA', path: '/soutenir' },
   ];
 
   const resourceLinks = [
@@ -27,10 +31,12 @@ export const Footer = () => {
   const moreLinks = [
     { name: t('footer.opportunities'), path: '/opportunities' },
     { name: t('footer.partners'), path: '/partners' },
+    { name: 'Témoignages', path: '/temoignages' },
     { name: t('footer.alumni'), path: '/alumni' },
     { name: t('footer.gallery'), path: '/gallery' },
     { name: t('footer.marketplace'), path: '/marketplace' },
     { name: t('footer.services'), path: '/services' },
+    { name: t('footer.rdc_heart'), path: '/rdc' },
     { name: t('footer.rdc_timeline'), path: '/rdc-timeline' },
     { name: t('footer.faq'), path: '/faq' },
   ];
@@ -42,7 +48,7 @@ export const Footer = () => {
   ];
 
   const socialLinks = [
-    { icon: FaInstagram, href: 'https://www.instagram.com/neucongoleseassociation/', label: 'Instagram' },
+    { icon: FaInstagram, href: 'https://www.instagram.com/neucongoleseassociation1', label: 'Instagram' },
     { icon: FaWhatsapp, href: 'https://wa.me/905338628497', label: 'WhatsApp' },
   ];
 

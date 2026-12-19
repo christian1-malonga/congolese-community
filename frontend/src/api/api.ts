@@ -97,6 +97,8 @@ export interface Payment {
 export interface MembershipPayment {
   id: number;
   amount: string;
+  currency: string;
+  paid_amount: string | null;
   payment_month: string;
   payment_date: string;
   note: string;
@@ -275,6 +277,7 @@ export interface AlumniMember {
   image: string | null;
   image_url?: string | null;
   academic_year: string;
+  graduation_date?: string | null;
   is_active: boolean;
   order: number;
 }
@@ -311,6 +314,16 @@ export const loginUser = async (email: string, password: string) => {
   return response.data;
 };
 
+export const requestPasswordReset = async (email: string) => {
+  const response = await api.post('/api/auth/password-reset/', { email });
+  return response.data as { message: string };
+};
+
+export const confirmPasswordReset = async (uid: string, token: string, password: string) => {
+  const response = await api.post('/api/auth/password-reset/confirm/', { uid, token, password });
+  return response.data as { message: string };
+};
+
 export const googleLoginUser = async (credential: string) => {
   const response = await api.post('/api/auth/google/', { credential });
   return response.data;
@@ -321,9 +334,20 @@ export const logoutUser = async () => {
   return response.data;
 };
 
+/** Who is signed in.  If the server does not answer (it is restarting, the connection dropped), ask again for
+ * about 15 seconds instead of treating the person as signed out: a refresh must never log anyone out. */
 export const fetchCurrentUser = async (): Promise<{ authenticated: boolean; user: User | null }> => {
-  const response = await api.get('/api/auth/me/');
-  return response.data;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const response = await api.get('/api/auth/me/');
+      return response.data;
+    } catch (error) {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      const serverDown = status === undefined || status >= 500;
+      if (!serverDown || attempt >= 7) throw error;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(500 * 2 ** attempt, 3000)));
+    }
+  }
 };
 
 export const fetchNotifications = async (): Promise<Notification[]> => {
@@ -341,7 +365,7 @@ export const fetchMembershipSummary = async (userId?: number): Promise<Membershi
   return response.data;
 };
 
-export const recordMembershipPayment = async (data: { user_id: number; payment_month: string; amount?: number; note?: string }): Promise<MembershipSummary> => {
+export const recordMembershipPayment = async (data: { user_id: number; payment_month: string; amount?: number; currency?: string; note?: string }): Promise<MembershipSummary> => {
   const response = await api.post<MembershipSummary>('/api/membership/payments/', data);
   return response.data;
 };
@@ -377,8 +401,89 @@ export const fetchDuesOverview = async (): Promise<DuesAccount[]> => {
   return response.data;
 };
 
+// ── Dues paid by bank transfer ───────────────────────────────────────────────
+export interface BankDetails {
+  account_holder: string;
+  bank_name: string;
+  iban: string;
+  iban_display: string;
+  instructions: string;
+  configured: boolean;
+}
+
+export type PaymentClaimStatus = 'pending' | 'confirmed' | 'rejected';
+
+export interface PaymentClaim {
+  id: number;
+  user_id: number | null;
+  member_name: string;
+  email: string;
+  months: { month: string; amount: string }[];
+  amount: string;
+  currency: string;
+  symbol: string;
+  paid_amount: string | null;
+  note: string;
+  status: PaymentClaimStatus;
+  reason: string;
+  created_at: string;
+  reviewed_at: string | null;
+  reviewed_by: string;
+  receipt_url: string;
+  receipt_is_pdf: boolean;
+}
+
+export interface PayableMonth {
+  month: string;
+  amount: string | number;
+  status: 'late' | 'partial' | 'current' | 'ahead';
+}
+
+export interface MyPaymentClaims {
+  claims: PaymentClaim[];
+  payable_months: PayableMonth[];
+  bank: BankDetails;
+}
+
+export const fetchBankDetails = async (): Promise<BankDetails> => (await api.get<BankDetails>('/api/membership/bank/')).data;
+
+export const updateBankDetails = async (data: Pick<BankDetails, 'account_holder' | 'bank_name' | 'iban' | 'instructions'>): Promise<BankDetails> =>
+  (await api.put<BankDetails>('/api/membership/bank/', data)).data;
+
+export const fetchMyPaymentClaims = async (): Promise<MyPaymentClaims> => (await api.get<MyPaymentClaims>('/api/membership/claims/')).data;
+
+export const fetchAllPaymentClaims = async (status?: PaymentClaimStatus): Promise<PaymentClaim[]> =>
+  (await api.get<PaymentClaim[]>('/api/membership/claims/', { params: { all: 1, status } })).data;
+
+export const sendPaymentClaim = async (months: string[], receipt: File, note: string, currency = 'TRY'): Promise<PaymentClaim> => {
+  const form = new FormData();
+  months.forEach((month) => form.append('months', month));
+  form.append('currency', currency);
+  form.append('receipt', receipt);
+  form.append('note', note);
+  return (await api.post<PaymentClaim>('/api/membership/claims/', form)).data;
+};
+
+export const reviewPaymentClaim = async (id: number, action: 'confirm' | 'reject', reason = ''): Promise<PaymentClaim> =>
+  (await api.post<PaymentClaim>(`/api/membership/claims/${id}/review/`, { action, reason })).data;
+
+/** Receipts are private: they are downloaded with the session cookie, then shown from memory. */
+export const fetchReceiptBlob = async (url: string): Promise<Blob> => (await api.get<Blob>(url, { responseType: 'blob' })).data;
+
 export const markNotificationsRead = async () => {
   await api.post("/api/notifications/");
+};
+
+export const markNotificationRead = async (id: number) => {
+  await api.patch(`/api/notifications/${id}/`);
+};
+
+export const deleteNotification = async (id: number) => {
+  await api.delete(`/api/notifications/${id}/`);
+};
+
+export const deleteAllNotifications = async () => {
+  await api.delete('/api/notifications/');
 };
 
 // ── President & Admin Management API ─────────────────────────────────────────
@@ -468,7 +573,7 @@ export type BrandDraft = Required<Omit<Brand, 'id' | 'image' | 'image_url' | 'ar
 export const saveBrand = (id: number | null, values: BrandDraft, image?: File | null) => saveRecord<Brand>('/api/marketplace/brands/', id, values, image);
 export const deleteBrand = (id: number) => api.delete(`/api/marketplace/brands/${id}/`);
 
-export type ArticleDraft = { brand: number; name: string; price: string; short_description: string };
+export type ArticleDraft = { brand: number; name: string; price: string; currency: string; short_description: string };
 export const saveArticle = (id: number | null, values: ArticleDraft, image?: File | null) => saveRecord<Article>('/api/marketplace/articles/', id, values, image);
 export const deleteArticle = (id: number) => api.delete(`/api/marketplace/articles/${id}/`);
 
@@ -658,41 +763,6 @@ export const getDocuments = async (): Promise<Document[]> => {
   return Array.isArray(data) ? data : data.results ?? [];
 };
 
-export const getContributions = async (): Promise<Contribution[]> => {
-  const response = await api.get('/api/contributions/');
-  return response.data;
-};
-
-export const getElections = async (): Promise<Election[]> => {
-  const response = await api.get('/api/elections/');
-  return response.data;
-};
-
-export const getElectionById = async (id: number): Promise<Election> => {
-  const response = await api.get(`/api/elections/${id}/`);
-  return response.data;
-};
-
-export const castVote = async (electionId: number, candidateId: number): Promise<Vote> => {
-  const response = await api.post('/api/votes/', { election: electionId, candidate: candidateId });
-  return response.data;
-};
-
-export const getMyMandates = async (): Promise<MemberMandate[]> => {
-  const response = await api.get('/api/mandates/');
-  return response.data;
-};
-
-export const getMyPayments = async (): Promise<Payment[]> => {
-  const response = await api.get('/api/membership-payments/');
-  return response.data;
-};
-
-export const getMyPrivateDocuments = async (): Promise<Document[]> => {
-  const response = await api.get('/api/private-documents/');
-  return response.data;
-};
-
 export const getGalleryHighlights = async (): Promise<GalleryHighlight[]> => {
   const response = await api.get<PaginatedResponse<GalleryHighlight> | GalleryHighlight[]>('/api/gallery/highlights/');
   const data = response.data;
@@ -799,4 +869,51 @@ export const runPassportReminderCommand = async (action: 'preview' | 'send', con
 export const fetchAuthProviderConfig = async (): Promise<{ google_enabled: boolean; google_client_id: string }> => {
   const response = await api.get('/api/auth/providers/');
   return response.data;
+};
+
+export interface AboutItem { title: string; text: string }
+export interface AboutActivity extends AboutItem { link: string }
+export interface AboutMilestone extends AboutItem { year: string }
+
+export interface AboutContent {
+  title: string;
+  intro: string;
+  hero_image: string | null;
+  mission_title: string;
+  mission_text: string;
+  mission_points: string[];
+  mission_quote: string;
+  activities: AboutActivity[];
+  values: AboutItem[];
+  president_quote: string;
+  advisor_name: string;
+  advisor_role: string;
+  advisor_text: string;
+  advisor_photo: string | null;
+  history: AboutMilestone[];
+  cta_title: string;
+  cta_text: string;
+  updated_at: string;
+}
+
+export const getAboutContent = async (): Promise<AboutContent> => (await api.get<AboutContent>('/api/about/')).data;
+
+/** Saves the About page. Pictures go in a form; lists are then sent as JSON text. */
+export const updateAboutContent = async (
+  content: Partial<AboutContent>,
+  pictures: { hero_image?: File | null; advisor_photo?: File | null; remove_hero_image?: boolean; remove_advisor_photo?: boolean } = {},
+): Promise<AboutContent> => {
+  const { hero_image: _hero, advisor_photo: _advisor, updated_at: _updated, ...texts } = content;
+  const hasFiles = Boolean(pictures.hero_image || pictures.advisor_photo);
+  if (!hasFiles) {
+    const body = { ...texts, remove_hero_image: pictures.remove_hero_image, remove_advisor_photo: pictures.remove_advisor_photo };
+    return (await api.patch<AboutContent>('/api/about/', body)).data;
+  }
+  const form = new FormData();
+  Object.entries(texts).forEach(([key, value]) => form.append(key, typeof value === 'string' ? value : JSON.stringify(value)));
+  if (pictures.hero_image) form.append('hero_image', pictures.hero_image);
+  if (pictures.advisor_photo) form.append('advisor_photo', pictures.advisor_photo);
+  if (pictures.remove_hero_image) form.append('remove_hero_image', 'true');
+  if (pictures.remove_advisor_photo) form.append('remove_advisor_photo', 'true');
+  return (await api.patch<AboutContent>('/api/about/', form)).data;
 };

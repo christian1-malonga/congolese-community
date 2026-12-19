@@ -12,6 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { BusinessCard } from '@/components/ui/BusinessCard';
 import { categoryIcon, initials, picture, whatsappLink } from '@/components/marketplace/shared';
 import { cleanText, cn } from '@/lib/utils';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { formatMoney } from '@/lib/currency';
 
 /** Long presentations are folded so the articles stay close to the top. */
 const FOLD_AT = 700;
@@ -22,6 +24,7 @@ const BusinessDetailPage = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const [brand, setBrand] = useState<Brand | null>(null);
+  usePageTitle(brand?.name);
   const [others, setOthers] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Article | null>(null);
@@ -123,7 +126,7 @@ const BusinessDetailPage = () => {
               <button key={article.id} type="button" onClick={() => setSelected(article)} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-left shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                 <span className="relative block aspect-square w-full overflow-hidden bg-muted">
                   <img src={picture(article)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
-                  {article.price && <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-congo-blue shadow">{article.price}</span>}
+                  {article.price && <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-congo-blue shadow">{formatMoney(article.price, article.currency)}</span>}
                 </span>
                 <span className="block min-w-0 p-3 sm:p-4">
                   <span className="line-clamp-2 break-words font-heading text-base font-bold leading-snug sm:text-lg">{article.name}</span>
@@ -175,13 +178,13 @@ const BusinessDetailPage = () => {
               <div className="flex min-w-0 flex-col p-5 sm:p-8">
                 <p className="pr-8 text-sm font-semibold text-muted-foreground">{brand.name}</p>
                 <DialogTitle className="mt-1 break-words text-2xl leading-tight">{selected.name}</DialogTitle>
-                {selected.price && <p className="mt-3 w-fit rounded-full bg-congo-blue/10 px-4 py-1 text-lg font-bold text-congo-blue">{selected.price}</p>}
+                {selected.price && <p className="mt-3 w-fit rounded-full bg-congo-blue/10 px-4 py-1 text-lg font-bold text-congo-blue">{formatMoney(selected.price, selected.currency)}</p>}
                 <DialogDescription asChild>
                   <div className="mb-6 mt-5 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{selected.short_description || t('marketplace.detail.no_description')}</div>
                 </DialogDescription>
                 {brand.whatsapp_number && (
                   <Button asChild variant="hero" size="lg" className="mt-auto w-full">
-                    <a href={whatsappLink(brand.whatsapp_number, t('marketplace.detail.article_message', { article: selected.name, price: selected.price }))} target="_blank" rel="noopener noreferrer"><FaWhatsapp /> {t('marketplace.detail.order')}</a>
+                    <a href={whatsappLink(brand.whatsapp_number, t('marketplace.detail.article_message', { article: selected.name, price: formatMoney(selected.price, selected.currency) }))} target="_blank" rel="noopener noreferrer"><FaWhatsapp /> {t('marketplace.detail.order')}</a>
                   </Button>
                 )}
               </div>

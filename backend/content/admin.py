@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin
 from .models import (
+    AboutPage,
     ContentMedia,
     Event,
     EventRegistration,
@@ -206,3 +207,16 @@ class DepartmentAdmin(admin.ModelAdmin):
     list_filter = ('faculty', 'is_active')
     search_fields = ('name', 'faculty__name', 'head')
     fields = ('faculty', 'name', 'description', 'teaching_language', 'duration', 'head', 'official_url', 'order', 'is_active')
+
+
+@admin.register(AboutPage)
+class AboutPageAdmin(admin.ModelAdmin):
+    """The About page has a single row: it can be edited, never added twice nor deleted."""
+
+    readonly_fields = ('updated_at',)
+
+    def has_add_permission(self, request):
+        return not AboutPage.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False

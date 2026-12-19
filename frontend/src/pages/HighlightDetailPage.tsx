@@ -7,11 +7,13 @@ import { getMediaUrl, type PageMedia } from '@/api/api';
 import { MediaViewer } from '@/components/content/MediaGallery';
 import { GalleryHighlight } from '@/types';
 import api from '@/api/api';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const HighlightDetailPage = () => {
     const { t } = useTranslation();
     const { id } = useParams<{ id: string }>();
     const [highlight, setHighlight] = useState<GalleryHighlight | null>(null);
+    usePageTitle(highlight?.title);
     const [loading, setLoading] = useState(true);
     const [viewer, setViewer] = useState<number | null>(null);
     // Same full-screen viewer as the news and event pages.
