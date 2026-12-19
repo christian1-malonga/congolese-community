@@ -6,7 +6,7 @@ import type { IconType } from 'react-icons';
 import { HiArrowRight, HiCalendar, HiNewspaper } from 'react-icons/hi';
 import { getEvents, getMediaUrl, getNews, type Event, type NewsArticle } from '@/api/api';
 import { todayKey } from '@/components/portal/labels';
-import { postDate } from '@/lib/utils';
+import { plainSummary, postDate } from '@/lib/utils';
 
 const SHOWN = 3;
 
@@ -32,7 +32,7 @@ const eventEntries = (events: Event[]): Entry[] => {
     to: `/events/${event.id}`,
     title: event.title,
     date: event.date,
-    detail: [event.time, event.location].filter(Boolean).join(' · ') || event.description,
+    detail: [event.time, event.location].filter(Boolean).join(' · ') || plainSummary(event.description),
     image: event.image_url || event.image,
     past: event.date < today,
   }));
@@ -45,7 +45,7 @@ const newsEntries = (articles: NewsArticle[]): Entry[] => articles
     to: `/news/${article.id}`,
     title: article.title,
     date: article.date || article.created_at,
-    detail: article.excerpt || article.content,
+    detail: plainSummary(article.excerpt || article.content),
     image: article.image_url || article.image,
   }))
   .sort((a, b) => b.date.localeCompare(a.date))

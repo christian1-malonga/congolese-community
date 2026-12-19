@@ -431,10 +431,24 @@ table { max-width: 100%; }
   h2, h3 { line-height: 1.2; }
   table { display: block; overflow-x: auto; white-space: nowrap; }
   .fixed { max-width: calc(100vw - 1rem); }
+  /* The Nika chat sheet and its backdrop span the whole width. */
+  .fixed.nika, .fixed.nika-backdrop { max-width: none; }
 }
 
 @media (min-width: 1536px) {
   body { font-size: 1.02rem; }
+}
+
+/* Large and very large monitors: the whole site grows with the screen
+   (every size is in rem), so it is not a small strip in the middle. */
+@media (min-width: 1920px) {
+  html { font-size: 18px; }
+}
+@media (min-width: 2400px) {
+  html { font-size: 21px; }
+}
+@media (min-width: 3200px) {
+  html { font-size: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

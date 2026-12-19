@@ -23,6 +23,31 @@ export function cleanText(text: string, wordLimit: number) {
   return truncateWords(cleaned, wordLimit);
 }
 
+/**
+ * A long text written with list dashes or Markdown, turned into one plain line
+ * for a summary: "Au programme : - Jeux - Musique" becomes "Au programme : Jeux · Musique".
+ */
+export function plainSummary(text: string | null | undefined) {
+  if (!text) return '';
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`#>]+/g, '')
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .reduce<string[]>((parts, line) => {
+      const item = line.match(/^(?:[-•–]|\d+[.)])\s+(.*)$/);
+      const previous = parts[parts.length - 1];
+      // A sentence or a new list item after a line with no final punctuation gets its own mark.
+      if (previous && !/[.:!?…]$/.test(previous)) parts[parts.length - 1] = `${previous}${item ? ' ·' : '.'}`;
+      parts.push(item ? item[1] : line);
+      return parts;
+    }, [])
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** « 11 août 2026 », or the same date in the visitor's language. */
 export const postDate = (value: string | undefined, language: string) => {
   if (!value) return '';

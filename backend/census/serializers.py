@@ -15,7 +15,7 @@ class CensusDataSerializer(serializers.ModelSerializer):
         required_fields = (
             'first_name', 'last_name', 'post_name', 'gender', 'place_of_birth',
             'date_of_birth', 'home_country_residence', 'street_name', 'building_name',
-            'apartment_number', 'door_number', 'city_of_residence',
+            'door_number', 'city_of_residence',
             'email', 'phone_number', 'whatsapp_number', 'field_of_study',
             'passport_number', 'passport_expiration_date', 'is_ill', 'father_name',
             'father_phone', 'mother_name', 'mother_phone',

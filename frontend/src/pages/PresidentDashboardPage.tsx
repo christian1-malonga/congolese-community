@@ -3,13 +3,33 @@ import {
   AlertTriangle,
   Award,
   Bell,
+  BookOpen,
+  Map as MapIcon,
+  Megaphone,
+  MessageSquareQuote,
+  PhoneCall,
+  PiggyBank,
+  Vote,
   Briefcase,
   Building2,
   CalendarClock,
   CalendarDays,
+  CalendarRange,
+  Lightbulb,
   CheckCircle,
   CreditCard,
   Database,
+  FileText,
+  HelpCircle,
+  Images,
+  Inbox,
+  Bus,
+  GraduationCap,
+  Handshake,
+  LifeBuoy,
+  Eye,
+  Pencil,
+  BookOpenText,
   Edit2,
   LayoutDashboard,
   Mail,
@@ -33,11 +53,20 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { CensusDetails } from '@/components/portal/CensusDetails';
+import { CensusPdfButtons } from '@/components/portal/CensusPdfButtons';
 import DatabaseExplorer from '@/components/presidency/DatabaseExplorer';
 import AdminSite from '@/components/presidency/AdminSite';
 import { BusinessManager } from '@/components/presidency/BusinessManager';
 import { CommitteeManager } from '@/components/presidency/CommitteeManager';
+import { AboutManager } from '@/components/presidency/AboutManager';
 import { DuesManager } from '@/components/presidency/DuesManager';
+import { CashManager } from '@/components/presidency/CashManager';
+import { ClassifiedsReview } from '@/components/presidency/ClassifiedsReview';
+import { SiteToolsPanel } from '@/components/presidency/SiteToolsPanel';
+import { StudyResourcesReview, TestimonialsReview } from '@/components/presidency/CommunityReviews';
+import { BirthdaysCard } from '@/components/presidency/BirthdaysCard';
+import { MessagesPanel } from '@/components/presidency/MessagesPanel';
 import { MyDuesCard } from '@/components/presidency/TreasuryPanel';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { EventsManager, NewsManager } from '@/components/presidency/PublicationsManager';
@@ -56,9 +85,7 @@ import {
   fetchPassportAlerts,
   fetchAdminCensusData,
   getMembers,
-  getAlumni,
   Member,
-  AlumniMember,
   Opportunity,
   Notification,
   PendingAccount,
@@ -69,13 +96,35 @@ import {
   markNotificationsRead
 } from '@/api/api';
 import type { CensusData, Mandate, PassportAlert, User } from '@/types';
+import { NotificationsList } from '@/components/portal/NotificationsList';
 
-type Tab = 'pending' | 'committee' | 'opportunities' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'events' | 'news' | 'business' | 'database' | 'admin';
+type Tab = 'pending' | 'committee' | 'opportunities' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'events' | 'news' | 'business' | 'about' | 'messages' | 'gallery' | 'faq' | 'partners' | 'documents' | 'services' | 'shuttles' | 'faculties' | 'database' | 'admin' | 'cash' | 'guide' | 'emergency' | 'testimonials' | 'classifieds' | 'polls' | 'courses' | 'calendar' | 'ideas' | 'outbox';
+
+/** Parts of the site edited directly on their own table of the administration. */
+const TABLE_TABS: Partial<Record<Tab, { app: string; model: string }>> = {
+  alumni: { app: 'content', model: 'alumni' },
+  messages: { app: 'communications', model: 'message' },
+  gallery: { app: 'gallery', model: 'galleryhighlight' },
+  documents: { app: 'content', model: 'document' },
+  services: { app: 'content', model: 'service' },
+  shuttles: { app: 'content', model: 'shuttleline' },
+  faculties: { app: 'content', model: 'faculty' },
+  partners: { app: 'content', model: 'partner' },
+  faq: { app: 'content', model: 'faq' },
+  guide: { app: 'community', model: 'guidestep' },
+  emergency: { app: 'community', model: 'emergencycontact' },
+  calendar: { app: 'community', model: 'academicdate' },
+  ideas: { app: 'community', model: 'suggestion' },
+  polls: { app: 'community', model: 'poll' },
+};
 
 export const PresidentDashboardPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>('pending');
+  // The census form opened from the census list, and whether it is being edited.
+  const [servicePart, setServicePart] = useState<'guides' | 'bus'>('guides');
+  const [openCensus, setOpenCensus] = useState<{ record: CensusData; edit: boolean } | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
 
   const [pendingAccounts, setPendingAccounts] = useState<PendingAccount[]>([]);
@@ -83,10 +132,10 @@ export const PresidentDashboardPage = () => {
   const [mandates, setMandates] = useState<Mandate[]>([]);
   const [censusList, setCensusList] = useState<CensusData[]>([]);
   const [passportAlerts, setPassportAlerts] = useState<PassportAlert[]>([]);
-  const [alumniList, setAlumniList] = useState<AlumniMember[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [notificationsSeen, setNotificationsSeen] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmDesignation, setConfirmDesignation] = useState<CensusData | null>(null);
   const [confirmRemoval, setConfirmRemoval] = useState(false);
@@ -100,16 +149,17 @@ export const PresidentDashboardPage = () => {
   const loadData = async () => {
     try {
       const userRes = await fetchCurrentUser();
+      setOffline(false);
       if (userRes.authenticated && userRes.user) {
         setCurrentUser(userRes.user);
       }
-      const [pending, members, mand, censusData, passports, alumni, opportunityData, notificationData] = await Promise.all([
+      setLoading(false); // show the space at once; the lists below fill in as they arrive
+      const [pending, members, mand, censusData, passports, opportunityData, notificationData] = await Promise.all([
         fetchPendingAccounts().catch(() => []),
         getMembers().catch(() => []),
         fetchMandates().catch(() => []),
         fetchAdminCensusData().catch(() => []),
         fetchPassportAlerts().catch(() => []),
-        getAlumni().catch(() => []),
         getOpportunities().catch(() => []),
         fetchNotifications().catch(() => []),
       ]);
@@ -118,11 +168,11 @@ export const PresidentDashboardPage = () => {
       setMandates(mand);
       setCensusList(censusData);
       setPassportAlerts(passports);
-      setAlumniList(alumni);
       setOpportunities(opportunityData);
       setNotifications(notificationData);
     } catch (e) {
       console.error(e);
+      setOffline(true);
     } finally {
       setLoading(false);
     }
@@ -236,6 +286,14 @@ export const PresidentDashboardPage = () => {
 
   if (loading) return <PortalGate loading title="Chargement de l’espace président…" />;
 
+  if (offline && !currentUser) {
+    return (
+      <PortalGate title="Le site ne répond pas" description="Vous êtes toujours connecté. Le serveur redémarre ou la connexion est coupée : réessayez dans quelques secondes.">
+        <Button variant="hero" size="lg" className="w-full" onClick={() => { setLoading(true); void loadData(); }}>Réessayer</Button>
+      </PortalGate>
+    );
+  }
+
   if (!currentUser || (currentUser.role !== 'president' && currentUser.role !== 'admin' && !currentUser.is_superuser)) {
     return (
       <PortalGate title="Accès réservé à la présidence" description="Cet espace de gestion est réservé au président de la communauté et aux administrateurs autorisés.">
@@ -256,12 +314,22 @@ export const PresidentDashboardPage = () => {
     { title: 'Pilotage', items: [
       { id: 'pending', label: 'Tableau de bord', icon: LayoutDashboard, count: pendingAccounts.length },
       { id: 'notifications', label: 'Notifications', icon: Bell, count: unread },
+      { id: 'outbox', label: 'Messages aux membres', icon: Send },
     ] },
     { title: 'Membres', items: [
       { id: 'census', label: 'Recensement', icon: Users },
       { id: 'payments', label: 'Cotisations', icon: CreditCard },
+      { id: 'cash', label: 'Caisse et dépenses', icon: PiggyBank },
       { id: 'passports', label: 'Passeports', icon: CalendarClock, count: passportAlerts.length },
-      { id: 'alumni', label: 'Anciens membres', icon: Award },
+      { id: 'alumni', label: 'Diplômés', icon: Award },
+      { id: 'messages', label: 'Messages reçus', icon: Inbox },
+    ] },
+    { title: 'Vie de la communauté', items: [
+      { id: 'polls', label: 'Votes en ligne', icon: Vote },
+      { id: 'classifieds', label: 'Petites annonces', icon: Megaphone },
+      { id: 'testimonials', label: 'Témoignages', icon: MessageSquareQuote },
+      { id: 'courses', label: 'Cours et examens', icon: BookOpen },
+      { id: 'ideas', label: 'Boîte à idées', icon: Lightbulb },
     ] },
     { title: 'Bureau', items: [
       { id: 'committee', label: 'Comités et mandats', icon: Shield },
@@ -271,6 +339,16 @@ export const PresidentDashboardPage = () => {
       { id: 'events', label: 'Événements', icon: CalendarDays },
       { id: 'news', label: 'Actualités', icon: Newspaper },
       { id: 'business', label: 'Business', icon: Store },
+      { id: 'about', label: 'Page À propos', icon: BookOpenText },
+      { id: 'gallery', label: 'Galerie', icon: Images },
+      { id: 'documents', label: 'Documents', icon: FileText },
+      { id: 'services', label: 'Services', icon: LifeBuoy },
+      { id: 'faculties', label: 'Facultés', icon: GraduationCap },
+      { id: 'partners', label: 'Partenaires', icon: Handshake },
+      { id: 'calendar', label: 'Calendrier universitaire', icon: CalendarRange },
+      { id: 'guide', label: 'Guide du nouvel arrivant', icon: MapIcon },
+      { id: 'emergency', label: 'Numéros d’urgence', icon: PhoneCall },
+      { id: 'faq', label: 'FAQ', icon: HelpCircle },
     ] },
     { title: 'Système', items: [
       { id: 'admin', label: 'Administration', icon: Settings2 },
@@ -284,14 +362,33 @@ export const PresidentDashboardPage = () => {
     census: { title: 'Recensement', description: 'Consultez et recherchez l’ensemble des membres recensés.' },
     payments: { title: 'Cotisations', description: 'Enregistrez les versements et choisissez à partir de quand chaque membre cotise.' },
     passports: { title: 'Passeports à surveiller', description: 'Les membres dont le passeport expire dans six mois ou moins.' },
-    alumni: { title: 'Anciens membres', description: 'Celles et ceux qui ont construit la communauté avant nous.' },
+    alumni: { title: 'Diplômés NEUCA', description: 'Les diplômés congolais de Near East University, promotion par promotion.' },
     committee: { title: 'Comités et mandats', description: 'Choisissez un mandat pour voir et gérer uniquement son comité.' },
     opportunities: { title: 'Opportunités', description: 'Publiez les emplois, stages, bourses et projets réservés aux membres approuvés.' },
     events: { title: 'Événements', description: 'Annoncez les activités de la communauté et suivez les inscriptions.' },
     news: { title: 'Actualités', description: 'Publiez les nouvelles qui apparaissent sur le site.' },
     business: { title: 'Business', description: 'Présentez les marques de la communauté et leurs articles.' },
+    outbox: { title: 'Messages aux membres', description: 'Écrivez aux membres (sur le site, par e-mail, par WhatsApp), validez les rappels d’événements et retrouvez tout ce que le site a envoyé.' },
+    messages: { title: 'Messages reçus', description: 'Les messages envoyés depuis la page Contact. Ouvrez-en un pour le lire et le marquer comme lu.' },
+    gallery: { title: 'Galerie', description: 'Les albums photo du site : titre, date, couverture et photos.' },
+    documents: { title: 'Documents', description: 'Les documents publics et réservés aux membres, comme les statuts.' },
+    services: { title: 'Services', description: 'Tout ce qui apparaît sur la page Services : les guides pratiques et les lignes de bus de l’université avec leurs horaires.' },
+    shuttles: { title: 'Navettes NEU', description: 'Les lignes de bus de l’université et leurs horaires.' },
+    faculties: { title: 'Facultés', description: 'Les facultés de NEU, leurs départements, langues et durées.' },
+    partners: { title: 'Partenaires', description: 'Les partenaires affichés sur le site.' },
+    faq: { title: 'FAQ', description: 'Les questions fréquentes et leurs réponses.' },
+    about: { title: 'Page À propos', description: 'Modifiez la présentation de la communauté, sa mission, ses valeurs, son histoire et son conseiller.' },
     admin: { title: 'Administration du site', description: 'Toutes les tables du site, avec leurs filtres, actions, formulaires et historique.' },
     database: { title: 'Base de données', description: 'Les tables installées dans Django et les commandes autorisées.' },
+    cash: { title: 'Caisse et dépenses', description: 'Notez les dépenses avec leur facture, et les dons reçus. Les membres voient le rapport dans leur portail.' },
+    guide: { title: 'Guide du nouvel arrivant', description: 'Les étapes de la page /guide : ajoutez, modifiez ou changez l’ordre.' },
+    emergency: { title: 'Numéros d’urgence', description: 'Les numéros de la page /urgences. Ajoutez l’hôpital, l’ambassade et les contacts du bureau.' },
+    testimonials: { title: 'Témoignages', description: 'Un témoignage n’apparaît sur le site qu’après votre validation. Refusez-le avec une raison, ou retirez-le plus tard.' },
+    courses: { title: 'Cours et examens', description: 'Les documents partagés par les membres. Ouvrez le fichier, puis validez-le ou refusez-le : les membres ne le voient qu’après.' },
+    calendar: { title: 'Calendrier universitaire', description: 'Les dates de la page /calendrier : examens, vacances, inscriptions. Les membres reçoivent un rappel avant chaque date.' },
+    ideas: { title: 'Boîte à idées', description: 'Les messages anonymes des membres. Changez le suivi, écrivez une réponse et cochez « Montrer aux membres » pour la partager.' },
+    classifieds: { title: 'Petites annonces', description: 'Une annonce n’est visible par les membres qu’après votre validation. Refusez celles qui ne respectent pas les règles.' },
+    polls: { title: 'Votes en ligne', description: 'Créez une élection ou un sondage avec ses choix, ses dates d’ouverture et de clôture. Les résultats s’affichent ici.' },
   };
 
   return (
@@ -299,14 +396,14 @@ export const PresidentDashboardPage = () => {
       spaceName="Espace président"
       groups={groups}
       activeTab={activeTab}
-      onSelect={setActiveTab}
+      onSelect={(tab) => { setOpenCensus(null); setActiveTab(tab); }}
       userName={userName}
       userRole={currentUser.role === 'president' ? 'Président' : 'Administrateur'}
       unreadCount={unread}
       onOpenNotifications={() => setActiveTab('notifications')}
       otherSpace={{ label: 'Espace membre', to: '/portal' }}
       onLogout={handleLogout}
-      wide={activeTab === 'admin' || activeTab === 'database'}
+      wide={activeTab === 'admin' || activeTab === 'database' || Boolean(TABLE_TABS[activeTab])}
       hero={{
         ...heroes[activeTab],
         large: activeTab === 'pending',
@@ -375,32 +472,52 @@ export const PresidentDashboardPage = () => {
               <QuickCard title="Actualités" description="Publier une annonce ou une nouvelle." icon={Newspaper} tone="blue" onClick={() => setActiveTab('news')} />
               <QuickCard title="Business" description="Ajouter une marque et ses articles." icon={Store} tone="yellow" onClick={() => setActiveTab('business')} />
               <QuickCard title="Administration" description="Gérer la galerie et tout le reste du contenu." icon={Settings2} tone="red" onClick={() => setActiveTab('admin')} />
+              <QuickCard title="Caisse et dépenses" description="Noter une dépense avec sa facture." icon={PiggyBank} tone="blue" onClick={() => setActiveTab('cash')} />
+              <QuickCard title="Votes en ligne" description="Ouvrir une élection ou un sondage." icon={Vote} tone="yellow" onClick={() => setActiveTab('polls')} />
+              <QuickCard title="Témoignages" description="Valider ou refuser les témoignages." icon={MessageSquareQuote} tone="red" onClick={() => setActiveTab('testimonials')} />
+              <QuickCard title="Cours et examens" description="Vérifier les documents partagés." icon={BookOpen} tone="blue" onClick={() => setActiveTab('courses')} />
+              <QuickCard title="Calendrier universitaire" description="Ajouter les examens et les vacances." icon={CalendarRange} tone="yellow" onClick={() => setActiveTab('calendar')} />
+              <QuickCard title="Boîte à idées" description="Lire les messages anonymes." icon={Lightbulb} tone="red" onClick={() => setActiveTab('ideas')} />
+              <QuickCard title="Messages aux membres" description="Écrire à tous ou à quelques membres." icon={Send} tone="blue" onClick={() => setActiveTab('outbox')} />
             </div>
+          </div>
+
+          <BirthdaysCard />
+
+          <div>
+            <h2 className="mb-4 text-xl md:text-2xl">Outils du site</h2>
+            <SiteToolsPanel />
           </div>
         </div>
       )}
 
-      {activeTab === 'notifications' && (notifications.length === 0 ? (
-        <EmptyPanel icon={Bell} title="Aucune notification" description="Les nouveaux comptes et les alertes de la communauté apparaîtront ici." />
-      ) : (
-        <Panel className="divide-y divide-border overflow-hidden">
-          {notifications.map((notification) => (
-            <div key={notification.id} className="flex items-start gap-4 p-5 md:p-6">
-              <IconTile icon={Bell} tone={notification.is_read ? 'blue' : 'yellow'} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2"><h2 className="text-base">{notification.title}</h2>{!notification.is_read && <Pill tone="red">Nouveau</Pill>}</div>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{notification.body}</p>
-                <p className="mt-2 text-xs text-muted-foreground">{new Date(notification.created_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</p>
-              </div>
-            </div>
-          ))}
-        </Panel>
-      ))}
+      {activeTab === 'notifications' && (
+        <NotificationsList notifications={notifications} onChange={setNotifications} emptyText="Les nouveaux comptes et les alertes de la communauté apparaîtront ici." />
+      )}
 
       {activeTab === 'payments' && <DuesManager />}
+      {activeTab === 'cash' && <CashManager />}
+      {activeTab === 'classifieds' && <ClassifiedsReview />}
+      {activeTab === 'testimonials' && <TestimonialsReview />}
+      {activeTab === 'courses' && <StudyResourcesReview />}
+      {activeTab === 'outbox' && <MessagesPanel />}
       {activeTab === 'events' && <EventsManager />}
       {activeTab === 'news' && <NewsManager />}
       {activeTab === 'business' && <BusinessManager />}
+      {activeTab === 'about' && <AboutManager />}
+      {activeTab === 'services' && (
+        // The Services page has two parts: the practical guides and the NEU bus lines.
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Partie de la page Services">
+          {([['guides', 'Guides pratiques', LifeBuoy], ['bus', 'Bus de l’université (navettes)', Bus]] as const).map(([id, label, Icon]) => (
+            <button key={id} type="button" role="tab" aria-selected={servicePart === id} onClick={() => setServicePart(id)} className={cn('inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors', servicePart === id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:bg-accent')}>
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {activeTab === 'services'
+        ? <AdminSite key={`services-${servicePart}`} table={servicePart === 'bus' ? TABLE_TABS.shuttles : TABLE_TABS.services} />
+        : TABLE_TABS[activeTab] && <AdminSite key={activeTab} table={TABLE_TABS[activeTab]} />}
       {activeTab === 'committee' && <CommitteeManager mandates={mandates} members={committeeMembers} onChanged={loadData} />}
 
       {activeTab === 'opportunities' && (
@@ -451,7 +568,21 @@ export const PresidentDashboardPage = () => {
         </div>
       )}
 
-      {activeTab === 'census' && (
+      {activeTab === 'census' && openCensus && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="outline" onClick={() => { setOpenCensus(null); if (openCensus.edit) loadData(); }}>← Retour à la liste</Button>
+            {!openCensus.edit && <Button variant="outline" onClick={() => setOpenCensus({ ...openCensus, edit: true })}><Pencil className="h-4 w-4" /> Modifier la fiche</Button>}
+            {!openCensus.edit && <CensusPdfButtons census={openCensus.record} />}
+          </div>
+          <h2 className="font-heading text-2xl font-bold text-primary">{openCensus.record.first_name} {openCensus.record.last_name} {openCensus.record.post_name || ''}</h2>
+          {openCensus.edit
+            ? <AdminSite table={{ app: 'census', model: 'censusdata' }} record={String(openCensus.record.id)} />
+            : <CensusDetails census={openCensus.record} />}
+        </div>
+      )}
+
+      {activeTab === 'census' && !openCensus && (
         <Panel className="overflow-hidden">
           <PanelTitle
             title={`${filteredCensus.length} ${filteredCensus.length > 1 ? 'membres' : 'membre'}`}
@@ -475,6 +606,7 @@ export const PresidentDashboardPage = () => {
                     <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 shrink-0 text-congo-blue" />Passeport {c.passport_number || 'non renseigné'}{c.passport_expiration_date ? `, expire le ${formatDate(c.passport_expiration_date)}` : ''}</span>
                   </div>
                 </div>
+                <Button variant="outline" size="sm" className="self-start md:self-center" onClick={() => setOpenCensus({ record: c, edit: false })}><Eye className="h-3.5 w-3.5" /> Voir la fiche</Button>
                 {isSystemAdmin && (c.president_designated_at
                   ? <Button variant="outline" size="sm" className="self-start text-congo-red hover:text-congo-red md:self-center" onClick={() => setConfirmRemoval(true)}><XCircle className="h-3.5 w-3.5" /> Retirer le rôle</Button>
                   : <Button variant="outline" size="sm" className="self-start md:self-center" onClick={() => setConfirmDesignation(c)}><Award className="h-3.5 w-3.5" /> Nommer président</Button>)}
@@ -509,19 +641,6 @@ export const PresidentDashboardPage = () => {
             );
           })}
         </Panel>
-      ))}
-
-      {activeTab === 'alumni' && (alumniList.length === 0 ? (
-        <EmptyPanel icon={Award} tone="yellow" title="Aucun ancien membre" description="Depuis « Comités et mandats », le bouton « Passer en ancien membre » archive une personne ici." />
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {alumniList.map((a) => (
-            <Panel key={a.id} className="card-hover flex items-start gap-4 p-5 md:p-6">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-congo-yellow/15 font-heading font-bold text-amber-700">{a.name.substring(0, 2).toUpperCase()}</span>
-              <div className="min-w-0"><h2 className="text-lg leading-snug">{a.name}</h2><p className="mt-1 text-sm font-medium text-congo-blue">{a.role}</p>{a.bio && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.bio}</p>}</div>
-            </Panel>
-          ))}
-        </div>
       ))}
 
       {activeTab === 'database' && <DatabaseExplorer />}

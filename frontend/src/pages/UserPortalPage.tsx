@@ -3,6 +3,7 @@ import { isAxiosError } from 'axios';
 import {
   AlertTriangle,
   Bell,
+  BookOpen,
   Briefcase,
   CalendarClock,
   CheckCircle,
@@ -11,7 +12,11 @@ import {
   ExternalLink,
   FileText,
   LayoutDashboard,
+  Lightbulb,
+  Megaphone,
+  PiggyBank,
   User as UserIcon,
+  Vote,
   Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,6 +26,14 @@ import { PortalShell, type PortalNavGroup } from '@/components/portal/PortalShel
 import { DuesCalendar, EmptyPanel, IconTile, Panel, PanelTitle, Pill, PortalGate, QuickCard, StatCard, type Tone } from '@/components/portal/PortalUI';
 import { CensusDetails } from '@/components/portal/CensusDetails';
 import { CensusPdfButtons } from '@/components/portal/CensusPdfButtons';
+import { BankTransferPanel } from '@/components/portal/BankTransferPanel';
+import { ClassifiedsPanel } from '@/components/portal/ClassifiedsPanel';
+import { FinancialReportPanel } from '@/components/portal/FinancialReportPanel';
+import { PollsPanel } from '@/components/portal/PollsPanel';
+import { StudyPanel } from '@/components/portal/StudyPanel';
+import { SuggestionsPanel } from '@/components/portal/SuggestionsPanel';
+import { CalendarCard } from '@/components/portal/CalendarCard';
+import { TestimonialForm } from '@/components/portal/TestimonialForm';
 import { PassportCountdown } from '@/components/portal/PassportCountdown';
 import { censusChoices, censusSections, passportDaysLeft } from '@/components/portal/censusFields';
 import { OpportunityBoard } from '@/components/community/OpportunityBoard';
@@ -29,15 +42,33 @@ import { useToast } from '@/hooks/use-toast';
 import { fetchCurrentUser, logoutUser, getOpportunities, getDocuments, fetchNotifications, updateMyCensus, fetchMembershipSummary, markNotificationsRead, Opportunity, Document, Notification, MembershipSummary } from '@/api/api';
 import type { CensusData, User } from '@/types';
 import { cn } from '@/lib/utils';
+import { NotificationsList } from '@/components/portal/NotificationsList';
 
-type Tab = 'dashboard' | 'profile' | 'documents' | 'opportunities' | 'notifications' | 'account';
+type Tab = 'dashboard' | 'profile' | 'documents' | 'opportunities' | 'notifications' | 'account' | 'classifieds' | 'polls' | 'finances' | 'courses' | 'ideas';
+
+const HASH_TABS: Record<string, Tab> = {
+  '#recensement': 'profile', '#opportunites': 'opportunities', '#cotisations': 'account',
+  '#annonces': 'classifieds', '#votes': 'polls', '#finances': 'finances',
+  '#cours': 'courses', '#idees': 'ideas',
+};
 
 const roleLabels: Record<string, string> = { president: 'Président', admin: 'Administrateur' };
 
 export const UserPortalPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<Tab>(() => (window.location.hash === '#recensement' ? 'profile' : window.location.hash === '#opportunites' ? 'opportunities' : window.location.hash === '#cotisations' ? 'account' : 'dashboard'));
+  const [offline, setOffline] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>(() => HASH_TABS[window.location.hash] ?? 'dashboard');
+
+  // A link to /portal#cours while the portal is already open only changes the hash.
+  useEffect(() => {
+    const onHash = () => {
+      const tab = HASH_TABS[window.location.hash];
+      if (tab) setActiveTab(tab);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -57,6 +88,7 @@ export const UserPortalPage = () => {
         if (res.authenticated && res.user) {
           setCurrentUser(res.user);
         }
+        setLoading(false); // show the space at once; the lists below fill in as they arrive
         const [opps, docs, userNotifications, membershipSummary] = await Promise.all([
           res.authenticated && res.user?.approval_status === 'approved' ? getOpportunities().catch(() => []) : Promise.resolve([]),
           getDocuments().catch(() => []),
@@ -69,6 +101,7 @@ export const UserPortalPage = () => {
         setMembership(membershipSummary);
       } catch (e) {
         console.error(e);
+        setOffline(true);
       } finally {
         setLoading(false);
       }
@@ -160,6 +193,14 @@ export const UserPortalPage = () => {
 
   if (loading) return <PortalGate loading title="Chargement de votre espace…" />;
 
+  if (offline && !currentUser) {
+    return (
+      <PortalGate title="Le site ne répond pas" description="Vous êtes toujours connecté. Le serveur redémarre ou la connexion est coupée : réessayez dans quelques secondes.">
+        <Button variant="hero" size="lg" className="w-full" onClick={() => window.location.reload()}>Réessayer</Button>
+      </PortalGate>
+    );
+  }
+
   if (!currentUser) {
     return (
       <PortalGate title="Espace réservé aux membres" description="Connectez-vous avec un compte approuvé pour accéder à votre espace personnel.">
@@ -184,6 +225,7 @@ export const UserPortalPage = () => {
   const fullName = census ? `${census.first_name} ${census.last_name}` : firstName;
   const isManager = currentUser.role === 'president' || currentUser.role === 'admin' || Boolean(currentUser.is_superuser);
   const unread = notificationsSeen ? 0 : notifications.filter((notification) => !notification.is_read).length;
+  const isApproved = currentUser.approval_status === 'approved' && (Boolean(census) || isManager);
 
   const groups: PortalNavGroup<Tab>[] = [
     { title: 'Mon espace', items: [
@@ -192,6 +234,13 @@ export const UserPortalPage = () => {
       { id: 'account', label: 'Mes cotisations', icon: CreditCard, count: membership?.alert ? membership.consecutive_unpaid_months : 0 },
     ] },
     { title: 'Communauté', items: [
+      ...(isApproved ? [
+        { id: 'courses' as Tab, label: 'Cours et examens', icon: BookOpen },
+        { id: 'classifieds' as Tab, label: 'Petites annonces', icon: Megaphone },
+        { id: 'polls' as Tab, label: 'Votes', icon: Vote },
+        { id: 'finances' as Tab, label: 'Finances', icon: PiggyBank },
+        { id: 'ideas' as Tab, label: 'Boîte à idées', icon: Lightbulb },
+      ] : []),
       { id: 'opportunities', label: 'Opportunités', icon: Briefcase },
       { id: 'documents', label: 'Documents', icon: FileText },
       { id: 'notifications', label: 'Notifications', icon: Bell, count: unread },
@@ -205,6 +254,11 @@ export const UserPortalPage = () => {
     opportunities: { title: 'Opportunités', description: 'Emplois, stages et bourses réservés aux membres.' },
     documents: { title: 'Documents', description: 'Les statuts, règlements et procès-verbaux officiels.' },
     notifications: { title: 'Notifications', description: 'Les rappels et les nouvelles du bureau.' },
+    classifieds: { title: 'Petites annonces', description: 'Vente, logement, covoiturage, objets perdus : entre membres.' },
+    polls: { title: 'Votes', description: 'Élections et sondages de la communauté. Une personne, une voix, vote secret.' },
+    finances: { title: 'Finances de la communauté', description: 'Ce qui entre et ce qui sort de la caisse, en toute transparence.' },
+    courses: { title: 'Cours et anciens examens', description: 'Les cours, résumés et sujets partagés par les membres, classés par faculté et par matière.' },
+    ideas: { title: 'Boîte à idées', description: 'Écrivez au bureau sans donner votre nom : une idée, une plainte ou une question.' },
   };
 
   const duesPanel = membership && (
@@ -283,14 +337,26 @@ export const UserPortalPage = () => {
 
           {duesPanel}
 
+          <CalendarCard />
+
           <div>
             <h2 className="mb-4 text-xl md:text-2xl">Accès rapide</h2>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <QuickCard title="Opportunités" description="Emplois, stages et bourses publiés par le bureau." icon={Briefcase} tone="blue" onClick={() => setActiveTab('opportunities')} />
               <QuickCard title="Documents" description="Consultez les statuts et règlements officiels." icon={FileText} tone="yellow" onClick={() => setActiveTab('documents')} />
               <QuickCard title="Notifications" description="Les rappels et les nouvelles qui vous concernent." icon={Bell} tone="red" onClick={() => setActiveTab('notifications')} />
+              {isApproved && (
+                <>
+                  <QuickCard title="Petites annonces" description="Vendre, louer, partager un trajet." icon={Megaphone} tone="yellow" onClick={() => setActiveTab('classifieds')} />
+                  <QuickCard title="Votes" description="Élections et sondages en ligne." icon={Vote} tone="red" onClick={() => setActiveTab('polls')} />
+                  <QuickCard title="Cours et examens" description="Partager et retrouver des cours et d’anciens sujets." icon={BookOpen} tone="blue" onClick={() => setActiveTab('courses')} />
+                  <QuickCard title="Boîte à idées" description="Écrire au bureau, sans donner son nom." icon={Lightbulb} tone="yellow" onClick={() => setActiveTab('ideas')} />
+                </>
+              )}
             </div>
           </div>
+
+          {isApproved && <TestimonialForm memberName={fullName} startOpen={window.location.hash === '#temoignage'} />}
         </div>
       )}
 
@@ -387,6 +453,7 @@ export const UserPortalPage = () => {
       ) : (
         <div className="space-y-6">
           {duesPanel}
+          <BankTransferPanel memberName={fullName} onChanged={() => fetchMembershipSummary().then(setMembership).catch(() => undefined)} />
           <Panel className="overflow-hidden">
             <PanelTitle title="Historique des versements" />
             {membership.payments.length === 0 ? <p className="px-6 pb-8 text-sm text-muted-foreground">Aucun versement enregistré pour le moment.</p> : (
@@ -406,28 +473,25 @@ export const UserPortalPage = () => {
         </div>
       ))}
 
-      {activeTab === 'notifications' && (notifications.length === 0 && passport.tone !== 'yellow' && passport.tone !== 'red' ? (
-        <EmptyPanel icon={Bell} title="Aucune notification" description="Les rappels de cotisation, de passeport et les nouvelles du bureau apparaîtront ici." />
-      ) : (
-        <Panel className="divide-y divide-border overflow-hidden">
-          {(passport.tone === 'yellow' || passport.tone === 'red') && (
+      {activeTab === 'classifieds' && <ClassifiedsPanel />}
+      {activeTab === 'polls' && <PollsPanel />}
+      {activeTab === 'finances' && <FinancialReportPanel />}
+      {activeTab === 'courses' && <StudyPanel />}
+      {activeTab === 'ideas' && <SuggestionsPanel />}
+
+      {activeTab === 'notifications' && (
+        <NotificationsList
+          notifications={notifications}
+          onChange={setNotifications}
+          emptyText="Les rappels de cotisation, de passeport, les votes et les nouvelles du bureau apparaîtront ici."
+          before={(passport.tone === 'yellow' || passport.tone === 'red') ? (
             <div className="flex items-start gap-4 p-5 md:p-6">
               <IconTile icon={AlertTriangle} tone={passport.tone} />
               <div><h2 className="text-base">{passport.title}</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{passport.advice}</p></div>
             </div>
-          )}
-          {notifications.map((notification) => (
-            <div key={notification.id} className="flex items-start gap-4 p-5 md:p-6">
-              <IconTile icon={Bell} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2"><h2 className="text-base">{notification.title}</h2>{!notification.is_read && <Pill tone="red">Nouveau</Pill>}</div>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{notification.body}</p>
-                <p className="mt-2 text-xs text-muted-foreground">{new Date(notification.created_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</p>
-              </div>
-            </div>
-          ))}
-        </Panel>
-      ))}
+          ) : undefined}
+        />
+      )}
 
     </PortalShell>
   );

@@ -193,3 +193,61 @@ class FacultyPageTests(TestCase):
         self.assertEqual(faculties['Faculty of Law']['congolese_students'], 1)
         self.assertEqual(faculties['Faculty of Medicine']['congolese_students'], 0)
         self.assertNotIn('A@example.com', str(faculties))
+
+
+class AboutPageTests(TestCase):
+    """The About page is read by everyone and edited only by the president or an administrator."""
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    def _signed_in(self, role):
+        user = User.objects.create_user(username=f'{role}@example.com', email=f'{role}@example.com', password='x' * 16)
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.role = role
+        profile.save()
+        self.client.force_authenticate(user)
+        return user
+
+    def test_everyone_reads_the_page_with_its_advisor(self):
+        data = self.client.get('/api/about/').json()
+        self.assertEqual(data['title'], 'Une famille congolaise au cœur de NEU')
+        self.assertEqual(data['advisor_name'], 'Nick Kabongo')
+        self.assertEqual(len(data['history']), 4)
+
+    def test_visitors_and_members_cannot_edit(self):
+        self.assertIn(self.client.patch('/api/about/', {'title': 'X'}, format='json').status_code, (401, 403))
+        self._signed_in('member')
+        self.assertEqual(self.client.patch('/api/about/', {'title': 'X'}, format='json').status_code, 403)
+
+    def test_the_president_edits_texts_and_lists(self):
+        self._signed_in('president')
+        response = self.client.patch('/api/about/', {
+            'title': 'Nouveau titre',
+            'values': [{'title': ' Paix ', 'text': 'Vivre ensemble.'}],
+            'history': [{'year': '2019', 'title': 'Début', 'text': 'La naissance.'}],
+        }, format='json')
+        self.assertEqual(response.status_code, 200)
+        data = self.client.get('/api/about/').json()
+        self.assertEqual(data['title'], 'Nouveau titre')
+        self.assertEqual(data['values'], [{'title': 'Paix', 'text': 'Vivre ensemble.'}])
+
+    def test_lists_sent_from_a_form_are_read(self):
+        self._signed_in('admin')
+        response = self.client.patch('/api/about/', {'mission_points': '["Un", "Deux"]'}, format='multipart')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get('/api/about/').json()['mission_points'], ['Un', 'Deux'])
+
+    def test_incomplete_items_and_outside_links_are_refused(self):
+        self._signed_in('president')
+        self.assertEqual(self.client.patch('/api/about/', {'values': [{'title': 'Paix'}]}, format='json').status_code, 400)
+        self.assertEqual(self.client.patch('/api/about/', {'activities': [{'title': 'A', 'text': 'B', 'link': 'https://evil.example'}]}, format='json').status_code, 400)
+
+    def test_there_is_only_one_page(self):
+        self._signed_in('president')
+        self.client.patch('/api/about/', {'title': 'Un'}, format='json')
+        self.client.patch('/api/about/', {'title': 'Deux'}, format='json')
+        from content.models import AboutPage
+        self.assertEqual(AboutPage.objects.count(), 1)
+        self.assertEqual(self.client.post('/api/about/', {'title': 'Trois'}, format='json').status_code, 405)

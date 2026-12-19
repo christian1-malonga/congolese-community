@@ -5,7 +5,6 @@ import App from "./App.tsx";
 import "./index.css";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18n";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 
 const container = document.getElementById("root")!;
 const root = createRoot(container);
@@ -22,15 +21,12 @@ function LoadingScreen() {
 }
 
 function renderApp() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
-  const app = (
-    <I18nextProvider i18n={i18n}>
-      <App />
-    </I18nextProvider>
-  );
+  // The Google button gets its client id from the backend on the login page only.
   root.render(
     <React.StrictMode>
-      {googleClientId ? <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider> : app}
+      <I18nextProvider i18n={i18n}>
+        <App />
+      </I18nextProvider>
     </React.StrictMode>
   );
 }

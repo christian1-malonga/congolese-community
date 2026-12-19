@@ -7,7 +7,8 @@ import { Label } from '../components/ui/label';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../components/ui/select';
 import { cn } from '@/lib/utils';
-import { User, Home, BookOpen, Heart, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, MapPin, Briefcase } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { User, Home, BookOpen, Heart, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, MapPin, Briefcase, Clock, FileDown, ClipboardList } from 'lucide-react';
 import api from '../api/api';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '../components/ui/card';
@@ -34,6 +35,12 @@ const MONTHS_FR = [
   { value: '10', label: 'Octobre' },
   { value: '11', label: 'Novembre' },
   { value: '12', label: 'Décembre' },
+];
+
+const HERO_POINTS = [
+  { icon: Clock, label: 'Environ 5 minutes' },
+  { icon: ShieldCheck, label: 'Données protégées' },
+  { icon: FileDown, label: 'Votre fiche en PDF' },
 ];
 
 const CITIES_CYPRUS = ['Lefkoşa', 'Girne', 'Lefke', 'Mağusa', 'Güzelyurt'];
@@ -135,7 +142,6 @@ const CensusPage = () => {
     home_country_residence: '',
     street_name: '', // Avenue name
     building_name: '',
-    apartment_number: '',
     door_number: '',
     city_of_residence: '',
     latitude: '',
@@ -204,7 +210,8 @@ const CensusPage = () => {
     );
   };
 
-  const validateStep = (step: number): boolean => {
+  /** Lists, in plain words, what still blocks the given step. Empty when the step is complete. */
+  const missingFields = (step: number): string[] => {
     const hasValue = (value: string) => value.trim().length > 0;
     const isCompleteDate = (value: string) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -212,28 +219,70 @@ const CensusPage = () => {
       const parsed = new Date(year, month - 1, day);
       return parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day;
     };
+    const today = new Date().toISOString().slice(0, 10);
+    const missing: string[] = [];
+    const need = (ok: boolean, label: string) => { if (!ok) missing.push(label); };
+    const text = (value: string, label: string) => need(hasValue(value), label);
     switch (step) {
       case 1:
-        return [formData.firstName, formData.lastName, formData.postName, formData.gender, formData.status, formData.place_of_birth].every(hasValue)
-          && isCompleteDate(formData.date_of_birth)
-          && (formData.status !== 'student' || hasValue(formData.student_number));
+        text(formData.lastName, 'Nom');
+        text(formData.postName, 'Post-nom');
+        text(formData.firstName, 'Prénom');
+        text(formData.place_of_birth, 'Lieu de naissance');
+        if (!isCompleteDate(formData.date_of_birth)) missing.push('Date de naissance (jour, mois et année valides)');
+        else need(formData.date_of_birth <= today, 'Date de naissance (elle ne peut pas être dans le futur)');
+        text(formData.gender, 'Genre');
+        text(formData.status, 'Statut à Chypre du Nord');
+        if (formData.status === 'student') text(formData.student_number, 'Numéro étudiant');
+        break;
       case 2:
-        return [formData.home_country_residence, formData.street_name, formData.building_name, formData.apartment_number, formData.door_number, formData.city_of_residence, formData.phone_number, formData.whatsapp_number].every(hasValue)
-          && hasValue(formData.email)
-          && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
+        text(formData.home_country_residence, 'Adresse en RDC');
+        text(formData.street_name, 'Nom de l’avenue');
+        text(formData.city_of_residence, 'Ville');
+        text(formData.building_name, 'Nom du bâtiment');
+        text(formData.door_number, 'Numéro de porte');
+        need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()), 'Email (adresse valide)');
+        text(formData.phone_number, 'Téléphone (Chypre)');
+        text(formData.whatsapp_number, 'Numéro WhatsApp');
+        break;
       case 3:
         if (formData.status === 'student') {
-          return [formData.faculty, formData.department, formData.level_of_study, formData.year_of_arrival, formData.passport_number, formData.passport_expiration_date].every(hasValue);
+          text(formData.faculty, 'Faculté');
+          text(formData.department, 'Département');
+          text(formData.level_of_study, 'Niveau d’études');
+        } else {
+          text(formData.profession, 'Profession');
         }
-        return [formData.profession, formData.year_of_arrival, formData.passport_number, formData.passport_expiration_date].every(hasValue)
-          && isCompleteDate(formData.year_of_arrival);
+        need(isCompleteDate(formData.year_of_arrival), 'Date d’arrivée à Chypre du Nord (jour, mois et année valides)');
+        text(formData.passport_number, 'Numéro du passeport');
+        need(isCompleteDate(formData.passport_expiration_date), 'Date d’expiration du passeport (jour, mois et année valides)');
+        break;
       case 4:
-        if (!hasValue(formData.is_ill) || ![formData.father_name, formData.father_phone, formData.mother_name, formData.mother_phone].every(hasValue)) return false;
-        if (formData.is_ill === 'yes' && !hasValue(formData.illness_type)) return false;
-        return formData.illness_type !== 'other' || hasValue(formData.other_illness);
+        text(formData.is_ill, 'Suivi de santé (Oui ou Non)');
+        if (formData.is_ill === 'yes') {
+          text(formData.illness_type, 'Catégorie de santé');
+          if (formData.illness_type === 'other') text(formData.other_illness, 'Précision sur la santé');
+        }
+        text(formData.father_name, 'Nom du père');
+        text(formData.father_phone, 'Téléphone du père');
+        text(formData.mother_name, 'Nom de la mère');
+        text(formData.mother_phone, 'Téléphone de la mère');
+        break;
       default:
-        return true;
+        break;
     }
+    return missing;
+  };
+
+  const validateStep = (step: number): boolean => missingFields(step).length === 0;
+
+  const warnMissing = (step: number) => {
+    const missing = missingFields(step);
+    toast({
+      title: 'Formulaire incomplet',
+      description: `À compléter : ${missing.join(', ')}.`,
+      variant: 'destructive',
+    });
   };
 
   const nextStep = () => {
@@ -243,12 +292,9 @@ const CensusPage = () => {
         description: 'Les informations de cette étape ont été validées.',
       });
       setCurrentStep(prev => Math.min(prev + 1, steps.length));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      toast({
-        title: 'Formulaire incomplet',
-        description: 'Veuillez vérifier et compléter tous les champs obligatoires de cette étape.',
-        variant: 'destructive',
-      });
+      warnMissing(currentStep);
     }
   };
 
@@ -257,12 +303,10 @@ const CensusPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateStep(currentStep)) {
-      toast({
-        title: 'Formulaire incomplet',
-        description: 'Veuillez vérifier les informations renseignées.',
-        variant: 'destructive',
-      });
+    const incomplete = steps.map((step) => step.number).find((number) => !validateStep(number));
+    if (incomplete) {
+      setCurrentStep(incomplete);
+      warnMissing(incomplete);
       return;
     }
 
@@ -281,7 +325,6 @@ const CensusPage = () => {
       home_country_residence: formData.home_country_residence,
       street_name: formData.street_name || null,
       building_name: formData.building_name || null,
-      apartment_number: formData.apartment_number || null,
       door_number: formData.door_number || null,
       city_of_residence: formData.city_of_residence,
       latitude: formData.latitude ? parseFloat(formData.latitude) : null,
@@ -318,7 +361,13 @@ const CensusPage = () => {
         : [];
       toast({
         title: 'Échec de l\'enregistrement',
-        description: problems.length ? problems.join(' ') : 'Une erreur s\'est produite lors de l\'enregistrement de vos données. Veuillez réessayer.',
+        description: problems.length
+          ? problems.join(' ')
+          : isAxiosError(error) && error.response?.status === 429
+            ? 'Trop d’essais en peu de temps. Vos réponses sont gardées sur cette page : réessayez dans une heure.'
+            : !isAxiosError(error) || !error.response
+              ? 'Le serveur ne répond pas. Vérifiez votre connexion internet puis réessayez : vos réponses sont gardées sur cette page.'
+              : 'Une erreur s\'est produite lors de l\'enregistrement de vos données. Veuillez réessayer.',
         variant: 'destructive',
       });
     } finally {
@@ -328,10 +377,10 @@ const CensusPage = () => {
 
   if (savedCensus) {
     return (
-      <div className="min-h-screen bg-background px-4 py-10 md:py-16">
+      <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-background px-4 py-10 md:py-16">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-4xl space-y-6">
-          <div className="rounded-xl bg-card p-6 text-center shadow-[var(--shadow-card)] md:p-10">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700">
+          <div className="rounded-3xl border border-emerald-200 bg-card p-6 text-center shadow-xl md:p-10">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg">
               <CheckCircle2 className="h-9 w-9" />
             </div>
             <h1 className="text-2xl md:text-3xl">Merci, {savedCensus.first_name}. Votre recensement est enregistré.</h1>
@@ -359,9 +408,9 @@ const CensusPage = () => {
 
   if (account?.census_record) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-background p-4">
-        <div className="w-full max-w-lg rounded-xl bg-card p-6 text-center shadow-[var(--shadow-card)] md:p-10">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" />
+      <div className="flex min-h-[70vh] items-center justify-center bg-gradient-to-b from-emerald-50 to-background p-4">
+        <div className="w-full max-w-lg rounded-3xl border border-emerald-200 bg-card p-6 text-center shadow-xl md:p-10">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg"><CheckCircle2 className="h-9 w-9" /></span>
           <h1 className="mt-4 text-2xl">Votre recensement est déjà fait</h1>
           <p className="mt-2 text-muted-foreground">Consultez, modifiez ou téléchargez votre fiche depuis votre espace membre.</p>
           <Button className="mt-6" onClick={() => (window.location.href = '/portal#recensement')}>Voir ma fiche</Button>
@@ -372,78 +421,74 @@ const CensusPage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20">
-      {/* Hero Section */}
-      <section className="bg-hero py-20 lg:py-28">
-        <div className="section-container text-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <div className="congo-stripe w-24 mx-auto mb-6 rounded-full" />
-            <h1 className="text-4xl lg:text-5xl font-heading font-bold text-primary-foreground mb-4">
-              Recensement Communautaire
-            </h1>
-            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
-              Enregistrez-vous dans la base officielle des Congolais de Near East University et Chypre du Nord.
+      <section className="relative overflow-hidden bg-hero text-primary-foreground">
+        <div className="section-container relative py-14 md:py-20">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="max-w-3xl">
+            <div className="congo-stripe mb-6 w-24 rounded-full" />
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary-foreground/70">Communauté congolaise de NEU</p>
+            <h1 className="mt-3 font-heading text-4xl font-bold leading-tight lg:text-5xl">Recensement de la communauté</h1>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
+              Faites-vous connaître : la communauté pourra vous accueillir, vous rappeler l’expiration de votre passeport et vous joindre en cas d’urgence.
             </p>
+            <ul className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
+              {HERO_POINTS.map(({ icon: Icon, label }) => (
+                <li key={label} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5">
+                  <Icon className="h-4 w-4 text-congo-yellow" aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
           </motion.div>
         </div>
       </section>
 
-      {/* Form Section */}
-      <section className="py-16 lg:py-24 relative z-10 px-4">
-        <div className="max-w-5xl mx-auto">
+      <section className="section-container py-10 md:py-14">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0">
           {/* Stepper */}
-          <div className="mb-6 rounded-xl border border-border/50 bg-card p-5 shadow-lg md:hidden">
-            <p className="text-sm text-muted-foreground">Étape {currentStep} sur {steps.length}</p>
-            <p className="font-heading text-lg font-bold">{steps[currentStep - 1].title}</p>
-            <div className="mt-3 flex gap-1.5">
-              {steps.map((step) => <span key={step.number} className={cn('h-1.5 flex-1 rounded-full', step.number <= currentStep ? 'bg-primary' : 'bg-muted')} />)}
-            </div>
-          </div>
-          <div className="hidden md:block bg-card/50 backdrop-blur-xl rounded-2xl p-6 mb-8 border border-border/50 shadow-lg overflow-x-auto no-scrollbar">
-            <div className="flex justify-between items-center min-w-[600px] px-4">
-              {steps.map((step, index) => (
-                <React.Fragment key={step.number}>
-                  <div className="flex items-center gap-4">
-                    <div
-                      className={cn(
-                        'w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all duration-300',
-                        currentStep === step.number
-                          ? 'bg-primary text-primary-foreground ring-4 ring-primary/20 scale-110'
-                          : currentStep > step.number
-                          ? 'bg-congo-green text-white'
-                          : 'bg-muted text-muted-foreground'
-                      )}
-                    >
-                      {currentStep > step.number ? <CheckCircle2 className="w-6 h-6" /> : step.number}
-                    </div>
-                    <div className="text-left">
-                      <p
-                        className={cn(
-                          'text-sm font-bold leading-none mb-1',
-                          currentStep >= step.number ? 'text-foreground' : 'text-muted-foreground'
-                        )}
-                      >
-                        {step.title}
-                      </p>
-                      <p className="text-xs text-muted-foreground hidden md:block">{step.description}</p>
-                    </div>
-                  </div>
-                  {index < steps.length - 1 && (
-                    <div className="flex-1 h-px bg-border mx-6 relative overflow-hidden">
-                      <motion.div
-                        className="absolute inset-0 bg-congo-green origin-left"
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: currentStep > step.number ? 1 : 0 }}
-                        transition={{ duration: 0.5 }}
-                      />
-                    </div>
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-          </div>
+          <ol className="mb-6 grid grid-cols-4 gap-2" aria-label="Étapes du recensement">
+            {steps.map((step) => {
+              const done = currentStep > step.number;
+              const active = currentStep === step.number;
+              const Icon = step.icon;
+              return (
+                <li key={step.number}>
+                  <button
+                    type="button"
+                    disabled={!done}
+                    onClick={() => setCurrentStep(step.number)}
+                    aria-current={active ? 'step' : undefined}
+                    className={cn(
+                      'flex w-full flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-colors md:flex-row md:text-left',
+                      active && 'border-congo-blue bg-congo-blue text-white shadow-lg',
+                      done && 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+                      !active && !done && 'border-border bg-card text-muted-foreground',
+                    )}
+                  >
+                    <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', active ? 'bg-white/20' : done ? 'bg-emerald-500 text-white' : 'bg-muted')}>
+                      {done ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <Icon className="h-5 w-5" aria-hidden="true" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className={cn('block text-[11px] font-semibold uppercase tracking-wider', active ? 'text-white/70' : 'opacity-70')}>Étape {step.number}</span>
+                      <span className="hidden text-sm font-bold leading-tight sm:block">{step.title}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
 
-          <Card className="shadow-card border-border/60 overflow-hidden bg-card/80 backdrop-blur-sm">
+          <Card className="overflow-hidden rounded-3xl border-border/60 shadow-xl">
             <form onSubmit={handleSubmit}>
+              <div className="flex items-center gap-4 border-b border-border bg-muted/40 px-6 py-4 md:px-10">
+                {(() => { const Icon = steps[currentStep - 1].icon; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-congo-blue/10 text-congo-blue"><Icon className="h-5 w-5" aria-hidden="true" /></span>; })()}
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading text-base font-bold">Étape {currentStep} sur {steps.length}</p>
+                  <p className="truncate text-sm text-muted-foreground">{currentStep < steps.length ? `Ensuite : ${steps[currentStep].title}` : 'Dernière étape'}</p>
+                </div>
+                <span className="hidden font-heading text-2xl font-bold text-congo-blue sm:block">{Math.round(((currentStep - 1) / steps.length) * 100)} %</span>
+              </div>
+              <div className="h-1 bg-muted"><div className="h-full bg-gradient-to-r from-congo-blue via-congo-yellow to-congo-red transition-all duration-500" style={{ width: `${((currentStep - 1) / steps.length) * 100}%` }} /></div>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentStep}
@@ -457,7 +502,7 @@ const CensusPage = () => {
                   {currentStep === 1 && (
                     <div className="space-y-8">
                       <div>
-                        <h3 className="text-2xl font-heading font-bold mb-1">Informations Personnelles</h3>
+                        <h3 className="mb-1 font-heading text-2xl font-bold md:text-3xl">Informations Personnelles</h3>
                         <p className="text-muted-foreground text-sm">Veuillez renseigner votre identité et votre statut.</p>
                       </div>
 
@@ -467,6 +512,7 @@ const CensusPage = () => {
                           <Input
                             className="h-11"
                             id="lastName"
+                            maxLength={100}
                             value={formData.lastName}
                             onChange={(e) => updateForm({ lastName: e.target.value })}
                             placeholder="Nom de famille"
@@ -477,6 +523,7 @@ const CensusPage = () => {
                             <Input
                               className="h-11"
                               id="postName"
+                              maxLength={100}
                               value={formData.postName}
                               onChange={(e) => updateForm({ postName: e.target.value })}
                               placeholder="Post-nom"
@@ -487,6 +534,7 @@ const CensusPage = () => {
                           <Input
                             className="h-11"
                             id="firstName"
+                            maxLength={100}
                             value={formData.firstName}
                             onChange={(e) => updateForm({ firstName: e.target.value })}
                             placeholder="Prénom"
@@ -497,6 +545,7 @@ const CensusPage = () => {
                           <Input
                             className="h-11"
                             id="place_of_birth"
+                            maxLength={200}
                             value={formData.place_of_birth}
                             onChange={(e) => updateForm({ place_of_birth: e.target.value })}
                             placeholder="Ex: Kinshasa, Lubumbashi..."
@@ -579,10 +628,11 @@ const CensusPage = () => {
 
                         {formData.status === 'student' && (
                           <div className="md:col-span-2">
-                            <Label htmlFor="student_number">Numéro Étu. (Student Number)</Label>
+                            <Label htmlFor="student_number">Numéro Étu. (Student Number) <span className="text-congo-red">*</span></Label>
                             <Input
                               className="h-11 mt-2"
                               id="student_number"
+                              maxLength={50}
                               placeholder="Ex: 20234567"
                               value={formData.student_number}
                               onChange={(e) => updateForm({ student_number: e.target.value })}
@@ -597,7 +647,7 @@ const CensusPage = () => {
                   {currentStep === 2 && (
                     <div className="space-y-8">
                       <div>
-                        <h3 className="text-2xl font-heading font-bold mb-1">Adresse & Coordonnées</h3>
+                        <h3 className="mb-1 font-heading text-2xl font-bold md:text-3xl">Adresse & Coordonnées</h3>
                         <p className="text-muted-foreground text-sm">Veuillez spécifier votre domicile à Chypre et en RDC.</p>
                       </div>
 
@@ -607,6 +657,7 @@ const CensusPage = () => {
                           <Input
                             className="h-11"
                             id="home_country_residence"
+                            maxLength={500}
                             placeholder="Ex: Kinshasa, Gombe, Av. de la Justice N°12"
                             value={formData.home_country_residence}
                             onChange={(e) => updateForm({ home_country_residence: e.target.value })}
@@ -614,13 +665,14 @@ const CensusPage = () => {
                         </div>
 
                         <div className="md:col-span-2 pt-4 border-t border-border/50">
-                          <h4 className="font-bold mb-4 text-lg">Résidence à Chypre du Nord</h4>
+                          <h4 className="mb-4 flex items-center gap-2 font-heading text-lg font-bold before:h-5 before:w-1 before:rounded-full before:bg-congo-blue">Résidence à Chypre du Nord</h4>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                              <Label htmlFor="street_name">Nom de l’avenue</Label>
+                              <Label htmlFor="street_name">Nom de l’avenue <span className="text-congo-red">*</span></Label>
                               <Input
                                 className="h-11"
                                 id="street_name"
+                                maxLength={200}
                                 placeholder="Nom de l'avenue"
                                 value={formData.street_name}
                                 onChange={(e) => updateForm({ street_name: e.target.value })}
@@ -645,31 +697,23 @@ const CensusPage = () => {
                               </Select>
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="building_name">Nom du bâtiment</Label>
+                              <Label htmlFor="building_name">Nom du bâtiment <span className="text-congo-red">*</span></Label>
                               <Input
                                 className="h-11"
                                 id="building_name"
+                                maxLength={200}
                                 placeholder="Nom de la résidence / bâtiment"
                                 value={formData.building_name}
                                 onChange={(e) => updateForm({ building_name: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="apartment_number">Numéro d’appartement <span className="text-congo-red">*</span></Label>
-                              <Input
-                                className="h-11"
-                                id="apartment_number"
-                                placeholder="N° d’appartement"
-                                value={formData.apartment_number}
-                                onChange={(e) => updateForm({ apartment_number: e.target.value })}
-                              />
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="door_number">Numéro de porte <span className="text-congo-red">*</span></Label>
+                              <Label htmlFor="door_number">Numéro de porte (appartement) <span className="text-congo-red">*</span></Label>
                               <Input
                                 className="h-11"
                                 id="door_number"
-                                placeholder="N° Appartement / Porte"
+                                maxLength={50}
+                                placeholder="Par exemple : 12"
                                 value={formData.door_number}
                                 onChange={(e) => updateForm({ door_number: e.target.value })}
                               />
@@ -708,13 +752,14 @@ const CensusPage = () => {
 
                         {/* Contact info */}
                         <div className="md:col-span-2 pt-4 border-t border-border/50">
-                          <h4 className="font-bold mb-4 text-lg">Contact Direct</h4>
+                          <h4 className="mb-4 flex items-center gap-2 font-heading text-lg font-bold before:h-5 before:w-1 before:rounded-full before:bg-congo-blue">Contact Direct</h4>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="space-y-2">
                               <Label htmlFor="email">Email <span className="text-congo-red">*</span></Label>
                               <Input
                                 className="h-11"
                                 id="email"
+                                maxLength={254}
                                 type="email"
                                 placeholder="exemple@gmail.com"
                                 value={formData.email}
@@ -722,10 +767,11 @@ const CensusPage = () => {
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="phone_number">Téléphone (Chypre)</Label>
+                              <Label htmlFor="phone_number">Téléphone (Chypre) <span className="text-congo-red">*</span></Label>
                               <Input
                                 className="h-11"
                                 id="phone_number"
+                                maxLength={20}
                                 type="tel"
                                 placeholder="+90 533 ..."
                                 value={formData.phone_number}
@@ -733,10 +779,11 @@ const CensusPage = () => {
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="whatsapp_number">Numéro WhatsApp</Label>
+                              <Label htmlFor="whatsapp_number">Numéro WhatsApp <span className="text-congo-red">*</span></Label>
                               <Input
                                 className="h-11"
                                 id="whatsapp_number"
+                                maxLength={20}
                                 type="tel"
                                 placeholder="+243 ..."
                                 value={formData.whatsapp_number}
@@ -753,7 +800,7 @@ const CensusPage = () => {
                   {currentStep === 3 && (
                     <div className="space-y-8">
                       <div>
-                        <h3 className="text-2xl font-heading font-bold mb-1">
+                        <h3 className="mb-1 font-heading text-2xl font-bold md:text-3xl">
                           {formData.status === 'student' ? 'Faculté, Département & Passeport' : 'Profession & Passeport'}
                         </h3>
                         <p className="text-muted-foreground text-sm">
@@ -770,6 +817,7 @@ const CensusPage = () => {
                               <Input
                                 className="h-11"
                                 id="level_of_study"
+                                maxLength={200}
                                 placeholder="Ex: Licence (Bachelor) 2ème année, Master, Doctorat"
                                 value={formData.level_of_study}
                                 onChange={(e) => updateForm({ level_of_study: e.target.value })}
@@ -782,6 +830,7 @@ const CensusPage = () => {
                             <Input
                               className="h-11"
                               id="profession"
+                              maxLength={200}
                               placeholder="Ex: Enseignant, Indépendant, Consultant, Employé..."
                               value={formData.profession}
                               onChange={(e) => updateForm({ profession: e.target.value })}
@@ -803,20 +852,21 @@ const CensusPage = () => {
 
                         {/* Passport */}
                         <div className="md:col-span-2 pt-4 border-t border-border/50 space-y-4">
-                          <h4 className="font-bold text-lg">Information du Passeport</h4>
+                          <h4 className="flex items-center gap-2 font-heading text-lg font-bold before:h-5 before:w-1 before:rounded-full before:bg-congo-blue">Information du Passeport</h4>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                              <Label htmlFor="passport_number">Numéro du passeport</Label>
+                              <Label htmlFor="passport_number">Numéro du passeport <span className="text-congo-red">*</span></Label>
                               <Input
                                 className="h-11"
                                 id="passport_number"
+                                maxLength={50}
                                 placeholder="Ex: OB1234567"
                                 value={formData.passport_number}
                                 onChange={(e) => updateForm({ passport_number: e.target.value })}
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="passport_expiration_date">Date d’expiration du passeport</Label>
+                              <Label htmlFor="passport_expiration_date">Date d’expiration du passeport <span className="text-congo-red">*</span></Label>
                               <DateSelector
                                 id="passport_expiration_date"
                                 value={formData.passport_expiration_date}
@@ -835,7 +885,7 @@ const CensusPage = () => {
                   {currentStep === 4 && (
                     <div className="space-y-8">
                       <div>
-                        <h3 className="text-2xl font-heading font-bold mb-1">Contacts d'Urgence & Santé</h3>
+                        <h3 className="mb-1 font-heading text-2xl font-bold md:text-3xl">Contacts d'Urgence & Santé</h3>
                         <p className="text-muted-foreground text-sm">Informations en cas d'urgence médicale ou administrative.</p>
                       </div>
 
@@ -861,7 +911,7 @@ const CensusPage = () => {
                           {formData.is_ill === 'yes' && (
                             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 bg-muted/30 p-4 rounded-xl">
                               <div className="space-y-2">
-                                <Label htmlFor="illness_type">Catégorie</Label>
+                                <Label htmlFor="illness_type">Catégorie <span className="text-congo-red">*</span></Label>
                                 <Select
                                   value={formData.illness_type}
                                   onValueChange={(val) => updateForm({ illness_type: val })}
@@ -880,10 +930,11 @@ const CensusPage = () => {
                               </div>
                               {formData.illness_type === 'other' && (
                                 <div className="space-y-2">
-                                  <Label htmlFor="other_illness">Précisez</Label>
+                                  <Label htmlFor="other_illness">Précisez <span className="text-congo-red">*</span></Label>
                                   <Input
                                     className="h-11 bg-card"
                                     id="other_illness"
+                                    maxLength={200}
                                     value={formData.other_illness}
                                     onChange={(e) => updateForm({ other_illness: e.target.value })}
                                   />
@@ -895,23 +946,25 @@ const CensusPage = () => {
 
                         {/* Emergency contact */}
                         <div className="md:col-span-2 pt-4 border-t border-border/50 space-y-6">
-                          <h4 className="font-bold text-lg">Contacts des Parents / Tuteurs</h4>
+                          <h4 className="flex items-center gap-2 font-heading text-lg font-bold before:h-5 before:w-1 before:rounded-full before:bg-congo-blue">Contacts des Parents / Tuteurs</h4>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                             <div className="space-y-4">
                               <div className="space-y-2">
-                                <Label htmlFor="father_name">Nom du Père</Label>
+                                <Label htmlFor="father_name">Nom du Père <span className="text-congo-red">*</span></Label>
                                 <Input
                                   className="h-11"
                                   id="father_name"
+                                  maxLength={200}
                                   value={formData.father_name}
                                   onChange={(e) => updateForm({ father_name: e.target.value })}
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="father_phone">Téléphone du Père</Label>
+                                <Label htmlFor="father_phone">Téléphone du Père <span className="text-congo-red">*</span></Label>
                                 <Input
                                   className="h-11"
                                   id="father_phone"
+                                  maxLength={20}
                                   type="tel"
                                   placeholder="+243 ..."
                                   value={formData.father_phone}
@@ -921,19 +974,21 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-4">
                               <div className="space-y-2">
-                                <Label htmlFor="mother_name">Nom de la Mère</Label>
+                                <Label htmlFor="mother_name">Nom de la Mère <span className="text-congo-red">*</span></Label>
                                 <Input
                                   className="h-11"
                                   id="mother_name"
+                                  maxLength={200}
                                   value={formData.mother_name}
                                   onChange={(e) => updateForm({ mother_name: e.target.value })}
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="mother_phone">Téléphone de la Mère</Label>
+                                <Label htmlFor="mother_phone">Téléphone de la Mère <span className="text-congo-red">*</span></Label>
                                 <Input
                                   className="h-11"
                                   id="mother_phone"
+                                  maxLength={20}
                                   type="tel"
                                   placeholder="+243 ..."
                                   value={formData.mother_phone}
@@ -985,13 +1040,33 @@ const CensusPage = () => {
             </form>
           </Card>
 
-          <div className="mt-12 flex flex-col items-center gap-4">
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <ShieldCheck className="w-4 h-4" />
-              Données protégées et réservées à l'usage officiel de la communauté.
-            </div>
-            <div className="congo-stripe w-20 h-1.5 rounded-full" />
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+            <h2 className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5 text-congo-blue" aria-hidden="true" />À préparer</h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {['Votre passeport (numéro et date d’expiration)', 'Votre numéro d’étudiant', 'Votre adresse à Chypre du Nord', 'Le numéro de vos parents ou tuteurs'].map((item) => (
+                <li key={item} className="flex gap-2.5"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />{item}</li>
+              ))}
+            </ul>
           </div>
+          <div className="rounded-3xl border border-congo-blue/20 bg-congo-blue/5 p-6">
+            <h2 className="flex items-center gap-2 text-lg"><Heart className="h-5 w-5 text-congo-red" aria-hidden="true" />À quoi ça sert ?</h2>
+            <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+              <li>Savoir qui est là pour accueillir et aider chacun.</li>
+              <li>Vous prévenir avant l’expiration de votre passeport.</li>
+              <li>Joindre votre famille en cas d’urgence.</li>
+            </ul>
+          </div>
+          <div className="rounded-3xl border border-border bg-card p-6 text-sm">
+            <p className="flex items-start gap-2.5 font-semibold text-foreground">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+              Vos données ne sont visibles que par le comité et ne sont jamais publiées.
+            </p>
+            <Link to="/confidentialite" className="mt-3 inline-block font-semibold text-congo-blue hover:underline">Notre politique de confidentialité</Link>
+          </div>
+        </aside>
         </div>
       </section>
     </div>

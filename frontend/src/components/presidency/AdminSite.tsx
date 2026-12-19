@@ -969,16 +969,24 @@ const PasswordScreen = ({ pk, repr, nav }: { pk: string; repr?: string; nav: Nav
 
 // ── shell ───────────────────────────────────────────────────────────────────
 
-export const AdminSite = () => {
-  const [view, setView] = useState<View>({ type: 'index' });
+/**
+ * The whole administration, or a single table of it when `table` is given:
+ * the presidency menu opens each part of the site directly on its own table.
+ */
+export const AdminSite = ({ table, record }: { table?: { app: string; model: string }; record?: string } = {}) => {
+  const app = table?.app;
+  const model = table?.model;
+  const home = useMemo<View>(() => (app && model ? { type: 'changelist', app, model, qs: '' } : { type: 'index' }), [app, model]);
+  const [view, setView] = useState<View>(() => (app && model && record ? { type: 'form', app, model, pk: record } : home));
   const [apps, setApps] = useState<Record<string, string>>({});
   useEffect(() => { fetchAdminIndex().then((d) => setApps(Object.fromEntries(d.app_list.map((a) => [a.app_label, a.name])))).catch(() => undefined); }, []);
-  const nav = useCallback<Nav>((next) => { setView(next); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
+  const nav = useCallback<Nav>((next) => { setView(next.type === 'index' ? home : next); window.scrollTo({ top: 0, behavior: 'smooth' }); }, [home]);
+  const atHome = view.type === home.type && (view.type !== 'changelist' || (home.type === 'changelist' && view.model === home.model));
   const appName = useMemo(() => ('app' in view ? apps[view.app] || view.app : ''), [apps, view]);
 
   return (
     <div className="space-y-6">
-      {view.type !== 'index' && <Button variant="outline" className="gap-2 shadow-[var(--shadow-card)]" onClick={() => nav({ type: 'index' })}><Database className="h-4 w-4" /> Toutes les tables</Button>}
+      {!atHome && <Button variant="outline" className="gap-2 shadow-[var(--shadow-card)]" onClick={() => nav(home)}><Database className="h-4 w-4" /> {table ? 'Retour à la liste' : 'Toutes les tables'}</Button>}
 
       {view.type === 'index' && <IndexScreen nav={nav} />}
       {view.type === 'changelist' && <ChangeListScreen key={`${view.app}.${view.model}`} app={view.app} model={view.model} qs={view.qs} nav={nav} appName={appName} />}

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, LockKeyhole, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { GoogleLogin, GoogleOAuthProvider, type CredentialResponse } from '@react-oauth/google';
@@ -15,7 +16,23 @@ export const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleWidth, setGoogleWidth] = useState<number | null>(null);
+  const googleBox = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const onHash = () => setIsRegister(window.location.hash === '#inscription');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Google draws its button once, at a fixed width (200 to 400 px): measure the card first.
+  // Each change of width or text makes Google start again, hence one measure and one text.
+  useLayoutEffect(() => {
+    const box = googleBox.current;
+    if (!box || googleWidth !== null) return;
+    setGoogleWidth(Math.max(200, Math.min(400, Math.floor(box.clientWidth - 8))));
+  }, [googleClientId, googleWidth]);
 
   useEffect(() => {
     fetchAuthProviderConfig().then((config) => setGoogleClientId(config.google_enabled ? config.google_client_id : '')).catch(() => setGoogleClientId(''));
@@ -77,7 +94,7 @@ export const LoginPage = () => {
     <main className="relative min-h-screen overflow-hidden bg-[#071326] px-4 py-12 text-white sm:px-6 lg:px-10 lg:py-16">
       <div className="pointer-events-none absolute -left-40 top-0 h-[520px] w-[520px] rounded-full bg-[#173969]/40 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-48 right-0 h-[560px] w-[560px] rounded-full bg-[#0d2445]/70 blur-3xl" />
-      <div className="relative mx-auto grid min-h-[calc(100vh-6rem)] max-w-6xl items-center gap-12 lg:grid-cols-[1fr_480px]">
+      <div className="relative mx-auto grid min-h-[calc(100vh-6rem)] max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_480px]">
         <motion.section initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45 }} className="hidden lg:block">
           <div className="mb-8 flex items-center gap-3"><div className="h-1 w-20 rounded-full bg-gradient-to-r from-[#496fae] via-[#e8b94f] to-[#d55c4f]" /><span className="text-xs font-bold uppercase tracking-[0.22em] text-[#a9b8d0]">NEUCA</span></div>
           <h1 className="max-w-xl font-heading text-5xl font-bold leading-[1.08] tracking-[-0.04em]">Un espace sécurisé pour la communauté.</h1>
@@ -87,7 +104,7 @@ export const LoginPage = () => {
           </div>
         </motion.section>
 
-        <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.08 }} className="mx-auto w-full max-w-[480px]">
+        <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.08 }} className="mx-auto w-full min-w-0 max-w-[480px]">
           <div className="mb-5 flex items-center gap-3 lg:hidden"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 font-heading font-bold text-[#e8b94f]">N</div><div><p className="font-heading font-bold">NEUCA</p><p className="text-xs text-[#aebbd0]">Communauté congolaise</p></div></div>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#10213d] shadow-2xl shadow-black/30">
             <div className="h-1 bg-gradient-to-r from-[#496fae] via-[#e8b94f] to-[#d55c4f]" />
@@ -102,12 +119,12 @@ export const LoginPage = () => {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2"><label htmlFor="email" className="text-sm font-medium text-[#d9e2f0]">Adresse email</label><input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="vous@exemple.com" required className="h-12 w-full rounded-xl border border-white/10 bg-[#0b1930] px-4 text-sm text-white outline-none transition-colors placeholder:text-[#687b98] focus:border-[#5579ad] focus:ring-2 focus:ring-[#5579ad]/20" /></div>
-                <div className="space-y-2"><div className="flex items-center justify-between"><label htmlFor="password" className="text-sm font-medium text-[#d9e2f0]">Mot de passe</label>{isRegister && <span className="text-xs text-[#8194b0]">12 caractères minimum</span>}</div><input id="password" type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••" required minLength={isRegister ? 12 : undefined} className="h-12 w-full rounded-xl border border-white/10 bg-[#0b1930] px-4 text-sm tracking-widest text-white outline-none transition-colors placeholder:text-[#687b98] focus:border-[#5579ad] focus:ring-2 focus:ring-[#5579ad]/20" /></div>
+                <div className="space-y-2"><div className="flex items-center justify-between"><label htmlFor="password" className="text-sm font-medium text-[#d9e2f0]">Mot de passe</label>{isRegister ? <span className="text-xs text-[#8194b0]">12 caractères minimum</span> : <Link to="/mot-de-passe-oublie" className="text-xs font-semibold text-[#e8b94f] hover:underline">Mot de passe oublié ?</Link>}</div><input id="password" type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••" required minLength={isRegister ? 12 : undefined} className="h-12 w-full rounded-xl border border-white/10 bg-[#0b1930] px-4 text-sm tracking-widest text-white outline-none transition-colors placeholder:text-[#687b98] focus:border-[#5579ad] focus:ring-2 focus:ring-[#5579ad]/20" /></div>
                 {isRegister && <div className="space-y-2"><label htmlFor="password-confirmation" className="text-sm font-medium text-[#d9e2f0]">Confirmer le mot de passe</label><input id="password-confirmation" type="password" autoComplete="new-password" value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} placeholder="••••••••" required minLength={12} className="h-12 w-full rounded-xl border border-white/10 bg-[#0b1930] px-4 text-sm tracking-widest text-white outline-none transition-colors placeholder:text-[#687b98] focus:border-[#5579ad] focus:ring-2 focus:ring-[#5579ad]/20" /></div>}
                 <button key={isRegister ? 'register-submit' : 'login-submit'} type="submit" disabled={loading} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e8b94f] px-4 text-sm font-bold text-[#071326] transition-colors hover:bg-[#f2ca69] disabled:cursor-not-allowed disabled:opacity-50">{isRegister ? <><UserPlus className="h-4 w-4" /> Créer mon compte</> : <><LogIn className="h-4 w-4" /> Se connecter</>}</button>
               </form>
 
-              {googleClientId && <><div className="my-6 flex items-center gap-3 text-xs text-[#7186a4]"><span className="h-px flex-1 bg-white/10" /><span>ou continuer avec</span><span className="h-px flex-1 bg-white/10" /></div><div className="flex justify-center rounded-xl bg-white p-1"><GoogleOAuthProvider clientId={googleClientId}><GoogleLogin onSuccess={handleGoogleSuccess} onError={() => toast({ title: 'Connexion Google impossible', description: 'Veuillez réessayer.', variant: 'destructive' })} theme="outline" size="large" width="360" text={isRegister ? 'signup_with' : 'signin_with'} /></GoogleOAuthProvider></div></>}
+              {googleClientId && <><div className="my-6 flex items-center gap-3 text-xs text-[#7186a4]"><span className="h-px flex-1 bg-white/10" /><span>ou continuer avec</span><span className="h-px flex-1 bg-white/10" /></div><div ref={googleBox} className="flex min-h-[48px] min-w-0 justify-center overflow-hidden rounded-xl bg-white p-1">{googleWidth !== null && <GoogleOAuthProvider clientId={googleClientId} locale="fr"><GoogleLogin onSuccess={handleGoogleSuccess} onError={() => toast({ title: 'Connexion Google impossible', description: 'La fenêtre Google a été fermée ou a échoué. Veuillez réessayer.', variant: 'destructive' })} theme="outline" size="large" shape="rectangular" logo_alignment="center" width={String(googleWidth)} text="continue_with" /></GoogleOAuthProvider>}</div></>}
 
               <div className="mt-7 space-y-4 border-t border-white/10 pt-6"><div className="flex items-start gap-3 text-xs leading-5 text-[#91a3bf]"><LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-[#e8b94f]" /><span>Le compte est activé après vérification du recensement et approbation du président.</span></div><a href="/census" className="flex items-center justify-center gap-2 text-sm font-semibold text-[#dce7f5] transition-colors hover:text-[#e8b94f]">Pas encore recensé ? Commencer le recensement <ArrowRight className="h-4 w-4" /></a></div>
             </div>

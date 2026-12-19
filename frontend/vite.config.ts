@@ -38,7 +38,9 @@ export default defineConfig(({ mode }) => ({
           if (/recharts|d3-/.test(id)) return 'charts-vendor';
           if (/react-icons|lucide-react/.test(id)) return 'icons-vendor';
           if (/i18next|react-i18next/.test(id)) return 'i18n-vendor';
-          return 'vendor';
+          // Other libraries follow the page that uses them, so a visitor only
+          // downloads what the page they open needs.
+          return undefined;
         },
       },
     },

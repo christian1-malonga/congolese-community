@@ -8,6 +8,7 @@ messages and event registrations are never read here.
 The whole site is too long for one request, so a short summary is always sent,
 with the passages that match the question.
 """
+import datetime
 import json
 import logging
 import math
@@ -19,7 +20,8 @@ from html import unescape
 from django.conf import settings
 from django.utils import timezone
 
-from content.models import Alumni, Document, Event, FAQ, Faculty, Mandate, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine, faculty_key
+from community.models import AcademicDate, EmergencyContact, GuideStep, Testimonial
+from content.models import AboutPage, Alumni, Document, Event, FAQ, Faculty, Mandate, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine, faculty_key
 from gallery.models import GalleryHighlight
 from marketplace.models import Brand
 
@@ -124,6 +126,7 @@ def _published_sections(today, member):
     for line in ShuttleLine.objects.filter(is_active=True):
         sections.append(Section(f'NEU shuttle: {line.name}', '/services', _shuttle_text(line), f'{SHUTTLE_KEYWORDS} {line.area}'))
     sections += _faculty_sections()
+    sections += _about_sections()
     for question in FAQ.objects.filter(is_active=True):
         sections.append(Section(f'FAQ: {question.question}', '/faq', _clean(question.answer), 'faq question'))
     for brand in Brand.objects.prefetch_related('articles'):
@@ -137,8 +140,21 @@ def _published_sections(today, member):
         sections.append(Section(f'Photo album: {album.title}', f'/gallery/{album.pk}', _join(album.event_date, f'{album.images.count()} photos and videos', album.description), 'galerie gallery album photo image'))
     for partner in Partner.objects.filter(is_active=True):
         sections.append(Section(f'Partner: {partner.name}', '/partners', _join(partner.partner_type, partner.description, partner.website), 'partenaire partner sponsor'))
+    for step in GuideStep.objects.filter(is_active=True):
+        sections.append(Section(f'Newcomer guide: {step.title}', '/guide', _join(step.get_phase_display(), step.description), 'nouvel arrivant nouveau arrivée newcomer guide étape démarche installation'))
+    contacts = EmergencyContact.objects.filter(is_active=True)
+    if contacts:
+        sections.append(Section('Emergency numbers', '/urgences', '; '.join(_join(c.name, c.phone, c.note) for c in contacts), 'urgence emergency police ambulance pompiers hôpital numéro téléphone secours'))
+    for item in Testimonial.objects.filter(status='approved'):
+        sections.append(Section(f'Testimonial: {item.name}', '/temoignages', _join(item.role, item.quote), 'témoignage testimonial histoire parcours'))
+    for date in AcademicDate.objects.filter(is_active=True, start_date__gte=timezone.localdate() - datetime.timedelta(days=60)):
+        period = f'{date.start_date:%d/%m/%Y}' + (f' to {date.end_date:%d/%m/%Y}' if date.end_date and date.end_date != date.start_date else '')
+        sections.append(Section(f'University calendar: {date.title}', '/calendrier', _join(date.get_kind_display(), period, date.note), 'calendrier calendar examen exam vacances holiday inscription registration date limite deadline semestre rentrée'))
+    sections.append(Section('Course bank (members)', '/portal#cours', 'Approved members share courses, summaries and old exams by faculty and subject in their portal, tab « Cours et examens ». The bureau checks each file before it is shown.', 'cours course examen exam ancien sujet résumé fiche notes partager banque'))
+    sections.append(Section('Suggestion box (members)', '/portal#idees', 'Approved members can write an anonymous idea, complaint or question to the bureau from their portal, tab « Boîte à idées ». No name is kept.', 'boîte à idées suggestion idée plainte anonyme proposition'))
+    sections.append(Section('Support NEUCA (donations)', '/soutenir', 'Alumni, families and friends can donate to NEUCA by bank transfer; the account is shown on the page.', 'don donation soutenir aider support virement'))
     for person in Alumni.objects.filter(is_active=True):
-        sections.append(Section(f'Alumni: {person.name}', '/alumni', _join(person.role, person.academic_year, person.bio), 'alumni ancien diplômé former'))
+        sections.append(Section(f'NEUCA graduate: {person.name}', '/alumni', _join(person.role, f"graduated in {person.graduation_date:%B %Y}" if person.graduation_date else person.academic_year, person.bio), 'alumni ancien diplômé graduate promotion former'))
     for document in Document.objects.all():
         sections += _document_sections(document)
 
@@ -240,20 +256,31 @@ def _shuttle_text(line):
 
 def _page_sections(texts):
     sections = []
-    about = texts['about_page']
-    sections.append(Section('Mission and values', '/about', ' '.join(_texts({'mission': about['mission_section']['fallback_content'], 'values': about['values_section']})), 'mission valeur value but objectif goal communauté community association neuca propos about'))
-    history = about['history_section']
-    sections.append(Section('History of the community', '/about', '\n'.join(f"{year}: {history[f'{key}_title']}. {history[f'{key}_description']}" for year, key in (
-        ('2019', 'foundation_year'), ('2019-2022', 'instability_period'), ('2023', 'revival'), ('since 2025', 'growth'),
-    )), 'histoire history fondation créée création founded created année year origine depuis since'))
-    president = about['president_section']
-    sections.append(Section(president['title'], '/about', ' '.join(_texts([president['description'], president['quote']])), 'mot message président president word vision'))
 
     people = texts['rdc_timeline']['people'].values()
     keywords = 'rdc drc congo histoire history chronologie timeline figure pays country'
     sections.append(Section('Timeline of the DR Congo', '/rdc-timeline', '\n'.join(f"{person['name']}: {person['title']}" for person in people), f'{keywords} présidents presidents république republic'))
     for person in people:
         sections.append(Section(person['name'], '/rdc-timeline', f"{person['title']}. {_clean(person['description'])}"))
+    return sections
+
+
+def _about_sections():
+    about = AboutPage.load()
+    sections = [Section(
+        'Mission and values', '/about',
+        _join(about.title, about.intro, about.mission_text, ' '.join(about.mission_points), about.mission_quote,
+              ' '.join(f"{item['title']}: {item['text']}" for item in about.values + about.activities)),
+        'mission valeur value but objectif goal communauté community association neuca propos about activité',
+    )]
+    if about.history:
+        sections.append(Section('History of the community', '/about', '\n'.join(f"{item['year']}: {item['title']}. {item['text']}" for item in about.history),
+                                'histoire history fondation créée création founded created année year origine depuis since'))
+    if about.president_quote:
+        sections.append(Section('A word from the president', '/about', about.president_quote, 'mot message président president word vision'))
+    if about.advisor_name:
+        sections.append(Section(f'Community advisor: {about.advisor_name}', '/about', _join(about.advisor_role, about.advisor_text),
+                                'conseiller advisor adviser parrain mentor kabongo'))
     return sections
 
 

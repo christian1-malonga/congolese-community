@@ -33,7 +33,6 @@ class CensusDataApiTests(APITestCase):
             'home_country_residence': 'Kinshasa, Gombe',
             'street_name': 'Avenue de la Paix',
             'building_name': 'Résidence NEUCA',
-            'apartment_number': 'A12',
             'door_number': '12',
             'city_of_residence': 'Lefkoşa',
             'latitude': 35.1856,
@@ -117,11 +116,17 @@ class CensusDataApiTests(APITestCase):
         response = self.client.post(reverse('census-create'), payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
 
+    def test_apartment_number_is_no_longer_asked(self):
+        payload = self.valid_payload()
+        payload.pop('apartment_number', None)
+        response = self.client.post(reverse('census-create'), payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+
     def test_every_common_required_field_is_rejected_when_missing(self):
         required_fields = (
             'first_name', 'last_name', 'post_name', 'gender', 'place_of_birth',
             'date_of_birth', 'home_country_residence', 'street_name', 'building_name',
-            'apartment_number', 'door_number', 'city_of_residence',
+            'door_number', 'city_of_residence',
             'email', 'phone_number', 'whatsapp_number', 'field_of_study',
             'year_of_arrival', 'passport_number', 'passport_expiration_date',
             'father_name', 'father_phone', 'mother_name', 'mother_phone',
@@ -152,3 +157,4 @@ class CensusDataApiTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('other_illness', response.data)
+

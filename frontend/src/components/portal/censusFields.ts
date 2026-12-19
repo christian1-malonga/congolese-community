@@ -26,7 +26,7 @@ export const censusSections: Array<{ title: string; fields: CensusField[] }> = [
     title: 'Résidence et contact',
     fields: [
       ['email', 'Email'], ['phone_number', 'Téléphone'], ['whatsapp_number', 'WhatsApp'], ['city_of_residence', 'Ville de résidence'],
-      ['street_name', 'Avenue / rue'], ['building_name', 'Bâtiment'], ['apartment_number', 'Appartement'], ['door_number', 'Porte'],
+      ['street_name', 'Avenue / rue'], ['building_name', 'Bâtiment'], ['door_number', 'N° de porte (appartement)'],
       ['home_country_residence', 'Adresse dans le pays d’origine'], ['latitude', 'Latitude'], ['longitude', 'Longitude'],
     ],
   },

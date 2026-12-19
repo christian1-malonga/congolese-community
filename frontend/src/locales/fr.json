@@ -34,7 +34,7 @@
     "events": "Événements",
     "news": "Actualités",
     "documents": "Documents",
-    "alumni": "Anciens membres",
+    "alumni": "Diplômés NEUCA",
     "partners": "Partenaires",
     "opportunities": "Opportunités",
     "faq": "FAQ",
@@ -51,7 +51,8 @@
     "copyright": "© {{year}} Communauté Congolaise de Near East University. Tous droits réservés.",
     "privacy_policy": "Politique de confidentialité",
     "logo_alt": "Logo NEUCA",
-    "university_name": "Near East University"
+    "university_name": "Near East University",
+    "rdc_heart": "La RDC, cœur de l’Afrique"
   },
   "login_page": {
     "community_name": "Communauté Congolaise de l'Université du Proche-Orient",
@@ -170,93 +171,36 @@
     }
   },
   "about_page": {
-    "hero": {
-      "title": "À propos de nous",
-      "title_fallback": "À propos de nous",
-      "description": "Découvrez notre mission, notre communauté et nos activités."
+    "eyebrow": "À propos · depuis 2019",
+    "join": "Je me fais recenser",
+    "see_committee": "Voir le comité",
+    "image_alt": "Des membres de la communauté congolaise de Near East University réunis",
+    "stats": {
+      "founded": "Fondée en",
+      "years": "Années d’existence",
+      "events": "Événements publiés",
+      "albums": "Albums photo"
     },
-    "mission_section": {
-      "image_alt": "À propos de notre communauté",
-      "title": "Notre mission",
-      "join_us_button": "Rejoignez-nous",
-      "error_message": "Échec du chargement de la page À propos.",
-      "fallback_content": "<p class=\"mb-4\">Notre mission est de cultiver une communauté dynamique, unie et tournée vers l'avenir, qui reflète la force et la diversité de la République Démocratique du Congo. Nous nous efforçons d'offrir à tous les membres de la communauté congolaise un espace accueillant où le lien, la culture et l'épanouissement viennent naturellement.</p><p class=\"mb-2\"><strong>Nous sommes déterminés à :</strong></p><ul class=\"list-disc ml-6 mb-4\"><li>Créer un environnement bienveillant où les membres se sentent chez eux, valorisés et connectés.</li><li>Célébrer et partager la culture congolaise à travers des engagements culturels, éducatifs et sociaux significatifs.</li><li>Encourager le développement professionnel et personnel en offrant orientation, collaboration et opportunités de leadership.</li><li>Promouvoir la solidarité et le bien-être, en veillant à ce que chaque membre ait quelqu'un sur qui compter émotionnellement, socialement et, si nécessaire, financièrement.</li><li>Jeter des ponts au sein de notre communauté d'accueil, en contribuant positivement et en favorisant la compréhension interculturelle.</li></ul><p><em>En tant qu'ambassadeurs de la RDC, nous nous engageons en faveur de l'unité, de la dignité et du progrès. Ensemble, nous façonnons une communauté qui inspire, élève et laisse un impact durable.</em></p>"
-    },
-    "stats_section": {
-      "active_members": "Membres actifs",
-      "events_per_year": "Événements par an",
-      "faculties_represented": "Facultés représentées",
-      "years_of_existence": "Années d'existence"
-    },
-    "values_section": {
-      "title": "Nos valeurs",
-      "description": "Ce que nous défendons en tant que communauté.",
-      "solidarity_title": "Solidarité",
-      "solidarity_description": "Nous nous soutenons mutuellement et bâtissons une communauté.",
-      "excellence_title": "Excellence",
-      "excellence_description": "Nous poursuivons un développement professionnel, académique et personnel.",
-      "unity_title": "Unité",
-      "unity_description": "Nous promouvons l'unité et l'inclusion entre les membres.",
-      "openness_title": "Ouverture",
-      "openness_description": "Nous accueillons la collaboration et les échanges culturels."
-    },
-    "history_section": {
-      "title": "Notre histoire",
-      "description": "Les temps forts de notre parcours et nos étapes clés.",
-      "foundation_year_title": "Année de fondation",
-      "foundation_year_description": "La Communauté Congolaise de l'Université du Proche-Orient a été officiellement créée, marquant le début de l'unité, de la représentation et de l'identité culturelle parmi les membres congolais.",
-      "instability_period_title": "Période d'instabilité",
-      "instability_period_description": "La communauté a connu des défis organisationnels et de l'instabilité, entraînant un ralentissement temporaire des activités et de l'engagement.",
-      "revival_title": "Renaissance et reconstruction",
-      "revival_description": "La communauté a été revitalisée sous la direction de M. Henock Ngitukukulu, qui a restauré la structure, la motivation et la continuité.",
-      "growth_title": "Croissance et stabilité",
-      "growth_description": "Depuis 2025, la communauté est dirigée par M. Christian Malonga en tant que Président, avec un accent sur la stabilité, le développement, l'implication communautaire et une vision à long terme."
-    },
-    "cta_section": {
-      "title": "Faites partie de notre histoire",
-      "description": "Rejoignez nos activités et contribuez à la communauté.",
-      "contact_us_button": "Contactez-nous",
-      "see_committee_button": "Voir le comité"
-    },
-    "president_section": {
-      "title": "Un mot du président",
-      "eyebrow": "Notre engagement",
-      "description": "Sous la direction de Christian Malonga, la communauté congolaise de la Near East University avance avec une vision fondée sur l’unité, la solidarité et le développement de chaque membre.",
-      "quote": "« La vie est un enchevêtrement de petites décisions, de défis quotidiens et d'opportunités inattendues. Chaque rencontre, chaque expérience, chaque échec et chaque succès nous façonne, nous guide sur un chemin unique. Parfois, ce sont les moments les plus simples qui révèlent notre vraie nature. Comme un voyageur sur une route sinueuse, il faut savoir apprécier le paysage, même quand l'horizon semble incertain. Mais au fond, ce sont nos passions, nos rêves et notre persévérance qui éclairent le chemin, et chaque pas nous rapproche un peu plus de la version la plus accomplie de nous-mêmes. »",
-      "role": "Président de la communauté congolaise",
-      "button": "Découvrir le comité"
-    }
-  },
-  "committee": {
-    "hero": {
-      "title": "Notre Comité",
-      "description": "Rencontrez l'équipe dirigeante dévouée à servir et unir la communauté congolaise."
-    },
-    "current_badge": "Actuel",
-    "current_committee": "Comité actuel",
-    "section": {
-      "title": "Leadership communautaire",
-      "description": "Les membres dévoués qui œuvrent pour le bien-être et la croissance de notre communauté."
-    },
-    "error": "Impossible de charger le comité pour le moment.",
-    "empty": "Aucun membre du comité trouvé.",
-    "historical": {
-      "title": "Mandats historiques",
-      "description": "Les comités dirigeants précédents et leurs contributions.",
-      "mandate": "Mandat {{year}}",
-      "previous_mandate": "Mandat précédent"
-    },
-    "positions": {
-      "all": "Tous les postes",
-      "presidency": "Présidence",
-      "secretariat": "Secrétariat",
-      "treasury": "Trésorerie",
-      "social": "Département social",
-      "culture": "Département culture",
-      "media": "Département médias",
-      "sport": "Département sport"
-    },
-    "contact": "Contact"
+    "mission_eyebrow": "Notre mission",
+    "do_eyebrow": "Ce que nous faisons",
+    "do_title": "Une communauté qui agit toute l’année",
+    "discover": "Découvrir",
+    "values_eyebrow": "Nos valeurs",
+    "values_title": "Ce qui nous rassemble",
+    "guides_eyebrow": "Ceux qui nous guident",
+    "guides_title": "Une équipe élue, un conseiller expérimenté",
+    "president_label": "Le président",
+    "president_role": "Président de la communauté",
+    "advisor_label": "Le conseiller",
+    "history_eyebrow": "Notre histoire",
+    "history_title": "Les grandes étapes",
+    "moments_eyebrow": "En images",
+    "moments_title": "Nos derniers moments ensemble",
+    "all_photos": "Toute la galerie",
+    "cta_title": "Faites partie de notre histoire",
+    "contact": "Nous écrire",
+    "error": "Impossible de charger la page pour le moment.",
+    "retry": "Réessayer"
   },
   "events": {
     "upcoming": "À venir",
@@ -274,8 +218,9 @@
       "description": "Découvrez les événements organisés par notre communauté."
     },
     "error": "Impossible de charger les événements pour le moment.",
-    "no_events": "Aucun événement à venir",
-    "check_back": "Revenez bientôt pour découvrir les nouveaux événements de la communauté."
+    "no_events": "Pas d’événement prévu pour le moment",
+    "check_back": "Les prochaines activités sont annoncées d’abord sur Instagram. En attendant, revivez nos derniers moments ci-dessous.",
+    "follow_instagram": "Suivre sur Instagram"
   },
   "news": {
     "read": "Lire l’actualité",
@@ -345,7 +290,8 @@
       "success_title": "Message envoyé !",
       "success_desc": "Nous vous répondrons dès que possible.",
       "error_title": "Erreur lors de l'envoi",
-      "error_desc": "Une erreur s'est produite lors de l'envoi de votre message. Veuillez réessayer."
+      "error_desc": "Une erreur s'est produite lors de l'envoi de votre message. Veuillez réessayer.",
+      "error_too_many": "Trop de messages envoyés en peu de temps. Réessayez dans une heure ou écrivez-nous sur WhatsApp."
     },
     "social_title": "Suivez-nous sur les réseaux sociaux",
     "map_title": "Carte de localisation"
@@ -823,15 +769,15 @@
     "load_error": "Impossible de charger cette page. Réessayez plus tard.",
     "contact_committee": "Contacter le comité",
     "alumni": {
-      "eyebrow": "Anciens membres",
-      "title": "Nos diplômés",
+      "eyebrow": "Diplômés NEUCA",
+      "title": "Les diplômés de la NEUCA",
       "description": "Ils ont étudié à Near East University, ils ont fait vivre la communauté, et aujourd'hui ils portent haut les couleurs du Congo. Voici les diplômés congolais célébrés par NEUCA.",
       "stat_graduates": "diplômés",
       "stat_years": "promotions",
       "stat_fields": "filières",
       "filter_label": "Choisir une promotion",
       "all_years": "Toutes les promotions",
-      "class_of": "Promotion {{year}}",
+      "class_of": "Promotion de {{year}}",
       "count_one": "{{count}} diplômé",
       "count_other": "{{count}} diplômés",
       "search": "Chercher un nom ou une filière…",
@@ -841,7 +787,9 @@
       "ceremony_text": "Chaque année, NEUCA célèbre ses diplômés lors de la cérémonie Congolese Excellence. Revivez la dernière édition en photos.",
       "ceremony_button": "Voir l'album",
       "cta_title": "Vous êtes diplômé(e) ?",
-      "cta_text": "Vous avez étudié à Near East University et vous n'êtes pas sur cette page ? Écrivez au comité : nous vous ajoutons avec votre filière et votre promotion."
+      "cta_text": "Vous avez étudié à Near East University et vous n'êtes pas sur cette page ? Écrivez au comité : nous vous ajoutons avec votre filière et votre promotion.",
+      "open_poster": "Ouvrir l’affiche de {{name}} en grand",
+      "poster_alt": "Affiche de félicitations de {{name}}"
     },
     "partners": {
       "eyebrow": "Ensemble, plus forts",
@@ -1096,5 +1044,779 @@
     "community_here_other": "{{count}} étudiants congolais recensés dans cette faculté.",
     "community_none": "Aucun étudiant congolais recensé ici pour le moment.",
     "open": "Voir la faculté"
+  },
+  "rdc_page": {
+    "eyebrow": "République démocratique du Congo",
+    "title": "La RDC, le cœur de l’Afrique",
+    "lead": "Un pays-continent au centre de l’Afrique : un fleuve géant, la deuxième forêt tropicale du monde, des volcans, des lacs immenses, des animaux qu’on ne voit nulle part ailleurs, plus de 250 peuples, des royaumes millénaires et un sous-sol parmi les plus riches de la planète.",
+    "figures": {
+      "area": {
+        "value": "2 345 409 km²",
+        "label": "2e plus grand pays d’Afrique"
+      },
+      "river": {
+        "value": "≈ 4 700 km",
+        "label": "de fleuve Congo"
+      },
+      "people": {
+        "value": "+ 100 millions",
+        "label": "d’habitants"
+      },
+      "provinces": {
+        "value": "26",
+        "label": "provinces"
+      },
+      "neighbors": {
+        "value": "9",
+        "label": "pays voisins"
+      }
+    },
+    "nav": {
+      "giant": "Le géant",
+      "modern": "RDC moderne",
+      "river": "Fleuve et lacs",
+      "fish": "Poissons",
+      "forest": "Forêt et flore",
+      "wildlife": "Faune",
+      "volcanoes": "Volcans",
+      "energy": "Énergie",
+      "minerals": "Minéraux",
+      "land": "Terres fertiles",
+      "wonders": "Merveilles",
+      "kingdoms": "Royaumes et masques",
+      "stories": "Le saviez-vous ?",
+      "people": "Peuples et culture"
+    },
+    "giant": {
+      "title": "Un géant au centre du continent",
+      "text": "Avec 2 345 409 km², la RDC est le deuxième plus grand pays d’Afrique après l’Algérie : plus de quatre fois la France, plus de 75 fois la Belgique. Elle touche neuf pays et s’ouvre sur l’océan Atlantique par une étroite côte d’environ 40 km, à Moanda. L’équateur la traverse : au nord et au sud, les saisons sont inversées.",
+      "points": [
+        "Capitale : Kinshasa, l’une des plus grandes villes d’Afrique",
+        "Voisins : Congo-Brazzaville, Centrafrique, Soudan du Sud, Ouganda, Rwanda, Burundi, Tanzanie, Zambie et Angola",
+        "Devise : Justice – Paix – Travail"
+      ]
+    },
+    "river": {
+      "title": "Le fleuve Congo, une force de la nature",
+      "text": "Long d’environ 4 700 km, le fleuve Congo est le deuxième plus long d’Afrique après le Nil et le deuxième du monde par son débit, après l’Amazone : plus de 40 000 m³ d’eau par seconde en moyenne. C’est aussi le fleuve le plus profond connu, avec plus de 200 mètres par endroits. Il traverse l’équateur deux fois, ce qui lui donne de l’eau toute l’année.",
+      "facts": [
+        {
+          "value": "≈ 41 000 m³/s",
+          "label": "débit moyen"
+        },
+        {
+          "value": "+ 200 m",
+          "label": "de profondeur par endroits"
+        },
+        {
+          "value": "2 fois",
+          "label": "il traverse l’équateur"
+        }
+      ],
+      "caption_kisangani": "Le fleuve Congo vu du ciel, près de Kisangani",
+      "caption_kinsuka": "Les rapides du fleuve à Kinsuka, Kinshasa"
+    },
+    "lakes": {
+      "title": "Des lacs et des chutes à couper le souffle",
+      "text": "À l’est, la RDC partage les grands lacs de la vallée du Rift. Le lac Tanganyika est le deuxième lac le plus profond du monde (environ 1 470 m) et le plus long lac d’eau douce de la planète. Le lac Kivu, entre Goma et Bukavu, est l’un des plus beaux d’Afrique. On compte aussi les lacs Albert, Édouard, Moero et Mai-Ndombe.",
+      "falls": "Sur le fleuve, les chutes Boyoma, près de Kisangani, enchaînent sept cataractes sur une centaine de kilomètres. Les pêcheurs Wagenia y posent leurs nasses depuis des générations.",
+      "caption_kivu": "Le lever du jour sur le lac Kivu, à Bukavu",
+      "caption_boyoma": "Les pêcheurs Wagenia aux chutes Boyoma",
+      "caption_amouniala": "Les chutes d’Amouniala, près de Kisangani",
+      "list_title": "Les grands lacs de la RDC",
+      "list": [
+        {
+          "name": "Lac Tanganyika",
+          "text": "Environ 670 km de long et près de 1 470 m de profondeur : le plus long lac d’eau douce du monde et le deuxième plus profond. Il contient à lui seul près d’un sixième de l’eau douce liquide de la planète."
+        },
+        {
+          "name": "Lac Kivu",
+          "text": "Entre Goma et Bukavu, avec l’île d’Idjwi au milieu. Ses eaux profondes renferment environ 60 milliards de m³ de méthane, une énergie qui peut produire de l’électricité."
+        },
+        {
+          "name": "Lac Édouard",
+          "text": "Au cœur du parc des Virunga, il nourrit les pêcheurs de Vitshumbi et de Kyavinyonge et abrite de nombreux hippopotames."
+        },
+        {
+          "name": "Lac Albert",
+          "text": "Sur la frontière avec l’Ouganda, au pied des montagnes bleues de l’Ituri : un lac poissonneux et riche en pétrole."
+        },
+        {
+          "name": "Lac Mai-Ndombe",
+          "text": "Un grand lac aux « eaux noires » au milieu de la forêt, dans l’ouest du pays."
+        },
+        {
+          "name": "Lac Moero",
+          "text": "Au Haut-Katanga, sur la frontière zambienne, célèbre pour ses poissons."
+        }
+      ],
+      "falls_title": "Des chutes spectaculaires",
+      "falls_more": "Les chutes de la Lofoi, dans le parc de Kundelungu, plongent d’environ 340 mètres : parmi les plus hautes d’Afrique. Près de Kinshasa, les chutes de la Zongo et les rapides de Livingstone sont des merveilles faciles à visiter.",
+      "caption_tanganyika": "Une pirogue à voile sur le lac Tanganyika",
+      "caption_edward": "Les pêcheurs au bord du lac Édouard, Nord-Kivu",
+      "caption_zongo": "Les chutes de la Zongo, Kongo-Central"
+    },
+    "forest": {
+      "title": "Le deuxième poumon de la planète",
+      "text": "Le bassin du Congo est la deuxième plus grande forêt tropicale du monde, après l’Amazonie, et la RDC en abrite plus de la moitié. Cette forêt stocke d’énormes quantités de carbone et protège des milliers d’espèces de plantes et d’animaux.",
+      "parks": "Cinq sites naturels de la RDC sont inscrits au patrimoine mondial de l’UNESCO : les parcs nationaux des Virunga, de la Garamba, de Kahuzi-Biega et de la Salonga, et la Réserve de faune à okapis. Créé en 1925, le parc des Virunga est le plus ancien parc national d’Afrique.",
+      "caption_kahuzi": "La forêt du parc de Kahuzi-Biega, vue du mont Kahuzi"
+    },
+    "wildlife": {
+      "title": "Une faune d’une densité rare",
+      "text": "Des grands singes aux oiseaux les plus rares, la RDC abrite des animaux qu’on ne voit nulle part ailleurs : l’okapi, le bonobo, le paon du Congo et le gorille de Grauer ne vivent à l’état sauvage qu’ici.",
+      "only_here": "Unique à la RDC",
+      "items": {
+        "gorilla": {
+          "name": "Le gorille de montagne",
+          "text": "Il vit dans les forêts des volcans Virunga, entre la RDC, le Rwanda et l’Ouganda.",
+          "credit": "Famille Humba, parc des Virunga"
+        },
+        "grauer": {
+          "name": "Le gorille de Grauer",
+          "text": "Le plus grand des gorilles. Il ne vit qu’en RDC, notamment dans le parc de Kahuzi-Biega."
+        },
+        "okapi": {
+          "name": "L’okapi",
+          "text": "Cousin de la girafe, avec des rayures de zèbre sur les pattes. C’est un emblème national."
+        },
+        "bonobo": {
+          "name": "Le bonobo",
+          "text": "Avec le chimpanzé, le plus proche parent de l’être humain. Il ne vit qu’au sud du fleuve Congo."
+        },
+        "peacock": {
+          "name": "Le paon du Congo",
+          "text": "Un oiseau rare des forêts du centre et de l’est, découvert seulement au XXe siècle."
+        },
+        "chimpanzee": {
+          "name": "Le chimpanzé",
+          "text": "Il vit au nord du fleuve, de l’Ituri au Haut-Uele. Le fleuve le sépare de son cousin, le bonobo."
+        },
+        "elephant": {
+          "name": "L’éléphant de forêt",
+          "text": "Plus petit que celui de la savane, il ouvre des chemins dans la forêt et sème des graines partout où il passe."
+        },
+        "hippo": {
+          "name": "L’hippopotame",
+          "text": "Le lac Édouard et la rivière Rwindi, dans les Virunga, ont abrité l’une des plus grandes populations d’hippopotames du monde."
+        },
+        "giraffe": {
+          "name": "La girafe du Kordofan",
+          "text": "Les dernières girafes de la RDC vivent dans le parc de la Garamba, à la frontière du Soudan du Sud."
+        },
+        "leopard": {
+          "name": "Le léopard",
+          "text": "Le grand félin des forêts congolaises, symbole de force et de pouvoir chez de nombreux peuples."
+        },
+        "shoebill": {
+          "name": "Le bec-en-sabot",
+          "text": "Un oiseau préhistorique au bec énorme, qui guette les poissons dans les marais de l’est."
+        },
+        "parrot": {
+          "name": "Le perroquet gris",
+          "text": "Le perroquet le plus doué pour imiter la voix humaine. Les forêts congolaises en abritent de grandes colonies."
+        },
+        "pangolin": {
+          "name": "Le pangolin géant",
+          "text": "Un mammifère couvert d’écailles, qui se nourrit de fourmis et de termites. Il est menacé et protégé."
+        },
+        "buffalo": {
+          "name": "Le buffle de forêt",
+          "text": "Plus petit et plus roux que le buffle de savane, il vit dans les clairières de la forêt."
+        },
+        "crocodile": {
+          "name": "Le crocodile",
+          "text": "Le crocodile du Nil et le crocodile à long museau vivent dans les fleuves, rivières et lacs du pays."
+        },
+        "bongo": {
+          "name": "Le bongo",
+          "text": "La plus grande antilope de forêt, au pelage roux rayé de blanc."
+        }
+      }
+    },
+    "volcanoes": {
+      "title": "Volcans de feu et montagnes de glace",
+      "text": "Au-dessus de Goma, le Nyiragongo abrite l’un des plus grands lacs de lave du monde. Son voisin, le Nyamulagira, est l’un des volcans les plus actifs d’Afrique.",
+      "mountains": "Plus au nord, le massif du Ruwenzori, les « montagnes de la Lune », culmine à 5 109 m au pic Marguerite, sur la frontière avec l’Ouganda : le troisième sommet d’Afrique, avec des glaciers presque sur l’équateur.",
+      "caption_nyiragongo": "Le lac de lave du Nyiragongo",
+      "caption_ruwenzori": "Le Ruwenzori, dans le parc des Virunga",
+      "caption_peak": "Les sommets enneigés du Ruwenzori"
+    },
+    "energy": {
+      "title": "Une puissance électrique pour tout un continent",
+      "text": "Grâce à ses fleuves, la RDC a l’un des plus grands potentiels hydroélectriques du monde, estimé à environ 100 000 mégawatts. Le site d’Inga, sur le fleuve Congo près de Matadi, accueille déjà les barrages Inga I (1972) et Inga II (1982).",
+      "grand_inga": "Le projet Grand Inga pourrait produire près de 40 000 mégawatts : ce serait la plus grande centrale hydroélectrique du monde, assez pour éclairer une grande partie de l’Afrique.",
+      "caption": "Le barrage d’Inga sur le fleuve Congo"
+    },
+    "minerals": {
+      "title": "Un « scandale géologique »",
+      "text": "Le sous-sol de la RDC est si riche qu’on le surnomme le « scandale géologique ». On y trouve plus de 1 100 substances minérales différentes. Ses minerais sont au cœur des téléphones, des ordinateurs et des voitures électriques du monde entier : sans la RDC, la transition énergétique de la planète est presque impossible.",
+      "items": [
+        {
+          "name": "Cobalt",
+          "text": "Premier producteur mondial, environ 70 % de la production de la planète, surtout au Lualaba et au Haut-Katanga. Il est indispensable aux batteries."
+        },
+        {
+          "name": "Cuivre",
+          "text": "Deuxième producteur mondial, grâce à la « ceinture de cuivre » du Katanga, de Kolwezi à Lubumbashi."
+        },
+        {
+          "name": "Coltan (tantale)",
+          "text": "Premier producteur mondial de tantale, indispensable aux téléphones et aux ordinateurs. Il est extrait surtout dans l’est."
+        },
+        {
+          "name": "Diamants",
+          "text": "L’un des plus grands producteurs du monde, surtout autour de Mbuji-Mayi et de Tshikapa, au Kasaï."
+        },
+        {
+          "name": "Or",
+          "text": "La mine de Kibali, dans le Haut-Uele, est l’une des plus grandes d’Afrique. On en trouve aussi en Ituri et au Sud-Kivu."
+        },
+        {
+          "name": "Étain (cassitérite)",
+          "text": "Le gisement de Bisie, au Nord-Kivu, est l’un des plus riches du monde."
+        },
+        {
+          "name": "Lithium",
+          "text": "Le gisement de Manono, au Tanganyika, est l’un des plus grands du monde : de l’or blanc pour les batteries."
+        },
+        {
+          "name": "Uranium",
+          "text": "La mine de Shinkolobwe, au Katanga, a fourni un uranium d’une pureté exceptionnelle, connu dans le monde entier."
+        },
+        {
+          "name": "Zinc et germanium",
+          "text": "La mine de Kipushi, rouverte en 2024, est l’une des plus riches du monde en zinc. Le Katanga produit aussi du germanium, utile à l’électronique."
+        },
+        {
+          "name": "Manganèse",
+          "text": "Les gisements de Kisenge, dans le Lualaba, sont parmi les plus importants d’Afrique."
+        },
+        {
+          "name": "Pétrole et gaz",
+          "text": "Du pétrole est produit au large de Moanda, et d’autres réserves existent autour du lac Albert et dans la Cuvette centrale."
+        },
+        {
+          "name": "Pierres et métaux rares",
+          "text": "Tourmalines, améthystes, terres rares, niobium : la liste des trésors du sous-sol semble ne jamais finir."
+        }
+      ],
+      "caption": "Malachite (minerai de cuivre) de Kolwezi, Katanga",
+      "caption_kolwezi": "Une mine de cuivre à Kolwezi"
+    },
+    "people": {
+      "title": "Un peuple, mille couleurs",
+      "text": "Plus de 100 millions d’habitants et plus de 250 peuples différents vivent en RDC. Le français est la langue officielle, ce qui fait de la RDC le plus grand pays francophone du monde, et quatre langues nationales unissent le pays.",
+      "languages": [
+        "Lingala",
+        "Kiswahili",
+        "Kikongo",
+        "Tshiluba"
+      ],
+      "languages_title": "Les quatre langues nationales",
+      "culture": [
+        {
+          "name": "La rumba congolaise",
+          "text": "Inscrite au patrimoine culturel immatériel de l’UNESCO en 2021. De Wendo Kolosoy, Franco et Tabu Ley Rochereau à Papa Wemba, Koffi Olomide et Fally Ipupa, elle fait danser toute l’Afrique."
+        },
+        {
+          "name": "Soukous et ndombolo",
+          "text": "Les enfants de la rumba : des rythmes rapides et des danses que l’on retrouve dans toutes les fêtes du continent."
+        },
+        {
+          "name": "La sape",
+          "text": "L’élégance comme art de vivre : les sapeurs de Kinshasa sont célèbres dans le monde entier."
+        },
+        {
+          "name": "La peinture",
+          "text": "La peinture populaire de Chéri Samba et l’Académie des Beaux-Arts de Kinshasa ont fait connaître les artistes congolais dans le monde."
+        },
+        {
+          "name": "La cuisine",
+          "text": "Poulet à la moambe, pondu, fufu, chikwangue, liboke de poisson, makayabu, mikate : une cuisine généreuse, au goût de l’huile de palme et des épices."
+        },
+        {
+          "name": "Le sport",
+          "text": "Les Léopards, deux fois champions d’Afrique (1968 et 1974), le TP Mazembe, cinq fois champion d’Afrique des clubs, et des légendes comme Dikembe Mutombo en NBA."
+        }
+      ],
+      "rumba_caption": "La danse dans un bar de rumba de Léopoldville, années 1950-1960",
+      "groups": [
+        "Luba",
+        "Kongo",
+        "Mongo",
+        "Lunda",
+        "Chokwe",
+        "Kuba",
+        "Tetela",
+        "Songye",
+        "Pende",
+        "Yaka",
+        "Teke",
+        "Lega",
+        "Nande",
+        "Shi",
+        "Hunde",
+        "Zande",
+        "Mangbetu",
+        "Ngbandi",
+        "Alur",
+        "Lugbara",
+        "Hema",
+        "Lendu",
+        "Bemba",
+        "Hemba",
+        "Mbuti",
+        "Twa",
+        "Ngombe",
+        "Bangala",
+        "Lulua",
+        "Bashi"
+      ],
+      "peoples_title": "Plus de 250 peuples, une seule nation",
+      "text_peoples": "La RDC rassemble plus de 250 groupes ethniques, chacun avec sa langue, ses danses, ses croyances et ses arts. Les peuples bantous (Luba, Mongo, Kongo, Lunda, Tetela, Nande, Shi…) sont les plus nombreux. Au nord vivent des peuples soudanais comme les Zande, les Ngbandi et les Mangbetu, et au nord-est des peuples nilotiques comme les Alur. Les Mbuti, les Twa et d’autres peuples autochtones de la forêt sont les premiers habitants du pays."
+    },
+    "timeline": {
+      "title": "Et son histoire ?",
+      "text": "Découvre les grandes figures qui ont marqué la RDC, de Patrice Lumumba à aujourd’hui.",
+      "action": "Voir la chronologie de la RDC"
+    },
+    "credits": {
+      "title": "Crédits photos",
+      "text": "Photos de Wikimedia Commons et des collections ouvertes du Metropolitan Museum of Art, sous licence libre. Merci à leurs auteurs."
+    },
+    "fish": {
+      "title": "Des eaux parmi les plus poissonneuses du monde",
+      "text": "Le fleuve Congo et ses affluents abritent plus de 1 000 espèces de poissons, dont beaucoup ne vivent nulle part ailleurs. Le lac Tanganyika, à lui seul, compte plus de 250 espèces de cichlidés, presque toutes uniques au lac. Des millions de Congolais vivent de la pêche, du fleuve aux grands lacs.",
+      "items": {
+        "goliath": {
+          "name": "Le poisson-tigre goliath",
+          "text": "Le « mbenga » : le poisson le plus redouté du fleuve Congo, avec des dents de requin. Il peut dépasser 1,5 m et 50 kg."
+        },
+        "capitaine": {
+          "name": "Le capitaine",
+          "text": "Un grand poisson à chair blanche, star des tables congolaises. Certains dépassent 1,5 m dans les lacs Albert et Tanganyika."
+        },
+        "cichlids": {
+          "name": "Les cichlidés du Tanganyika",
+          "text": "Des centaines d’espèces aux couleurs éclatantes, admirées par les aquariophiles du monde entier."
+        },
+        "ndakala": {
+          "name": "Le ndakala (sambaza)",
+          "text": "De petits poissons pêchés la nuit à la lumière des lampes, puis séchés au soleil : un plat populaire dans tout le pays."
+        },
+        "elephantfish": {
+          "name": "Le poisson-éléphant",
+          "text": "Avec son « nez » en trompe, il se repère dans les eaux troubles grâce à de petites décharges électriques."
+        },
+        "lungfish": {
+          "name": "Le protoptère",
+          "text": "Un poisson très ancien qui respire de l’air : quand l’eau se retire, il s’enferme dans la boue et attend la pluie."
+        }
+      }
+    },
+    "flora": {
+      "title": "Une flore d’une richesse incroyable",
+      "text": "Plus de 10 000 espèces de plantes poussent en RDC, et une bonne partie n’existe nulle part ailleurs. La forêt cache des arbres géants de plus de 50 m, des bois précieux, des plantes qui soignent, et, sur les hautes montagnes, des plantes géantes qu’on croirait venues d’une autre planète.",
+      "items": {
+        "canopy": {
+          "name": "La forêt dense",
+          "text": "Une mer verte qui couvre plus de la moitié du pays. Elle produit de l’oxygène, fait tomber la pluie et stocke le carbone."
+        },
+        "wenge": {
+          "name": "Le wengé",
+          "text": "Un bois presque noir, l’un des plus précieux au monde, qui pousse surtout en RDC."
+        },
+        "afrormosia": {
+          "name": "L’afrormosia",
+          "text": "Le « teck d’Afrique » : un bois dur et doré, si recherché qu’il est protégé par une convention internationale."
+        },
+        "lobelia": {
+          "name": "Les lobélies géantes",
+          "text": "Sur le Ruwenzori, elles dépassent la taille d’un homme, à côté des séneçons géants : un paysage unique au monde."
+        },
+        "palm": {
+          "name": "Le palmier à huile",
+          "text": "Originaire des forêts d’Afrique centrale : il donne l’huile de palme rouge, le vin de palme et les noix de palme du « moambe »."
+        },
+        "papyrus": {
+          "name": "Le papyrus",
+          "text": "Il forme d’immenses marais au bord des lacs et des rivières, refuge de nombreux oiseaux."
+        },
+        "coffee": {
+          "name": "Le café robusta",
+          "text": "Le café robusta, bu dans le monde entier, a été découvert dans les forêts du Congo à la fin du XIXe siècle. Le Kivu produit aussi un arabica réputé."
+        },
+        "kapok": {
+          "name": "Le fromager",
+          "text": "Un géant de la forêt aux racines en contreforts, dont le coton léger (kapok) remplit coussins et matelas."
+        }
+      }
+    },
+    "biodiversity": {
+      "title": "L’un des pays les plus riches en vie sur Terre",
+      "items": [
+        {
+          "value": "+ 10 000",
+          "label": "espèces de plantes"
+        },
+        {
+          "value": "+ 400",
+          "label": "espèces de mammifères"
+        },
+        {
+          "value": "+ 1 000",
+          "label": "espèces d’oiseaux"
+        },
+        {
+          "value": "+ 1 000",
+          "label": "espèces de poissons dans le bassin du Congo"
+        }
+      ]
+    },
+    "land": {
+      "title": "Une terre qui peut nourrir l’Afrique",
+      "text": "La RDC possède environ 80 millions d’hectares de terres arables, l’une des plus grandes réserves de terres cultivables au monde, et seule une petite partie est cultivée. Avec la pluie toute l’année, l’eau des fleuves et un sol fertile, elle pourrait nourrir une grande partie du continent.",
+      "items": [
+        {
+          "name": "Manioc",
+          "text": "La base du repas congolais : fufu, chikwangue, et ses feuilles pour le pondu."
+        },
+        {
+          "name": "Café et cacao",
+          "text": "Le café du Kivu et le cacao de l’Ituri et du Nord-Kivu sont exportés dans le monde entier."
+        },
+        {
+          "name": "Huile de palme",
+          "text": "Le palmier à huile pousse naturellement dans la forêt congolaise."
+        },
+        {
+          "name": "Thé et quinquina",
+          "text": "Sur les hautes terres du Kivu poussent le thé et le quinquina, l’arbre qui soigne le paludisme."
+        },
+        {
+          "name": "Fruits et légumes",
+          "text": "Bananes, plantains, ananas, mangues, avocats, safous : la terre donne presque tout, toute l’année."
+        },
+        {
+          "name": "Élevage et pêche",
+          "text": "Les hauts plateaux de l’Ituri, du Kivu et du Katanga se prêtent à l’élevage, et les fleuves et lacs à la pêche."
+        }
+      ],
+      "captions": {
+        "bomboLumene": "Les collines verdoyantes de Bombo-Lumene, près de Kinshasa",
+        "coffee": "Les cerises du café robusta",
+        "pineapple": "L’ananas, l’un des fruits rois du pays"
+      }
+    },
+    "kingdoms": {
+      "title": "De grands royaumes, bien avant la colonisation",
+      "text": "Bien avant l’arrivée des Européens, des royaumes puissants et organisés régnaient sur le territoire de la RDC, avec leurs rois, leurs cours, leurs lois et leurs artistes.",
+      "items": {
+        "kongo": {
+          "name": "Le royaume Kongo",
+          "text": "Né vers le XIVe siècle à l’embouchure du fleuve, il échangeait des ambassadeurs avec le Portugal dès 1483, puis avec le Vatican. Ses statues nkisi, couvertes de clous, servaient à sceller les serments et à protéger la communauté.",
+          "caption": "Statue nkisi nkondi, peuple kongo"
+        },
+        "luba": {
+          "name": "Le royaume Luba",
+          "text": "Au Katanga, à partir du XVIe siècle. Ses rois siégeaient sur des trônes sculptés portés par des femmes, et ses sages gardaient l’histoire du royaume sur des planches de mémoire, les lukasa.",
+          "caption": "Siège royal luba"
+        },
+        "lunda": {
+          "name": "L’empire Lunda",
+          "text": "Selon la tradition, le chasseur luba Chibinda Ilunga épousa la reine lunda Lueji. Leur union fonda un empire dirigé par le Mwant Yav, qui s’étendit jusqu’en Angola et en Zambie. Les Chokwe, héritiers de cette cour, en ont fait l’un des plus beaux arts d’Afrique.",
+          "caption": "Chibinda Ilunga, le chasseur fondateur, sculpté par les Chokwe"
+        },
+        "kuba": {
+          "name": "Le royaume Kuba",
+          "text": "Au Kasaï, fondé au XVIIe siècle par le roi Shyaam a Mbul a Ngoong. Célèbre pour ses tissus en raphia aux motifs géométriques, ses statues royales ndop et ses masques couverts de perles et de cauris.",
+          "caption": "Tissu en raphia kuba"
+        }
+      }
+    },
+    "masks": {
+      "title": "Les masques, l’âme des peuples congolais",
+      "text": "En RDC, un masque n’est pas un simple objet décoratif. Il sort pour les initiations, les funérailles, l’intronisation des chefs ou les grandes fêtes. Il fait danser les ancêtres et les esprits, enseigne les règles de la vie et rappelle l’histoire du peuple. Les plus grands musées du monde les exposent comme des chefs-d’œuvre.",
+      "items": {
+        "chokwe": {
+          "name": "Pwo – Chokwe et Lunda",
+          "text": "Le masque de la femme ancêtre, symbole de beauté, de sagesse et de fécondité. Il est pourtant toujours dansé par un homme, qui imite les gestes gracieux d’une femme."
+        },
+        "kuba": {
+          "name": "Ngaady a mwaash – Kuba",
+          "text": "Avec les masques mwaash a mbooy et bwoom, il forme le trio royal kuba, qui rejoue en dansant l’histoire de la fondation du royaume."
+        },
+        "kubaMukyeem": {
+          "name": "Mukyeem – Kuba",
+          "text": "Un masque royal couvert de perles, de cauris et de plumes : il représente le roi et la puissance de son lignage."
+        },
+        "songye": {
+          "name": "Kifwebe – Songye",
+          "text": "Reconnaissable à ses stries profondes, il incarne des forces surnaturelles. Les masques à crête sont « masculins », les plus arrondis « féminins »."
+        },
+        "pende": {
+          "name": "Mbuya – Pende",
+          "text": "Les Pende du Kwilu et du Kasaï ont plus de vingt personnages masqués : le chef, la femme du chef (gambanda), le devin, le bouffon… comme une pièce de théâtre."
+        },
+        "lega": {
+          "name": "Lukungu – Lega",
+          "text": "Petits masques de bois ou d’ivoire de la société bwami, qui guide les Lega du Sud-Kivu et du Maniema. Ils transmettent la sagesse et la morale."
+        }
+      },
+      "objects_title": "Des chefs-d’œuvre de sculpture",
+      "objects": {
+        "lubaHeadrest": "Appui-tête luba : la coiffure en cascade était protégée pendant le sommeil",
+        "tekeFigure": "Statue d’ancêtre teke",
+        "chokweChief": "Chef chokwe jouant de la sanza"
+      }
+    },
+    "modern": {
+      "title": "Une RDC moderne, qui avance",
+      "text": "La RDC, ce n’est pas seulement la nature : ce sont aussi de grandes villes vivantes dans toutes les provinces, des avenues illuminées, des tours de verre, des universités, des stades pleins et une jeunesse créative qui fait bouger tout le continent.",
+      "kinshasa_title": "Kinshasa, la géante francophone",
+      "kinshasa_text": "Avec plus de 17 millions d’habitants, Kinshasa est la plus grande ville francophone du monde, plus peuplée que Paris. La Gombe, son quartier des affaires, aligne ses immeubles au bord du fleuve, le boulevard du 30 Juin la traverse de part en part, et la tour de l’Échangeur, à Limete, veille sur la ville du haut de ses 210 mètres. La nuit, Kinshasa ne dort jamais : c’est la capitale de la musique et de la fête.",
+      "captions": {
+        "kinshasaNight": "Kinshasa la nuit, vue du centre-ville",
+        "boulevard": "Le boulevard du 30 Juin, au cœur de Kinshasa",
+        "gombe": "Les immeubles de la Gombe",
+        "tower": "La vue depuis la tour de l’Échangeur",
+        "towerMoto": "La tour de l’Échangeur, à Limete",
+        "kinshasaSkyline": "Kinshasa vue de Brazzaville, de l’autre côté du fleuve",
+        "fans": "Les supporters des Léopards",
+        "kivuAganze": "Un bateau de croisière sur le lac Kivu",
+        "lubUnilu": "L’Université de Lubumbashi (UNILU)",
+        "lubNight": "Lubumbashi la nuit, avec ses tours illuminées",
+        "lubBuffalo": "La statue de l’homme et du buffle, au zoo de Lubumbashi",
+        "lubMazembe": "Le stade du TP Mazembe",
+        "lubGouvernorat": "Le Gouvernorat du Haut-Katanga",
+        "lubCathedral": "La cathédrale Saints-Pierre-et-Paul",
+        "lubGarden": "Garden Lubumbashi, parc de loisirs avec sa grande roue"
+      },
+      "cities_title": "Et partout ailleurs dans le pays",
+      "cities": [
+        {
+          "name": "Kolwezi",
+          "text": "La capitale mondiale du cobalt, au cœur de la ceinture de cuivre.",
+          "photo": "kolwezi"
+        },
+        {
+          "name": "Goma",
+          "text": "Entre le volcan Nyiragongo et le lac Kivu, une ville dynamique, avec ses nouveaux immeubles et ses quais tournés vers le lac.",
+          "photo": "goma"
+        },
+        {
+          "name": "Bukavu",
+          "text": "Construite sur des presqu’îles au bord du lac Kivu, avec ses collines vertes, ses villas et la place Mulaba et sa fontaine : l’une des plus belles villes d’Afrique.",
+          "photo": "bukavuSquare"
+        },
+        {
+          "name": "Kisangani",
+          "text": "La grande ville de la Tshopo, au pied des chutes Boyoma, avec son université et sa nouvelle bibliothèque centrale. C’est là que commence la partie navigable du fleuve jusqu’à Kinshasa.",
+          "photo": "kisangani"
+        },
+        {
+          "name": "Matadi",
+          "text": "Le grand port du pays, sur le fleuve, avec le pont Maréchal qui l’enjambe."
+        },
+        {
+          "name": "Mbuji-Mayi",
+          "text": "La capitale du diamant, au Kasaï-Oriental."
+        },
+        {
+          "name": "Kananga",
+          "text": "Le cœur du Kasaï-Central, carrefour des peuples du centre du pays."
+        },
+        {
+          "name": "Likasi",
+          "text": "La voisine de Lubumbashi, près du lac Tshangalele, ville du cuivre et du cobalt."
+        }
+      ],
+      "lubumbashi_title": "Lubumbashi, la belle capitale du cuivre",
+      "lubumbashi_text": "Fondée en 1910 sous le nom d’Élisabethville, Lubumbashi est la deuxième ville du pays et le cœur du Haut-Katanga. On la dit propre, verte et bien tracée : de larges avenues bordées d’arbres, des places fleuries, des immeubles neufs et des tours de verre qui poussent chaque année. C’est la capitale du cuivre, une grande ville universitaire et la ville du TP Mazembe.",
+      "lubumbashi_more": [
+        {
+          "name": "La ville du cuivre",
+          "text": "La Gécamines et son terril, la grande colline noire de la ville, racontent un siècle de cuivre. Aujourd’hui, le cuivre et le cobalt du Katanga partent vers le monde entier."
+        },
+        {
+          "name": "Le TP Mazembe",
+          "text": "Cinq fois champion d’Afrique. En 2010, Mazembe est devenu le premier club africain à jouer la finale de la Coupe du monde des clubs."
+        },
+        {
+          "name": "Des eaux et des chutes",
+          "text": "Autour de la ville : le lac Kipopo, le grand lac Tshangalele, les chutes de Kiubo et, dans le parc de la Kundelungu, les spectaculaires chutes de la Lofoi."
+        },
+        {
+          "name": "Savoir et culture",
+          "text": "L’Université de Lubumbashi, créée en 1955, forme des milliers d’étudiants. Le Musée national, la cathédrale Saints-Pierre-et-Paul et le zoo, avec sa célèbre statue de l’homme et du buffle, font aussi la fierté de la ville."
+        },
+        {
+          "name": "Des robots aux carrefours",
+          "text": "Comme à Kinshasa, des robots de circulation conçus par des ingénieures congolaises ont été installés à Lubumbashi."
+        },
+        {
+          "name": "Une ville tournée vers l’avenir",
+          "text": "Le nouveau Gouvernorat tout en verre, des hôtels modernes, le parc de loisirs Garden Lubumbashi, des routes vers la Zambie et le port de Lobito : Lubumbashi est l’un des grands carrefours de l’Afrique centrale et australe."
+        }
+      ]
+    },
+    "wonders": {
+      "title": "Des merveilles à couper le souffle",
+      "text": "Lacs bleus, volcans, montagnes, cascades, ponts géants, sanctuaires d’animaux : la RDC est une destination de rêve qui reste encore à découvrir.",
+      "items": {
+        "idjwi": {
+          "name": "Le lac Kivu et l’île d’Idjwi",
+          "text": "Des eaux bleues entourées de collines, et Idjwi, l’une des plus grandes îles lacustres d’Afrique."
+        },
+        "matadiBridge": {
+          "name": "Le pont Maréchal à Matadi",
+          "text": "Inauguré en 1983, long de 722 mètres : l’un des plus grands ponts suspendus d’Afrique, au-dessus du fleuve Congo."
+        },
+        "kahuziTop": {
+          "name": "Le mont Kahuzi",
+          "text": "Du sommet du Kahuzi, à plus de 3 300 mètres, la forêt s’étend à perte de vue, refuge des gorilles de Grauer."
+        },
+        "dibongo": {
+          "name": "Les cascades du Kongo-Central",
+          "text": "Autour de Matadi et de Mbanza-Ngungu, des cascades et des rivières où l’on vient se baigner et pique-niquer."
+        },
+        "lola": {
+          "name": "Lola ya Bonobo",
+          "text": "Près de Kinshasa, le seul sanctuaire au monde dédié aux bonobos : on peut les voir vivre en semi-liberté dans la forêt."
+        },
+        "kivuAganze": {
+          "name": "Croisière sur le lac Kivu",
+          "text": "Des bateaux modernes relient Goma et Bukavu en traversant l’un des plus beaux lacs du continent."
+        },
+        "lofoi": {
+          "name": "Les chutes de la Lofoi",
+          "text": "Dans le parc de la Kundelungu, près de Lubumbashi, l’eau tombe d’environ 340 mètres : l’une des plus hautes chutes d’Afrique."
+        },
+        "bukavu": {
+          "name": "Bukavu, perle du Kivu",
+          "text": "Une ville posée sur des presqu’îles, entre collines vertes et eaux bleues du lac Kivu."
+        }
+      },
+      "more_title": "Et encore…",
+      "more": [
+        {
+          "name": "Les grottes du mont Hoyo",
+          "text": "Des grottes, des cascades et des paysages de légende en Ituri."
+        },
+        {
+          "name": "Le lac Vert",
+          "text": "Un lac de cratère d’un vert intense, près de Goma."
+        },
+        {
+          "name": "Le jardin botanique de Kisantu",
+          "text": "Créé en 1900, l’un des plus beaux jardins botaniques d’Afrique, avec des milliers d’espèces."
+        },
+        {
+          "name": "Les plages de Muanda",
+          "text": "Le seul accès de la RDC à l’océan Atlantique, avec ses plages et ses mangroves."
+        },
+        {
+          "name": "Les plateaux du Bateke",
+          "text": "De vastes savanes ondulées près de Kinshasa, idéales pour les balades."
+        }
+      ]
+    },
+    "stories": {
+      "title": "Le saviez-vous ?",
+      "text": "Des histoires vraies qui montrent la place de la RDC dans l’histoire et dans le monde d’aujourd’hui.",
+      "captions": {
+        "ishango": "L’os d’Ishango, au Muséum des sciences naturelles de Bruxelles",
+        "robot": "Le robot de la circulation conçu à Kinshasa",
+        "fans": "Les supporters des Léopards"
+      },
+      "items": [
+        {
+          "name": "Les premières mathématiques",
+          "text": "L’os d’Ishango, trouvé au bord du lac Édouard, a environ 20 000 ans. Ses entailles en font l’un des plus anciens objets mathématiques de l’humanité.",
+          "photo": "ishango"
+        },
+        {
+          "name": "Des robots qui règlent la circulation",
+          "text": "Depuis 2013, des robots géants conçus par des ingénieures congolaises guident les voitures aux carrefours de Kinshasa, puis de Lubumbashi.",
+          "photo": "robot"
+        },
+        {
+          "name": "Les Léopards, pionniers",
+          "text": "En 1974, le Zaïre devient la première équipe d’Afrique subsaharienne à jouer une Coupe du monde, après avoir gagné la Coupe d’Afrique la même année.",
+          "photo": "fans"
+        },
+        {
+          "name": "Le combat du siècle",
+          "text": "Le 30 octobre 1974, Kinshasa accueille le match de boxe Mohamed Ali – George Foreman, suivi par environ un milliard de téléspectateurs."
+        },
+        {
+          "name": "Mazembe en finale mondiale",
+          "text": "En 2010, le TP Mazembe de Lubumbashi bat l’Internacional de Porto Alegre et devient le premier club africain à jouer la finale de la Coupe du monde des clubs."
+        },
+        {
+          "name": "Le premier réacteur nucléaire d’Afrique",
+          "text": "Le réacteur TRICO, installé à l’université Lovanium de Kinshasa en 1959, fut le premier de tout le continent."
+        },
+        {
+          "name": "Deux capitales face à face",
+          "text": "Kinshasa et Brazzaville se font face de part et d’autre du fleuve : ce sont les deux capitales les plus proches du monde, après Rome et le Vatican."
+        },
+        {
+          "name": "Une ligne électrique géante",
+          "text": "La ligne Inga–Shaba transporte l’électricité du fleuve sur environ 1 700 km jusqu’au Katanga : l’une des plus longues lignes à courant continu du monde."
+        },
+        {
+          "name": "Des Congolais qui brillent",
+          "text": "Gims et Fally Ipupa remplissent les plus grandes salles du monde, Dikembe Mutombo est entré au Hall of Fame de la NBA, et le docteur Denis Mukwege a reçu le prix Nobel de la paix en 2018."
+        }
+      ]
+    }
+  },
+  "committee_page": {
+    "eyebrow": "NEUCA",
+    "title": "Notre comité",
+    "description": "Les étudiants élus qui font vivre la communauté congolaise de Near East University : accueil, entraide, culture, sport et communication.",
+    "stats": {
+      "members": "Membres",
+      "departments": "Ministères",
+      "mandate": "Mandat en cours"
+    },
+    "current": "Comité en cours",
+    "mandate": "Mandat {{year}}",
+    "president_label": "Le président",
+    "bureau_title": "Le bureau",
+    "bureau_text": "Ils dirigent l’association, tiennent les comptes et les documents.",
+    "departments_title": "Les ministères",
+    "departments_text": "Chaque ministère porte une partie de la vie de la communauté.",
+    "positions": {
+      "presidency": "Présidence",
+      "secretariat": "Secrétariat",
+      "treasury": "Trésorerie",
+      "social": "Social",
+      "culture": "Culture",
+      "media": "Médias",
+      "sport": "Sport",
+      "other": "Autres membres"
+    },
+    "position_texts": {
+      "social": "Accueil des nouveaux, entraide et soutien aux membres en difficulté.",
+      "culture": "Fêtes, soirées et valorisation de la culture congolaise.",
+      "media": "Photos, vidéos, Instagram et annonces de la communauté.",
+      "sport": "Matchs, tournois et activités sportives."
+    },
+    "write": "Écrire à {{name}}",
+    "read_more": "Lire son parcours",
+    "close": "Fermer",
+    "history_title": "Les comités précédents",
+    "history_text": "Ceux qui ont porté la communauté avant nous.",
+    "members_count_one": "{{count}} membre",
+    "members_count_other": "{{count}} membres",
+    "error": "Impossible de charger le comité pour le moment.",
+    "retry": "Réessayer",
+    "empty": "Le comité n’est pas encore publié.",
+    "join_title": "Envie de t’engager ?",
+    "join_text": "Les élections ont lieu à chaque nouveau mandat. Tu peux aussi aider un ministère dès maintenant : écris-nous.",
+    "join_action": "Nous contacter"
   }
 }

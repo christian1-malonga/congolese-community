@@ -11,6 +11,7 @@ import { RegistrationCard } from '@/components/content/RegistrationCard';
 import { todayKey } from '@/components/portal/labels';
 import { Skeleton } from '@/components/ui/skeleton';
 import { postDate } from '@/lib/utils';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export type ContentDetailKind = 'news' | 'event';
 type Content = Event | NewsArticle;
@@ -81,6 +82,7 @@ export default function ContentDetailPage({ kind }: { kind: ContentDetailKind })
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const [content, setContent] = useState<Content | null>(null);
+  usePageTitle(content?.title);
   const [loading, setLoading] = useState(true);
   const [others, setOthers] = useState<Content[]>([]);
   const [viewer, setViewer] = useState<number | null>(null);

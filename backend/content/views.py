@@ -1,16 +1,18 @@
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
-from rest_framework import permissions, serializers as drf_serializers, status, viewsets
+from rest_framework import generics, permissions, serializers as drf_serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from core.models import UserProfile
 from collections import Counter
 
 from census.models import CensusData
-from .models import Alumni, Department, faculty_key, Document, Event, EventRegistration, FAQ, Faculty, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine
+from .models import AboutPage, Alumni, Department, faculty_key, Document, Event, EventRegistration, FAQ, Faculty, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine
 from .serializers import (
+    AboutPageSerializer,
     AlumniSerializer,
     DocumentSerializer,
     EventRegistrationSerializer,
@@ -284,3 +286,18 @@ class FAQViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]
+
+
+class AboutPageView(generics.RetrieveUpdateAPIView):
+    """GET /api/about/ for everyone; PATCH for the president and the administrators."""
+
+    serializer_class = AboutPageSerializer
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
+    http_method_names = ['get', 'patch', 'head', 'options']
+
+    def get_permissions(self):
+        return [permissions.AllowAny()] if self.request.method in permissions.SAFE_METHODS else [CommunityManagerPermission()]
+
+    def get_object(self):
+        return AboutPage.load()
+

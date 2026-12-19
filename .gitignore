@@ -31,3 +31,5 @@ ENV/
 # Media
 backend/media/
 backend/staticfiles/
+
+backend/private_media/

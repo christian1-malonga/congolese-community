@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HiCalendar, HiClock, HiLocationMarker } from 'react-icons/hi';
+import { FaInstagram } from 'react-icons/fa';
 import { getEvents, type Event } from '@/api/api';
 import { PageHero, PostCard, PostSkeletons } from '@/components/PostCard';
 import { postDate } from '@/lib/utils';
@@ -48,10 +49,13 @@ export function EventsPage() {
             <section>
               <h2 className="mb-6 text-2xl md:text-3xl">{t('events.upcoming')}</h2>
               {upcoming.length > 0 ? grid(upcoming) : (
-                <div className="rounded-2xl bg-card px-6 py-12 text-center shadow-[var(--shadow-card)]">
-                  <HiCalendar className="mx-auto h-12 w-12 text-congo-blue/50" />
-                  <p className="mt-4 font-heading text-xl font-bold">{t('events.no_events')}</p>
-                  <p className="mt-2 text-muted-foreground">{t('events.check_back')}</p>
+                <div className="flex flex-col items-start gap-5 rounded-2xl border border-dashed border-congo-blue/30 bg-card p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:p-8">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-congo-blue/10 text-congo-blue"><HiCalendar className="h-7 w-7" /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-heading text-xl font-bold">{t('events.no_events')}</p>
+                    <p className="mt-1.5 leading-relaxed text-muted-foreground">{t('events.check_back')}</p>
+                  </div>
+                  <a href="https://www.instagram.com/neucongoleseassociation1" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"><FaInstagram className="h-4 w-4" /> {t('events.follow_instagram')}</a>
                 </div>
               )}
             </section>

@@ -12,7 +12,7 @@ from rest_framework.test import APIClient
 
 from census.models import CensusData
 from content.models import Alumni, Mandate, Member
-from core.models import MembershipPayment, Notification, UserProfile
+from core.models import BankDetails, MembershipPayment, Notification, PaymentClaim, UserProfile
 from marketplace.models import Brand
 
 
@@ -173,7 +173,7 @@ class MemberCensusTests(ManagedCase):
     form = {
         'first_name': 'Ana', 'last_name': 'Test', 'post_name': 'B', 'gender': 'Female', 'place_of_birth': 'Kinshasa', 'date_of_birth': '2000-01-01',
         'status': 'worker', 'profession': 'Infirmière', 'field_of_study': 'Santé', 'year_of_arrival': '2022-01-01', 'home_country_residence': 'Kinshasa',
-        'street_name': 'A', 'building_name': 'B', 'apartment_number': '1', 'door_number': '1', 'city_of_residence': 'Girne', 'latitude': 35.1, 'longitude': 33.3,
+        'street_name': 'A', 'building_name': 'B', 'door_number': '1', 'city_of_residence': 'Girne', 'latitude': 35.1, 'longitude': 33.3,
         'email': 'member@example.com', 'phone_number': '1', 'whatsapp_number': '1', 'passport_number': 'P1', 'passport_expiration_date': '2031-01-01', 'is_ill': False,
         'father_name': 'F', 'father_phone': '1', 'mother_name': 'M', 'mother_phone': '1',
     }
@@ -354,3 +354,134 @@ class TreasuryAndRemovalTests(TestCase):
         self.assertEqual(client.post('/api/admin/remove-president/').status_code, 200)
         self.assertEqual(UserProfile.objects.get(user=self.president).role, 'user')
         self.assertEqual(client.post('/api/admin/remove-president/').status_code, 404)
+
+
+class PasswordResetTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.user = User.objects.create_user('reset@example.com', 'reset@example.com', 'Ancien-mot-de-passe-42')
+
+    def test_link_sent_and_new_password_set(self):
+        from django.core import mail
+        response = self.client.post('/api/auth/password-reset/', {'email': 'RESET@example.com'}, content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        link = next(line for line in mail.outbox[0].body.splitlines() if '/reinitialiser-mot-de-passe/' in line)
+        uid, token = link.rstrip('/').split('/')[-2:]
+        bad = self.client.post('/api/auth/password-reset/confirm/', {'uid': uid, 'token': 'faux', 'password': 'Nouveau-mot-de-passe-42'}, content_type='application/json')
+        self.assertEqual(bad.status_code, 400)
+        weak = self.client.post('/api/auth/password-reset/confirm/', {'uid': uid, 'token': token, 'password': '123'}, content_type='application/json')
+        self.assertEqual(weak.status_code, 400)
+        ok = self.client.post('/api/auth/password-reset/confirm/', {'uid': uid, 'token': token, 'password': 'Nouveau-mot-de-passe-42'}, content_type='application/json')
+        self.assertEqual(ok.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('Nouveau-mot-de-passe-42'))
+        again = self.client.post('/api/auth/password-reset/confirm/', {'uid': uid, 'token': token, 'password': 'Encore-un-autre-42'}, content_type='application/json')
+        self.assertEqual(again.status_code, 400)
+
+    def test_unknown_email_gets_same_answer(self):
+        from django.core import mail
+        response = self.client.post('/api/auth/password-reset/', {'email': 'inconnu@example.com'}, content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+
+
+class BankTransferTests(ManagedCase):
+    """Dues paid by bank transfer: the member sends the receipt, the bureau confirms or refuses."""
+    IBAN = 'TR33 0006 1005 1978 6457 8413 26'
+
+    def setUp(self):
+        super().setUp()
+        self.private = TemporaryDirectory()
+        self.addCleanup(self.private.cleanup)
+        override = override_settings(PRIVATE_MEDIA_ROOT=self.private.name)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.member_client = APIClient()
+        self.member_client.force_authenticate(self.member)
+
+    def _receipt(self, name='recu.png', content=None):
+        if content is None:
+            buffer = BytesIO()
+            Image.new('RGB', (20, 20), 'white').save(buffer, 'PNG')
+            content = buffer.getvalue()
+        return SimpleUploadedFile(name, content)
+
+    def _set_bank(self, client=None, iban=None):
+        return (client or self.client).put('/api/membership/bank/', {'iban': iban or self.IBAN, 'account_holder': 'NEUCA', 'bank_name': 'Banque'}, format='json')
+
+    def _claim(self, months, receipt=None):
+        return self.member_client.post('/api/membership/claims/', {'months': [m.isoformat() for m in months], 'receipt': receipt or self._receipt()}, format='multipart')
+
+    def test_only_managers_set_a_valid_iban(self):
+        self.assertEqual(self._set_bank(self.member_client).status_code, 403)
+        self.assertEqual(self._set_bank(iban='TR33 0006 1005 1978 6457 8413 27').status_code, 400)
+        response = self._set_bank()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['iban'], 'TR330006100519786457841326')
+        self.assertEqual(self.member_client.get('/api/membership/bank/').data['iban_display'], 'TR33 0006 1005 1978 6457 8413 26')
+
+    def test_no_claim_before_the_iban_is_set(self):
+        self.assertEqual(self._claim([month(0)]).status_code, 400)
+
+    def test_member_claims_then_president_confirms(self):
+        self._set_bank()
+        self.client.patch('/api/membership/payments/', {'user_id': self.member.id, 'dues_start': month(-2).isoformat()}, format='json')
+        payable = [item['month'] for item in self.member_client.get('/api/membership/claims/').data['payable_months']]
+        self.assertIn(month(-2).isoformat(), payable)
+        self.assertIn(month(1).isoformat(), payable)
+
+        response = self._claim([month(-2), month(-1)])
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['amount'], 400)
+        self.assertTrue(Notification.objects.filter(user=self.president, title='Paiement à confirmer').exists())
+        # The same months cannot be sent twice while the first claim waits.
+        self.assertEqual(self._claim([month(-1)]).status_code, 400)
+
+        claim_id = response.data['id']
+        self.assertEqual(self.member_client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'confirm'}, format='json').status_code, 403)
+        self.assertEqual([c['id'] for c in self.client.get('/api/membership/claims/', {'all': 1, 'status': 'pending'}).data], [claim_id])
+        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'confirm'}, format='json').status_code, 200)
+        self.assertEqual(self.member_client.get('/api/membership/payments/').data['debt_amount'], 0)
+        self.assertEqual(MembershipPayment.objects.filter(user=self.member).count(), 2)
+        self.assertTrue(Notification.objects.filter(user=self.member, title='Paiement confirmé').exists())
+        # A claim is reviewed once only.
+        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'confirm'}, format='json').status_code, 409)
+        self.assertEqual(MembershipPayment.objects.get(user=self.member, payment_month=month(-1)).amount, 200)
+
+    def test_refusal_needs_a_reason_and_frees_the_months(self):
+        self._set_bank()
+        claim_id = self._claim([month(0)]).data['id']
+        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'reject'}, format='json').status_code, 400)
+        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'reject', 'reason': 'Montant incomplet'}, format='json').status_code, 200)
+        self.assertFalse(MembershipPayment.objects.filter(user=self.member).exists())
+        self.assertEqual(PaymentClaim.objects.get(id=claim_id).reason, 'Montant incomplet')
+        self.assertEqual(self._claim([month(0)]).status_code, 201)
+
+    def test_receipt_must_be_a_real_image_or_pdf(self):
+        self._set_bank()
+        self.assertEqual(self._claim([month(0)], self._receipt('recu.png', b'not an image')).status_code, 400)
+        self.assertEqual(self._claim([month(0)], self._receipt('recu.html', b'<script></script>')).status_code, 400)
+        self.assertEqual(self._claim([month(0)], self._receipt('recu.pdf', b'%PDF-1.4 test')).status_code, 201)
+
+    def test_receipt_is_private(self):
+        self._set_bank()
+        claim = self._claim([month(0)]).data
+        self.assertFalse(claim['receipt_url'].startswith('/media/'))
+        stored = PaymentClaim.objects.get(id=claim['id']).receipt.path
+        self.assertTrue(stored.startswith(self.private.name))
+        for client in (self.member_client, self.client):
+            response = client.get(claim['receipt_url'])
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response['Cache-Control'], 'private, no-store')
+            response.close()
+        other = APIClient()
+        other.force_authenticate(self._account('user'))
+        self.assertEqual(other.get(claim['receipt_url']).status_code, 404)
+        self.assertEqual(APIClient().get(claim['receipt_url']).status_code, 401)
+
+    def test_member_cannot_claim_unlisted_months(self):
+        self._set_bank()
+        self.assertEqual(self._claim([month(-30)]).status_code, 400)
+        self.assertEqual(self._claim([month(6)]).status_code, 400)

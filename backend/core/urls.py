@@ -4,13 +4,15 @@ from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 
+from core.cash import CashEntriesView, ExchangeRatesView, CashEntryDetailView, CashReceiptView, EmailTestView, EventRemindersView, FinancialReportView
 from core.media import serve_media
+from core.payment_claims import BankDetailsView, PaymentClaimReceiptView, PaymentClaimReviewView, PaymentClaimsView
 from core.views import (
-    RegisterView, CsrfTokenView, LoginView, GoogleAuthView, LogoutView, MeView,
+    RegisterView, CsrfTokenView, PasswordResetRequestView, PasswordResetConfirmView, LoginView, GoogleAuthView, LogoutView, MeView,
     PendingAccountsView, ApproveAccountView, AssignPresidentView, MembershipPaymentsView, RemovePresidentView, TreasuryView,
     MandateDetailView,
     MandateManagementView, TransferMemberToAlumniView, PassportAlertsView,
-    CensusAdminViewSet, NotificationListView
+    CensusAdminViewSet, NotificationDetailView, NotificationListView
 )
 
 router = DefaultRouter()
@@ -24,10 +26,26 @@ urlpatterns = [
     path('api/auth/register/', RegisterView.as_view(), name='auth-register'),
     path('api/auth/login/', LoginView.as_view(), name='auth-login'),
     path('api/auth/google/', GoogleAuthView.as_view(), name='auth-google'),
+    path('api/auth/password-reset/', PasswordResetRequestView.as_view(), name='auth-password-reset'),
+    path('api/auth/password-reset/confirm/', PasswordResetConfirmView.as_view(), name='auth-password-reset-confirm'),
     path('api/auth/logout/', LogoutView.as_view(), name='auth-logout'),
     path('api/auth/me/', MeView.as_view(), name='auth-me'),
     path('api/notifications/', NotificationListView.as_view(), name='notifications'),
+    path('api/notifications/<int:pk>/', NotificationDetailView.as_view(), name='notification'),
     path('api/membership/payments/', MembershipPaymentsView.as_view(), name='membership-payments'),
+    path('api/membership/bank/', BankDetailsView.as_view(), name='membership-bank'),
+    path('api/membership/claims/', PaymentClaimsView.as_view(), name='membership-claims'),
+    path('api/membership/claims/<int:claim_id>/review/', PaymentClaimReviewView.as_view(), name='membership-claim-review'),
+    path('api/membership/claims/<int:claim_id>/receipt/', PaymentClaimReceiptView.as_view(), name='membership-claim-receipt'),
+
+    path('api/membership/cash/', CashEntriesView.as_view(), name='membership-cash'),
+    path('api/membership/cash/<int:entry_id>/', CashEntryDetailView.as_view(), name='membership-cash-entry'),
+    path('api/membership/cash/<int:entry_id>/receipt/', CashReceiptView.as_view(), name='membership-cash-receipt'),
+    path('api/membership/report/', FinancialReportView.as_view(), name='membership-report'),
+    path('api/admin/email-test/', EmailTestView.as_view(), name='admin-email-test'),
+    path('api/exchange-rates/', ExchangeRatesView.as_view(), name='exchange-rates'),
+    path('api/admin/event-reminders/', EventRemindersView.as_view(), name='admin-event-reminders'),
+    path('api/community/', include('community.urls')),
 
     # President & Admin endpoints
     path('api/admin/pending-accounts/', PendingAccountsView.as_view(), name='pending-accounts'),

@@ -2,17 +2,17 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { HiLocationMarker, HiMail, HiPhone, HiClock } from 'react-icons/hi';
-import { FaFacebookF, FaInstagram, FaTwitter, FaWhatsapp } from 'react-icons/fa';
+import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
+import { isAxiosError } from 'axios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { API_BASE_URL } from '@/api/api';
+import api from '@/api/api';
+import { RespectNotice } from '@/components/portal/RespectNotice';
 
 const socialLinks = [
-  { icon: FaFacebookF, href: '#', label: 'Facebook', color: 'hover:bg-[#1877F2]' },
-  { icon: FaInstagram, href: '#', label: 'Instagram', color: 'hover:bg-[#E4405F]' },
-  { icon: FaTwitter, href: '#', label: 'Twitter', color: 'hover:bg-[#1DA1F2]' },
+  { icon: FaInstagram, href: 'https://www.instagram.com/neucongoleseassociation1', label: 'Instagram', color: 'hover:bg-[#E4405F]' },
   { icon: FaWhatsapp, href: 'https://wa.me/905338628497', label: 'WhatsApp', color: 'hover:bg-[#25D366]' },
 ];
 
@@ -30,7 +30,7 @@ export const ContactPage = () => {
       icon: HiMail,
       title: t('contact.info.email'),
       content: t('contact.info.email_value'),
-      href: 'mailto: neucongoleseassociation@gmail.com',
+      href: 'mailto:neucongoleseassociation@gmail.com',
     },
     {
       icon: HiPhone,
@@ -59,24 +59,17 @@ export const ContactPage = () => {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/messages/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sender_name: formData.name,
-          sender_email: formData.email,
-          phone_number: formData.phone_number,
-          whatsapp_number: formData.whatsapp_number,
-          subject: formData.subject,
-          message_body: formData.message,
-        }),
+      await api.post('/api/messages/', {
+        sender_name: formData.name.trim(),
+        sender_email: formData.email.trim(),
+        phone_number: formData.phone_number.trim() || null,
+        whatsapp_number: formData.whatsapp_number.trim() || null,
+        subject: formData.subject.trim(),
+        message_body: formData.message.trim(),
       });
 
-      const result = await res.json().catch(() => ({}));
-      if (!res.ok || result.email_sent === false) {
-        throw new Error(result.message || 'Failed to send message');
-      }
-
+      // The message is saved as soon as the server answers: the committee
+      // reads it in the administration, even if the email copy did not leave.
       toast({
         title: t('contact.form.success_title'),
         description: t('contact.form.success_desc'),
@@ -84,10 +77,17 @@ export const ContactPage = () => {
 
       setFormData({ name: '', email: '', phone_number: '', whatsapp_number: '', subject: '', message: '' });
     } catch (error) {
-      console.error('Error sending message:', error);
+      let description = t('contact.form.error_desc');
+      if (isAxiosError(error) && error.response?.status === 429) {
+        description = t('contact.form.error_too_many');
+      } else if (isAxiosError(error) && error.response?.status === 400 && error.response.data && typeof error.response.data === 'object') {
+        description = Object.values(error.response.data as Record<string, unknown>)
+          .map((value) => (Array.isArray(value) ? value.join(' ') : String(value)))
+          .join(' ');
+      }
       toast({
         title: t('contact.form.error_title'),
-        description: error instanceof Error && error.message ? error.message : t('contact.form.error_desc'),
+        description,
         variant: 'destructive',
       });
     } finally {
@@ -134,44 +134,45 @@ export const ContactPage = () => {
                 <h2 className="text-2xl font-heading font-bold text-foreground mb-6">
                   {t('contact.form.title')}
                 </h2>
+                <RespectNotice complaint className="mb-5" />
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
                         {t('contact.form.full_name')}
                       </label>
-                      <Input id="name" name="name" value={formData.name} onChange={handleChange} placeholder={t('contact.form.name_placeholder')} required />
+                      <Input id="name" name="name" maxLength={200} value={formData.name} onChange={handleChange} placeholder={t('contact.form.name_placeholder')} required />
                     </div>
                     <div>
                       <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
                         {t('contact.form.email')}
                       </label>
-                      <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder={t('contact.form.email_placeholder')} required />
+                      <Input id="email" name="email" maxLength={254} type="email" value={formData.email} onChange={handleChange} placeholder={t('contact.form.email_placeholder')} required />
                     </div>
                   </div>
                   <div>
                     <label htmlFor="phone_number" className="block text-sm font-medium text-foreground mb-2">
                       {t('contact.form.phone')}
                     </label>
-                    <Input id="phone_number" name="phone_number" value={formData.phone_number} onChange={handleChange} placeholder={t('contact.form.phone_placeholder')} />
+                    <Input id="phone_number" name="phone_number" type="tel" maxLength={20} value={formData.phone_number} onChange={handleChange} placeholder={t('contact.form.phone_placeholder')} />
                   </div>
                   <div>
                     <label htmlFor="whatsapp_number" className="block text-sm font-medium text-foreground mb-2">
                       {t('contact.form.whatsapp')}
                     </label>
-                    <Input id="whatsapp_number" name="whatsapp_number" value={formData.whatsapp_number} onChange={handleChange} placeholder={t('contact.form.whatsapp_placeholder')} />
+                    <Input id="whatsapp_number" name="whatsapp_number" type="tel" maxLength={20} value={formData.whatsapp_number} onChange={handleChange} placeholder={t('contact.form.whatsapp_placeholder')} />
                   </div>
                   <div>
                     <label htmlFor="subject" className="block text-sm font-medium text-foreground mb-2">
                       {t('contact.form.subject')}
                     </label>
-                    <Input id="subject" name="subject" value={formData.subject} onChange={handleChange} placeholder={t('contact.form.subject_placeholder')} required />
+                    <Input id="subject" name="subject" maxLength={255} value={formData.subject} onChange={handleChange} placeholder={t('contact.form.subject_placeholder')} required />
                   </div>
                   <div>
                     <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
                       {t('contact.form.message')}
                     </label>
-                    <Textarea id="message" name="message" value={formData.message} onChange={handleChange} placeholder={t('contact.form.message_placeholder')} rows={5} required />
+                    <Textarea id="message" name="message" maxLength={5000} value={formData.message} onChange={handleChange} placeholder={t('contact.form.message_placeholder')} rows={5} required />
                   </div>
                   <Button type="submit" variant="hero" size="lg" className="w-full" disabled={isSubmitting}>
                     {isSubmitting ? t('contact.form.sending') : t('contact.form.send')}
@@ -208,7 +209,7 @@ export const ContactPage = () => {
               {/* Map */}
               <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden h-64 lg:h-80">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3259.444444444444!2d33.32500000000001!3d35.22500000000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14de1766596d2807%3A0x1308051023600000!2sNear%20East%20University!5e0!3m2!1sen!2scy!4v1712694400000!5m2!1sen!2scy"
+                  src="https://www.google.com/maps?q=Near+East+University,+Nicosia&z=15&output=embed"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -227,6 +228,8 @@ export const ContactPage = () => {
                     <a
                       key={index}
                       href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       aria-label={social.label}
                       className={`w-12 h-12 rounded-xl bg-secondary flex items-center justify-center transition-all duration-300 hover:text-primary-foreground hover:scale-110 ${social.color}`}
                     >

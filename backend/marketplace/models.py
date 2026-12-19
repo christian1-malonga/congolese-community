@@ -34,7 +34,8 @@ class Brand(models.Model):
 class Article(models.Model):
     brand = models.ForeignKey(Brand, on_delete=models.CASCADE, related_name='articles')
     name = models.CharField(max_length=200, verbose_name="Article Name")
-    price = models.CharField(max_length=50, verbose_name="Price")
+    price = models.CharField(max_length=50, verbose_name="Price", help_text='Le nombre seulement, par exemple 1 200. La monnaie se choisit à côté.')
+    currency = models.CharField('Monnaie', max_length=3, choices=[('TRY', 'Livre turque (TL)'), ('USD', 'Dollar ($)'), ('EUR', 'Euro (€)'), ('GBP', 'Livre sterling (£)')], default='TRY')
     short_description = models.TextField(blank=True, verbose_name="Short Description", default="")
     image = models.ImageField(upload_to='articles/', verbose_name="Article Image")
     cropping = ImageRatioField('image', '400x400')
