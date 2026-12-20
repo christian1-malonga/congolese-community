@@ -33,3 +33,6 @@ backend/media/
 backend/staticfiles/
 
 backend/private_media/
+
+# Old files kept only on this computer
+anciens-fichiers/
