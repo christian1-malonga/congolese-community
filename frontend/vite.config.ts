@@ -7,7 +7,9 @@ import { componentTagger } from "lovable-tagger";
 export default defineConfig(({ mode }) => ({
   server: {
     host: "localhost",
-    port: 8080,
+    // The address allowed for the Google sign-in: never move silently to another port.
+    port: 5173,
+    strictPort: true,
     proxy: Object.fromEntries(['/api', '/media'].map((prefix) => [prefix, {
       target: 'http://127.0.0.1:8000',
       changeOrigin: false,
