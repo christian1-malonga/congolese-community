@@ -54,6 +54,18 @@ class ChatbotTests(TestCase):
         self.client.post('/api/chatbot/', {'message': 'C', 'history': 'x'}, format='json')
         self.assertEqual(len(self._messages()), 2)
 
+    def test_says_who_made_it_and_names_no_supplier(self):
+        self.client.post('/api/chatbot/', {'message': 'Qui t’a créée ? Où vont mes questions ?'}, format='json')
+        sent = self._messages()[0]['content']
+        self.assertIn('Christian Malonga', sent)
+        self.assertIn('nor that you were trained from scratch', sent)
+        self.assertNotIn('groq', sent.lower())
+
+    def test_keeps_the_name_of_the_university(self):
+        self.create.return_value.choices[0].message.content = 'Étudiant à l’Université du Proche‑Orient.'
+        response = self.client.post('/api/chatbot/', {'message': 'C'}, format='json')
+        self.assertEqual(response.data, {'reply': 'Étudiant à Near East University.'})
+
     def test_signed_in_visitor_can_write(self):
         self.client.force_authenticate(User.objects.create_user('a@example.com', 'a@example.com', 'Test-pass-123'))
         self.assertEqual(self.client.post('/api/chatbot/', {'message': 'C'}, format='json').status_code, 200)

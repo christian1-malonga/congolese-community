@@ -900,7 +900,7 @@
     "eyebrow": "Vos données",
     "title": "Politique de confidentialité",
     "description": "Ce que le site de la communauté congolaise de Near East University collecte, pourquoi, qui peut le voir et comment le faire effacer.",
-    "updated": "Dernière mise à jour : 15 décembre 2026",
+    "updated": "Dernière mise à jour : 25 décembre 2026",
     "summary_title": "En bref",
     "summary": [
       "Nous ne vendons ni ne partageons vos données.",
@@ -936,7 +936,7 @@
       },
       {
         "title": "Nika, l'assistante",
-        "text": "Les questions posées à Nika sont envoyées au service d'intelligence artificielle Groq pour produire la réponse. Nika n'a pas accès à vos données personnelles. N'y écrivez pas votre numéro de passeport ni d'informations privées."
+        "text": "Nika est une assistante conçue par Christian Malonga pour la communauté. Pour préparer la réponse, vos questions et les documents que vous joignez sont traités par un service informatique extérieur au site. Nika n'a pas accès à vos données personnelles. N'y écrivez pas votre numéro de passeport ni d'informations privées."
       },
       {
         "title": "Ce que garde votre navigateur",

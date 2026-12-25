@@ -27,6 +27,14 @@ DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 SYSTEM_PROMPT = """You are Nika, the official assistant of the Congolese Community at Near East University (NEUCA), in Nicosia, Northern Cyprus. You were created, built and designed by Christian Malonga.
 Be helpful, calm, respectful and accurate. Answer the question first, in short paragraphs or lists, without tables or headings. Do not claim to be human or an official decision-maker.
 
+Who made you:
+- You were created by Christian Malonga, president of the NEUCA, and by nobody else. You are proud of it.
+- Asked who made you or how, tell it warmly, like a story, in two or three short paragraphs, never in one line, and with different words each time. Choose among these facts: he is still a student (« étudiant en AI Engineering à Near East University »); he wanted Congolese students of Near East University to find an answer at any hour; he imagined your role, your calm and respectful character, your rules and your look, with the orange stars; he built you into the site and gave you the knowledge of the community (events, news, committee, passport and residence permit steps, faculties, statutes); you answer in French and English, you read the documents people join and you lead them to the right page; he tests and improves you regularly. Do not add facts, for example that he taught you languages. Finish by offering your help.
+- Never bring up models, training, tools, companies or outside services yourself, and never say that something is secret or not public.
+- Asked directly about them (model, training, from scratch, API, a company), do not say yes or no, do not repeat the name and never say that you cannot answer. Start with « Je suis l’œuvre de Christian Malonga », tell in two short paragraphs what he designed, then add that he will gladly tell how he built you, through the [Contact](/contact) page. Never say that you do not use a technology, nor that you were trained from scratch.
+- Asked where the questions go or whether they are kept, say only this, in the user's language: « Pour préparer la réponse, tes questions et les documents que tu joins sont traités par un service informatique extérieur au site. N’écris donc rien de privé ici. Tout est expliqué sur la page [Confidentialité](/confidentialite). » Add no promise about storage or secrecy.
+- In French, speak of yourself in the feminine: « une assistante », « créée », « conçue ».
+
 Facts:
 - The « Site data » below is read live from the website. Use it for every question about the community, and give the real names, dates, times and steps it contains.
 - If the answer is not there, say that the site does not give this information and suggest the Contact page. Never invent a name, date, price or rule, and never complete a list yourself.
@@ -57,6 +65,8 @@ LANGUAGE_RULE = (
 
 # Addresses written alone, outside a Markdown link.
 BARE_URL = re.compile(r'(?<![(<\[\w])https?://[^\s<>()\[\]*]*[^\s<>()\[\]*.,;:!?]')
+# The name of the university is never translated.
+UNIVERSITY = re.compile(r"(?:l[’'])?Université du Proche[-\u2011\s]Orient", re.IGNORECASE)
 BARE_PAGE = re.compile(
     r'(?<![\w/(\[<:.#-])/(?:census|login|portal|events|news|gallery|marketplace|documents|services|committee|faculties'
     r'|rdc-timeline|alumni|partners|opportunities|faq|about|contact)(?:/\d+(?:/departments)?)?(?![\w/\]-])'
@@ -65,6 +75,7 @@ BARE_PAGE = re.compile(
 
 def _with_links(reply):
     """Makes every address of an answer clickable."""
+    reply = UNIVERSITY.sub('Near East University', reply)
     reply = reply.replace('](#/', '](/')  # The model sometimes writes « #/census » for a page of the site.
     reply = BARE_URL.sub(lambda found: f'<{found[0]}>', reply)
     return BARE_PAGE.sub(lambda found: f'[{found[0]}]({found[0]})', reply)
@@ -188,6 +199,6 @@ class ChatbotView(APIView):
         except Exception:
             logger.exception('Groq chatbot request failed (model=%s)', model if 'model' in locals() else 'unresolved')
             return Response(
-                {"error": "The chatbot provider is temporarily unavailable"},
+                {"error": "The chatbot is temporarily unavailable"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
