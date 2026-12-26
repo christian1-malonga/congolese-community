@@ -900,7 +900,7 @@
     "eyebrow": "Vos données",
     "title": "Politique de confidentialité",
     "description": "Ce que le site de la communauté congolaise de Near East University collecte, pourquoi, qui peut le voir et comment le faire effacer.",
-    "updated": "Dernière mise à jour : 25 décembre 2026",
+    "updated": "Dernière mise à jour : 26 décembre 2026",
     "summary_title": "En bref",
     "summary": [
       "Nous ne vendons ni ne partageons vos données.",
@@ -915,7 +915,7 @@
       {
         "title": "Ce que nous collectons",
         "items": [
-          "Le recensement : identité, date et lieu de naissance, statut et parcours d'études, adresse à Chypre du Nord et au pays, e-mail, téléphone et WhatsApp, numéro et date d'expiration du passeport, contacts des parents, et, si vous choisissez de le dire, une maladie à signaler.",
+          "Le recensement : identité, date et lieu de naissance, statut et parcours d'études, adresse à Chypre du Nord et au pays, e-mail, téléphone et WhatsApp, numéro, date d'expiration et copie du passeport, contacts des parents, et, si vous choisissez de le dire, une maladie à signaler.",
           "Le compte membre : adresse e-mail, mot de passe chiffré (nous ne le voyons jamais), statut d'approbation, cotisations enregistrées par le président et notifications.",
           "Le formulaire de contact : nom, e-mail, téléphone éventuel et votre message.",
           "Les inscriptions aux événements : nom, e-mail et téléphone."
@@ -925,14 +925,14 @@
         "title": "Pourquoi",
         "items": [
           "Connaître et accompagner les étudiants congolais de Near East University.",
-          "Vous rappeler à temps l'expiration de votre passeport, par e-mail ou WhatsApp.",
+          "Vérifier votre identité avec la copie de votre passeport, et vous rappeler à temps son expiration, par e-mail ou WhatsApp.",
           "Suivre les cotisations et ouvrir l'espace membre (opportunités, documents).",
           "Vous contacter en cas d'urgence ; c'est la seule raison pour laquelle nous demandons les contacts des parents et les informations de santé."
         ]
       },
       {
         "title": "Qui peut voir vos données",
-        "text": "Seuls le président et les administrateurs du comité voient les fiches du recensement, les comptes et les messages. Les autres membres et les visiteurs ne les voient jamais. Nous ne transmettons vos données à personne, sauf si la loi l'exige ou si vous le demandez (par exemple pour une démarche auprès de l'Ambassade)."
+        "text": "Seuls le président et les administrateurs du comité voient les fiches du recensement, les comptes et les messages. La copie de votre passeport est gardée dans un dossier privé : vous seul et ces responsables pouvez l'ouvrir, après connexion. Les autres membres et les visiteurs ne les voient jamais. Nous ne transmettons vos données à personne, sauf si la loi l'exige ou si vous le demandez (par exemple pour une démarche auprès de l'Ambassade)."
       },
       {
         "title": "Nika, l'assistante",
@@ -944,7 +944,7 @@
       },
       {
         "title": "Combien de temps",
-        "text": "Votre fiche reste tant que vous êtes étudiant à Near East University. Quand vous partez, ou sur simple demande, nous l'effaçons. Les anciens diplômés peuvent demander à garder seulement leur nom et leur diplôme sur la page des anciens."
+        "text": "Votre fiche reste tant que vous êtes étudiant à Near East University. Quand vous partez, ou sur simple demande, nous l'effaçons, avec la copie du passeport. Les anciens diplômés peuvent demander à garder seulement leur nom et leur diplôme sur la page des anciens."
       },
       {
         "title": "Vos droits",

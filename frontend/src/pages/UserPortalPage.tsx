@@ -25,6 +25,8 @@ import { Label } from '@/components/ui/label';
 import { PortalShell, type PortalNavGroup } from '@/components/portal/PortalShell';
 import { DuesCalendar, EmptyPanel, IconTile, Panel, PanelTitle, Pill, PortalGate, QuickCard, StatCard, type Tone } from '@/components/portal/PortalUI';
 import { CensusDetails } from '@/components/portal/CensusDetails';
+import { FacultyPicker } from '@/components/census/FacultyPicker';
+import { PassportPanel } from '@/components/census/PassportFile';
 import { CensusPdfButtons } from '@/components/portal/CensusPdfButtons';
 import { BankTransferPanel } from '@/components/portal/BankTransferPanel';
 import { ClassifiedsPanel } from '@/components/portal/ClassifiedsPanel';
@@ -35,7 +37,7 @@ import { SuggestionsPanel } from '@/components/portal/SuggestionsPanel';
 import { CalendarCard } from '@/components/portal/CalendarCard';
 import { TestimonialForm } from '@/components/portal/TestimonialForm';
 import { PassportCountdown } from '@/components/portal/PassportCountdown';
-import { censusChoices, censusSections, passportDaysLeft } from '@/components/portal/censusFields';
+import { censusChoices, censusQuestions, passportDaysLeft } from '@/components/portal/censusFields';
 import { OpportunityBoard } from '@/components/community/OpportunityBoard';
 import { censusStatusLabels, formatAmount, formatDate, formatMonth } from '@/components/portal/labels';
 import { useToast } from '@/hooks/use-toast';
@@ -388,15 +390,21 @@ export const UserPortalPage = () => {
               <PassportCountdown expiration={census.passport_expiration_date} className="max-w-xl" />
             </Panel>
           )}
+          <PassportPanel census={census} onSaved={(updated) => setCurrentUser((previous) => previous ? { ...previous, census_record: updated } : previous)} />
           <CensusDetails census={census} />
         </div>
       ) : (
         <form onSubmit={saveCensus} className="space-y-6">
-          {censusSections.map((section) => (
+          {censusQuestions(editForm).map((section) => (
             <Panel key={section.title}>
               <PanelTitle title={section.title} />
               <div className="grid gap-5 px-5 pb-6 sm:grid-cols-2 md:px-6">
                 {section.fields.map(([field, label, type = 'text']) => {
+                  // Both answers come from the same lists as in the census.
+                  if (field === 'department') return null;
+                  if (field === 'faculty') {
+                    return <FacultyPicker key={field} faculty={editForm.faculty ?? ''} department={editForm.department ?? ''} onChange={(value) => setEditForm((previous) => ({ ...previous, ...value }))} />;
+                  }
                   const id = `edit-${field}`;
                   const choices = censusChoices[field];
                   const error = censusErrors[field];

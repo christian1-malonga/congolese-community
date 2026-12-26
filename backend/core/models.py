@@ -1,10 +1,7 @@
-import os
-
-from django.conf import settings
-from django.core.files.storage import FileSystemStorage
 from django.db import models
 from django.contrib.auth.models import User
 from census.models import CensusData
+from .storage import PrivateStorage
 
 class UserProfile(models.Model):
     ROLE_CHOICES = [
@@ -127,18 +124,6 @@ class MembershipPayment(models.Model):
 
     def __str__(self):
         return f"{self.member_name or (self.user.email if self.user else 'Ancien membre')} — {self.payment_month:%Y-%m} — {self.amount} TL"
-
-
-class PrivateStorage(FileSystemStorage):
-    """Receipts are kept outside the public media folder, in PRIVATE_MEDIA_ROOT (read at each use)."""
-
-    @property
-    def base_location(self):
-        return settings.PRIVATE_MEDIA_ROOT
-
-    @property
-    def location(self):
-        return os.path.abspath(self.base_location)
 
 
 class BankDetails(models.Model):

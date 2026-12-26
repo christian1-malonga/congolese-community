@@ -360,6 +360,22 @@ export const updateMyCensus = async (id: number, data: Partial<CensusData>): Pro
   return response.data;
 };
 
+/** Every answer of the census with the copy of the passport. Empty answers are left out. */
+export const createCensus = async (answers: Record<string, string | number | boolean | null>, passport: File): Promise<CensusData> => {
+  const form = new FormData();
+  Object.entries(answers).forEach(([field, value]) => value !== null && form.append(field, String(value)));
+  form.append('passport_file', passport);
+  return (await api.post<CensusData>('/api/censusdata/', form)).data;
+};
+
+export const passportFileUrl = (censusId: number) => `/api/census-admin/${censusId}/passport/`;
+
+export const sendMyPassport = async (censusId: number, passport: File): Promise<CensusData> => {
+  const form = new FormData();
+  form.append('passport_file', passport);
+  return (await api.post<CensusData>(passportFileUrl(censusId), form)).data;
+};
+
 export const fetchMembershipSummary = async (userId?: number): Promise<MembershipSummary> => {
   const response = await api.get<MembershipSummary>('/api/membership/payments/', { params: userId ? { user_id: userId } : undefined });
   return response.data;

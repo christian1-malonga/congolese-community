@@ -18,6 +18,8 @@ from django.utils.decorators import method_decorator
 from django.conf import settings
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 try:
@@ -29,6 +31,7 @@ except ImportError:  # Optional until Google OAuth is enabled in the local envir
 
 from django.contrib.sessions.models import Session
 from census.models import CensusData
+from census.passport import check_passport, passport_response
 from census.serializers import CensusDataSerializer
 from content.models import Alumni, Mandate, Member
 from content.serializers import AlumniSerializer, MandateSerializer
@@ -920,6 +923,26 @@ class CensusAdminViewSet(viewsets.ModelViewSet):
         if not is_community_manager(request.user):
             return Response({'error': 'La suppression est réservée aux administrateurs autorisés.'}, status=status.HTTP_403_FORBIDDEN)
         return super().destroy(request, *args, **kwargs)
+
+    @action(detail=True, methods=['get', 'post'], parser_classes=[MultiPartParser])
+    def passport(self, request, pk=None):
+        """The copy of the passport, for its owner and the president only (get_queryset hides the others)."""
+        record = self.get_object()
+        if request.method == 'GET':
+            return passport_response(record) or Response({'error': 'Passeport introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        upload = request.FILES.get('passport_file')
+        if not upload:
+            return Response({'error': 'Choisissez le fichier de votre passeport.'}, status=status.HTTP_400_BAD_REQUEST)
+        extension, problem = check_passport(upload)
+        if problem:
+            return Response({'error': problem}, status=status.HTTP_400_BAD_REQUEST)
+        previous = record.passport_file.name
+        upload.name = f'passeport{extension}'
+        record.passport_file = upload
+        record.save(update_fields=['passport_file'])
+        if previous:
+            record.passport_file.storage.delete(previous)
+        return Response(self.get_serializer(record).data)
 
 
 class AuthProviderConfigView(APIView):

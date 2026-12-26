@@ -1,5 +1,19 @@
+import os
+import uuid
+
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+from django.utils import timezone
+
+from core.storage import PrivateStorage
+
+
+def _passport_path(instance, filename):
+    """A random name: the person cannot be guessed from the folder."""
+    return f'passports/{timezone.localdate():%Y/%m}/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}'
+
 
 class CensusData(models.Model):
     GENDER_CHOICES = [
@@ -54,11 +68,11 @@ class CensusData(models.Model):
     whatsapp_number = models.CharField(max_length=20, blank=True, null=True)
 
     # Occupation & Travel
-    field_of_study = models.CharField(max_length=200, verbose_name="Field of Study / Profession", blank=True, null=True)
-    level_of_study = models.CharField(max_length=200, verbose_name="Level of Study / Company", blank=True, null=True)
+    level_of_study = models.CharField(max_length=200, verbose_name="Level of Study", blank=True, null=True)
     year_of_arrival = models.DateField(blank=True, null=True)
     passport_number = models.CharField(max_length=50, blank=True, null=True)
     passport_expiration_date = models.DateField(blank=True, null=True)
+    passport_file = models.FileField(storage=PrivateStorage(), upload_to=_passport_path, blank=True)
     passport_reminder_sent_at = models.DateTimeField(blank=True, null=True)
     passport_whatsapp_reminder_sent_at = models.DateTimeField(blank=True, null=True)
     president_designated_at = models.DateTimeField(blank=True, null=True)
@@ -81,3 +95,9 @@ class CensusData(models.Model):
         verbose_name_plural = "Census Data"
         ordering = ['-submitted_at']
 
+
+@receiver(post_delete, sender=CensusData)
+def delete_passport_file(sender, instance, **kwargs):
+    """A deleted form takes the copy of the passport with it."""
+    if instance.passport_file:
+        instance.passport_file.delete(save=False)

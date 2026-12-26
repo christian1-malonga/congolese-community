@@ -105,11 +105,11 @@ export interface CensusData {
   email: string;
   phone_number?: string;
   whatsapp_number?: string;
-  field_of_study?: string;
   level_of_study?: string;
   year_of_arrival?: string;
   passport_number?: string;
   passport_expiration_date?: string;
+  has_passport_file?: boolean;
   is_ill: boolean;
   illness_type?: string;
   other_illness?: string;

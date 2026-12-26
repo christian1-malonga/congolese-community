@@ -9,17 +9,17 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '.
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { User, Home, BookOpen, Heart, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, MapPin, Briefcase, Clock, FileDown, ClipboardList } from 'lucide-react';
-import api from '../api/api';
 import { useToast } from '@/hooks/use-toast';
 import { Card } from '../components/ui/card';
 import { isAxiosError } from 'axios';
-import { fetchCurrentUser } from '../api/api';
+import { createCensus, fetchCurrentUser } from '../api/api';
 import { CensusDetails } from '../components/portal/CensusDetails';
 import { CensusPdfButtons } from '../components/portal/CensusPdfButtons';
 import { censusSections } from '../components/portal/censusFields';
 import { PassportCountdown } from '../components/portal/PassportCountdown';
 import { formatDate } from '../components/portal/labels';
 import { FacultyPicker } from '../components/census/FacultyPicker';
+import { PassportInput } from '../components/census/PassportFile';
 import type { CensusData, User as Account } from '../types';
 
 const MONTHS_FR = [
@@ -126,6 +126,7 @@ const CensusPage = () => {
   const [savedCensus, setSavedCensus] = useState<CensusData | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [passportFile, setPassportFile] = useState<File | null>(null);
   const { toast } = useToast();
   const { t } = useTranslation();
 
@@ -149,7 +150,6 @@ const CensusPage = () => {
     email: '',
     phone_number: '',
     whatsapp_number: '',
-    field_of_study: '',
     level_of_study: '',
     year_of_arrival: '',
     passport_number: '',
@@ -256,6 +256,7 @@ const CensusPage = () => {
         need(isCompleteDate(formData.year_of_arrival), 'Date d’arrivée à Chypre du Nord (jour, mois et année valides)');
         text(formData.passport_number, 'Numéro du passeport');
         need(isCompleteDate(formData.passport_expiration_date), 'Date d’expiration du passeport (jour, mois et année valides)');
+        need(Boolean(passportFile), 'Copie du passeport');
         break;
       case 4:
         text(formData.is_ill, 'Suivi de santé (Oui ou Non)');
@@ -304,9 +305,9 @@ const CensusPage = () => {
     e.preventDefault();
 
     const incomplete = steps.map((step) => step.number).find((number) => !validateStep(number));
-    if (incomplete) {
-      setCurrentStep(incomplete);
-      warnMissing(incomplete);
+    if (incomplete || !passportFile) {
+      setCurrentStep(incomplete ?? 3);
+      warnMissing(incomplete ?? 3);
       return;
     }
 
@@ -329,8 +330,7 @@ const CensusPage = () => {
       city_of_residence: formData.city_of_residence,
       latitude: formData.latitude ? parseFloat(formData.latitude) : null,
       longitude: formData.longitude ? parseFloat(formData.longitude) : null,
-      field_of_study: formData.field_of_study || (formData.status === 'student' ? formData.faculty : formData.profession) || 'Non spécifié',
-      level_of_study: formData.level_of_study || null,
+      level_of_study: formData.status === 'student' ? formData.level_of_study || null : null,
       year_of_arrival: formData.year_of_arrival || null,
       email: formData.email,
       phone_number: formData.phone_number || null,
@@ -349,13 +349,12 @@ const CensusPage = () => {
     };
 
     try {
-      const response = await api.post<CensusData>('/api/censusdata/', dataToSend);
-      setSavedCensus(response.data);
+      setSavedCensus(await createCensus(dataToSend, passportFile));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       console.error('Error submitting census data:', error);
       const data: unknown = isAxiosError(error) && error.response?.status === 400 ? error.response.data : null;
-      const labels = Object.fromEntries(censusSections.flatMap((section) => section.fields.map(([field, label]) => [field, label])));
+      const labels: Record<string, string> = { passport_file: 'Copie du passeport', ...Object.fromEntries(censusSections.flatMap((section) => section.fields.map(([field, label]) => [field, label]))) };
       const problems = data && typeof data === 'object'
         ? Object.entries(data).map(([field, message]) => `${labels[field] ?? field} : ${Array.isArray(message) ? message.join(' ') : message}`)
         : [];
@@ -875,6 +874,10 @@ const CensusPage = () => {
                                 endYear={new Date().getFullYear() + 15}
                               />
                             </div>
+                            <div className="space-y-2 md:col-span-2">
+                              <Label htmlFor="passport_file">Copie du passeport <span className="text-congo-red">*</span></Label>
+                              <PassportInput id="passport_file" file={passportFile} onChange={setPassportFile} />
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -1046,7 +1049,7 @@ const CensusPage = () => {
           <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
             <h2 className="flex items-center gap-2 text-lg"><ClipboardList className="h-5 w-5 text-congo-blue" aria-hidden="true" />À préparer</h2>
             <ul className="mt-4 space-y-3 text-sm">
-              {['Votre passeport (numéro et date d’expiration)', 'Votre numéro d’étudiant', 'Votre adresse à Chypre du Nord', 'Le numéro de vos parents ou tuteurs'].map((item) => (
+              {['Votre passeport (numéro et date d’expiration)', 'Une photo ou un scan de votre passeport', 'Votre numéro d’étudiant', 'Votre adresse à Chypre du Nord', 'Le numéro de vos parents ou tuteurs'].map((item) => (
                 <li key={item} className="flex gap-2.5"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />{item}</li>
               ))}
             </ul>

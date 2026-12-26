@@ -2,39 +2,57 @@ from datetime import date
 
 from rest_framework import serializers
 from .models import CensusData
+from .passport import check_passport
 
 class CensusDataSerializer(serializers.ModelSerializer):
+    # Never sent back: the file is only read through /api/census-admin/<id>/passport/.
+    passport_file = serializers.FileField(write_only=True, required=False)
+    has_passport_file = serializers.SerializerMethodField()
+
+    def get_has_passport_file(self, record):
+        return bool(record.passport_file)
+
+    def validate_passport_file(self, upload):
+        extension, problem = check_passport(upload)
+        if problem:
+            raise serializers.ValidationError(problem)
+        upload.name = f'passeport{extension}'
+        return upload
+
     def validate(self, attrs):
         status_value = attrs.get('status', getattr(self.instance, 'status', None))
         faculty = attrs.get('faculty', getattr(self.instance, 'faculty', None))
         department = attrs.get('department', getattr(self.instance, 'department', None))
         level_of_study = attrs.get('level_of_study', getattr(self.instance, 'level_of_study', None))
         profession = attrs.get('profession', getattr(self.instance, 'profession', None))
-        year_of_arrival = attrs.get('year_of_arrival', getattr(self.instance, 'year_of_arrival', None))
 
         required_fields = (
             'first_name', 'last_name', 'post_name', 'gender', 'place_of_birth',
             'date_of_birth', 'home_country_residence', 'street_name', 'building_name',
             'door_number', 'city_of_residence',
-            'email', 'phone_number', 'whatsapp_number', 'field_of_study',
-            'passport_number', 'passport_expiration_date', 'is_ill', 'father_name',
+            'email', 'phone_number', 'whatsapp_number',
+            'year_of_arrival', 'passport_number', 'passport_expiration_date', 'is_ill', 'father_name',
             'father_phone', 'mother_name', 'mother_phone',
         )
         missing_fields = [field for field in required_fields if attrs.get(field, getattr(self.instance, field, None)) in (None, '')]
+        if self.instance is None:
+            if not attrs.get('passport_file'):
+                missing_fields.append('passport_file')
+        else:
+            # Replaced at its own address, which also removes the old file.
+            attrs.pop('passport_file', None)
         if missing_fields:
             raise serializers.ValidationError({field: 'Ce champ est obligatoire.' for field in missing_fields})
 
         if status_value == 'student':
             student_number = attrs.get('student_number', getattr(self.instance, 'student_number', None))
-            if not student_number or not faculty or not department or not level_of_study or not year_of_arrival:
+            if not student_number or not faculty or not department or not level_of_study:
                 raise serializers.ValidationError({
-                    'status': 'Les étudiants doivent renseigner le numéro étudiant, la faculté, le département, le niveau d’études et la date d’arrivée.'
+                    'status': 'Les étudiants doivent renseigner le numéro étudiant, la faculté, le département et le niveau d’études.'
                 })
         elif status_value == 'worker':
             if not profession:
                 raise serializers.ValidationError({'profession': 'La profession est obligatoire pour un travailleur.'})
-            if not year_of_arrival:
-                raise serializers.ValidationError({'year_of_arrival': 'La date d’arrivée à Chypre du Nord est obligatoire pour un travailleur.'})
             attrs['student_number'] = None
             attrs['faculty'] = None
             attrs['department'] = None

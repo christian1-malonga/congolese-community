@@ -4,11 +4,16 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { fetchReceiptBlob } from '@/api/api';
 
-/** Shows a private receipt: it is downloaded with the session, never through a public link. */
+const WORD_FILES: Record<string, string> = {
+  'application/msword': 'document.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'document.docx',
+};
+
+/** Shows a private document (receipt, passport): it is downloaded with the session, never through a public link. */
 export const ReceiptViewer = ({ receiptUrl, description, title = 'Reçu de virement', label = 'Voir le reçu' }: { receiptUrl: string; description: string; title?: string; label?: string }) => {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
-  const [isPdf, setIsPdf] = useState(false);
+  const [type, setType] = useState('');
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -20,7 +25,7 @@ export const ReceiptViewer = ({ receiptUrl, description, title = 'Reçu de virem
       .then((blob) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);
-        setIsPdf(blob.type === 'application/pdf');
+        setType(blob.type);
         setUrl(objectUrl);
       })
       .catch(() => !cancelled && setFailed(true));
@@ -30,6 +35,8 @@ export const ReceiptViewer = ({ receiptUrl, description, title = 'Reçu de virem
       setUrl(null);
     };
   }, [open, receiptUrl]);
+
+  const wordFile = WORD_FILES[type];
 
   return (
     <>
@@ -46,10 +53,13 @@ export const ReceiptViewer = ({ receiptUrl, description, title = 'Reçu de virem
           <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-lg bg-muted">
             {failed ? <p className="p-6 text-sm text-muted-foreground">Le document n’a pas pu être chargé.</p>
               : !url ? <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Chargement" />
-                : isPdf ? <iframe src={url} title={title} className="h-[70vh] w-full" />
+                : wordFile ? <p className="p-6 text-center text-sm text-muted-foreground">Ce document est un fichier Word : téléchargez-le pour l’ouvrir.</p>
+                : type === 'application/pdf' ? <iframe src={url} title={title} className="h-[70vh] w-full" />
                   : <img src={url} alt={title} className="max-h-[70vh] w-auto object-contain" />}
           </div>
-          {url && <a href={url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary hover:underline">Ouvrir en grand</a>}
+          {url && (wordFile
+            ? <a href={url} download={wordFile} className="text-sm font-semibold text-primary hover:underline">Télécharger le document</a>
+            : <a href={url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary hover:underline">Ouvrir en grand</a>)}
         </DialogContent>
       </Dialog>
     </>

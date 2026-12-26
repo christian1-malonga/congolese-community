@@ -298,5 +298,5 @@ STORAGES = {
 }
 MEDIA_UPLOAD_MAX_BYTES = 20 * 1024 * 1024
 
-# Private files (payment receipts) live outside MEDIA_ROOT and are only sent through permission-checked views.
+# Private files (payment receipts, passports) live outside MEDIA_ROOT and are only sent through permission-checked views.
 PRIVATE_MEDIA_ROOT = os.environ.get('PRIVATE_MEDIA_ROOT', os.path.join(BASE_DIR, 'private_media'))

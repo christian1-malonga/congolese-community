@@ -172,7 +172,7 @@ class MandateTests(ManagedCase):
 class MemberCensusTests(ManagedCase):
     form = {
         'first_name': 'Ana', 'last_name': 'Test', 'post_name': 'B', 'gender': 'Female', 'place_of_birth': 'Kinshasa', 'date_of_birth': '2000-01-01',
-        'status': 'worker', 'profession': 'Infirmière', 'field_of_study': 'Santé', 'year_of_arrival': '2022-01-01', 'home_country_residence': 'Kinshasa',
+        'status': 'worker', 'profession': 'Infirmière', 'year_of_arrival': '2022-01-01', 'home_country_residence': 'Kinshasa',
         'street_name': 'A', 'building_name': 'B', 'door_number': '1', 'city_of_residence': 'Girne', 'latitude': 35.1, 'longitude': 33.3,
         'email': 'member@example.com', 'phone_number': '1', 'whatsapp_number': '1', 'passport_number': 'P1', 'passport_expiration_date': '2031-01-01', 'is_ill': False,
         'father_name': 'F', 'father_phone': '1', 'mother_name': 'M', 'mother_phone': '1',
@@ -180,7 +180,9 @@ class MemberCensusTests(ManagedCase):
 
     def test_form_sent_while_signed_in_shows_in_the_member_space(self):
         self.client.force_authenticate(self.member)
-        self.assertEqual(self.client.post('/api/censusdata/', self.form, format='json').status_code, 201)
+        with TemporaryDirectory() as folder, override_settings(PRIVATE_MEDIA_ROOT=folder):
+            form = {**self.form, 'passport_file': SimpleUploadedFile('p.pdf', b'%PDF-1.4')}
+            self.assertEqual(self.client.post('/api/censusdata/', form, format='multipart').status_code, 201)
         record = self.client.get('/api/auth/me/').data['user']['census_record']
         self.assertEqual(record['passport_expiration_date'], '2031-01-01')
 

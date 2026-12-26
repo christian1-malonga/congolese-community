@@ -54,6 +54,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { CensusDetails } from '@/components/portal/CensusDetails';
+import { PassportPanel } from '@/components/census/PassportFile';
 import { CensusPdfButtons } from '@/components/portal/CensusPdfButtons';
 import DatabaseExplorer from '@/components/presidency/DatabaseExplorer';
 import AdminSite from '@/components/presidency/AdminSite';
@@ -578,7 +579,7 @@ export const PresidentDashboardPage = () => {
           <h2 className="font-heading text-2xl font-bold text-primary">{openCensus.record.first_name} {openCensus.record.last_name} {openCensus.record.post_name || ''}</h2>
           {openCensus.edit
             ? <AdminSite table={{ app: 'census', model: 'censusdata' }} record={String(openCensus.record.id)} />
-            : <CensusDetails census={openCensus.record} />}
+            : <><PassportPanel census={openCensus.record} /><CensusDetails census={openCensus.record} /></>}
         </div>
       )}
 
@@ -603,7 +604,7 @@ export const PresidentDashboardPage = () => {
                     <span className="flex min-w-0 items-center gap-1.5"><Mail className="h-4 w-4 shrink-0 text-congo-blue" /><span className="break-all">{c.email}</span></span>
                     {c.phone_number && <span className="flex items-center gap-1.5"><Phone className="h-4 w-4 text-congo-blue" />{c.phone_number}</span>}
                     <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-congo-blue" />{c.city_of_residence}</span>
-                    <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 shrink-0 text-congo-blue" />Passeport {c.passport_number || 'non renseigné'}{c.passport_expiration_date ? `, expire le ${formatDate(c.passport_expiration_date)}` : ''}</span>
+                    <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 shrink-0 text-congo-blue" />Passeport {c.passport_number || 'non renseigné'}{c.passport_expiration_date ? `, expire le ${formatDate(c.passport_expiration_date)}` : ''}, {c.has_passport_file ? 'copie envoyée' : 'copie manquante'}</span>
                   </div>
                 </div>
                 <Button variant="outline" size="sm" className="self-start md:self-center" onClick={() => setOpenCensus({ record: c, edit: false })}><Eye className="h-3.5 w-3.5" /> Voir la fiche</Button>

@@ -46,7 +46,7 @@ cd backend
 ../.venv/Scripts/python manage.py backup_database
 ```
 
-Avec `--with-files`, la commande enregistre aussi les photos, les vidéos et les reçus.
+Avec `--with-files`, la commande enregistre aussi les photos, les vidéos, les reçus et les passeports.
 
 ## Mots de passe
 
