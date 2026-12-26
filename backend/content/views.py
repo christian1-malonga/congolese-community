@@ -201,7 +201,7 @@ class MemberViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ['name', 'role', 'bio']
     ordering_fields = '__all__'
-    ordering = ['order', 'name']
+    ordering = ['order', 'name', 'id']
 
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]
@@ -231,7 +231,7 @@ class PartnerViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ['name', 'description']
     ordering_fields = '__all__'
-    ordering = ['order', 'name']
+    ordering = ['order', 'name', 'id']
 
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]
@@ -243,7 +243,7 @@ class AlumniViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ['name', 'role', 'bio', 'academic_year']
     ordering_fields = '__all__'
-    ordering = ['order', 'name']
+    ordering = ['order', 'name', 'id']
 
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [CommunityManagerPermission()]

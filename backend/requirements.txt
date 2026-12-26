@@ -2,6 +2,7 @@ Django>=5.2,<6.1
 djangorestframework
 django-cors-headers
 dj-database-url
+psycopg[binary]
 python-dotenv
 whitenoise
 easy-thumbnails

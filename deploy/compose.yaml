@@ -1,0 +1,101 @@
+# The whole site on one server. Start it with ./installer.sh (see README.md in this folder).
+name: neuca
+
+x-django: &django
+  build: ../backend
+  image: neuca-django
+  restart: unless-stopped
+  env_file: .env
+  environment: &django-env
+    DJANGO_DEBUG: "false"
+    BEHIND_PROXY: "true"
+    DJANGO_ALLOWED_HOSTS: ${SITE_DOMAIN:?SITE_DOMAIN manque dans deploy/.env}
+    CSRF_TRUSTED_ORIGINS: https://${SITE_DOMAIN}
+    FRONTEND_URL: https://${SITE_DOMAIN}
+    DATABASE_URL: postgresql://neuca:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manque dans deploy/.env}@db:5432/neuca
+  volumes:
+    - media:/app/media
+    - private_media:/app/private_media
+    - ./sauvegardes:/app/sauvegardes
+  logging: &logging
+    driver: json-file
+    options: {max-size: 10m, max-file: "5"}
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: neuca
+      POSTGRES_DB: neuca
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # French sorting and accents, the same as on Christian's computer.
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale-provider=icu --icu-locale=fr
+    volumes:
+      - base:/var/lib/postgresql/data
+    # No "ports": the database cannot be reached from the Internet.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neuca -d neuca"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  web:
+    <<: *django
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      # A real question to Django, which also needs the database to answer.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, urllib.request as u
+          u.urlopen(u.Request('http://127.0.0.1:8000/api/auth/providers/', headers={'Host': os.environ['DJANGO_ALLOWED_HOSTS'], 'X-Forwarded-Proto': 'https'}), timeout=8)
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  # Once a day, a copy of the database in deploy/sauvegardes/, kept 14 days.
+  sauvegarde:
+    <<: *django
+    depends_on:
+      web: {condition: service_healthy}
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python manage.py backup_database --keep-days 14 || echo "SAUVEGARDE ECHOUEE"
+          sleep 86400
+        done
+
+  site:
+    build:
+      context: ../frontend
+      args:
+        SITE_DOMAIN: ${SITE_DOMAIN}
+    image: neuca-site
+    restart: unless-stopped
+    depends_on:
+      web: {condition: service_healthy}
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-${SITE_DOMAIN}}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/media:ro
+      - certificats:/data
+    logging: *logging
+
+volumes:
+  base:
+  media:
+  private_media:
+  certificats:

@@ -218,7 +218,7 @@ class Member(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ['order', 'name']
+        ordering = ['order', 'name', 'id']
         verbose_name = 'Membre du comité'
         verbose_name_plural = 'Comité'
 
@@ -255,7 +255,8 @@ class Alumni(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ['-graduation_date', 'order', 'name']
+        # People without a date come last, with any database.
+        ordering = [models.F('graduation_date').desc(nulls_last=True), 'order', 'name', 'id']
 
     def __str__(self):
         return self.name

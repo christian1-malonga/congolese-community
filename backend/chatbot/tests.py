@@ -16,6 +16,7 @@ from rest_framework.test import APIClient
 
 from census.models import CensusData
 from chatbot import knowledge
+from chatbot.views import _language
 from communications.models import Message
 from content.models import Document, Event, EventRegistration, Mandate, Member, NewsArticle, Opportunity
 from core.models import UserProfile
@@ -60,6 +61,16 @@ class ChatbotTests(TestCase):
         self.assertIn('Christian Malonga', sent)
         self.assertIn('nor that you were trained from scratch', sent)
         self.assertNotIn('groq', sent.lower())
+
+    def test_answers_in_the_language_of_the_last_message(self):
+        for message, previous, language in [
+            ('okay parle moi de toi', '', 'French'), ('qui t a cree', '', 'French'), ('Who built you?', 'Bonjour', 'English'),
+            ('ok', 'Tell me about the committee', 'English'), ('sois court', 'Who are you?', 'French'), ('Merhaba, nasılsın?', '', None),
+        ]:
+            self.assertEqual(_language(message, previous), language, message)
+        history = [{'role': 'user', 'content': 'Who are you?'}, {'role': 'assistant', 'content': 'Nika.'}]
+        self.client.post('/api/chatbot/', {'message': 'okay parle moi de toi', 'history': history}, format='json')
+        self.assertTrue(self._messages()[0]['content'].endswith('write the whole answer in French.'))
 
     def test_keeps_the_name_of_the_university(self):
         self.create.return_value.choices[0].message.content = 'Étudiant à l’Université du Proche‑Orient.'

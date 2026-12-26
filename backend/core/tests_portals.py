@@ -475,7 +475,7 @@ class BankTransferTests(ManagedCase):
             response = client.get(claim['receipt_url'])
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response['Cache-Control'], 'private, no-store')
-            response.close()
+            self.assertTrue(b''.join(response.streaming_content))  # read to the end: this closes the file
         other = APIClient()
         other.force_authenticate(self._account('user'))
         self.assertEqual(other.get(claim['receipt_url']).status_code, 404)

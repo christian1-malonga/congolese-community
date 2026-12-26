@@ -1,0 +1,4 @@
+# Linux scripts keep Linux line endings, even on Windows.
+*.sh text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf

@@ -51,7 +51,15 @@ else:
     if len(SECRET_KEY) < 32:
         raise RuntimeError('DJANGO_SECRET_KEY must contain at least 32 characters in production.')
 
-ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', default='localhost,127.0.0.1' if DEBUG else '*') or ['*']
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', default='localhost,127.0.0.1' if DEBUG else '')
+if not ALLOWED_HOSTS:
+    raise RuntimeError('DJANGO_ALLOWED_HOSTS must contain the address of the site in production, such as neuca.org.')
+
+# Online, the visitors reach a web server (Caddy, see deploy/) that passes the requests on to Django.
+# Only then can Django trust what this server says about the visitor: HTTPS or not, and IP address.
+BEHIND_PROXY = _env_bool('BEHIND_PROXY', False)
+if BEHIND_PROXY:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -127,9 +135,27 @@ WSGI_APPLICATION = 'core.wsgi.application'
 DATABASES = {
     'default': dj_database_url.config(
         default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
-        conn_max_age=600
+        conn_max_age=600,
+        conn_health_checks=True,  # reconnects by itself after a PostgreSQL restart
     )
 }
+
+if not DEBUG:
+    # Django runs in several processes online: the limits (sign-in attempts, Nika…) must be counted together.
+    # The table is created by `manage.py createcachetable`.
+    CACHES = {'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'django_cache',
+        'OPTIONS': {'MAX_ENTRIES': 20000},
+    }}
+    # Without this, Django keeps errors silent when DEBUG is off.
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'formatters': {'line': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'}},
+        'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'line'}},
+        'root': {'handlers': ['console'], 'level': 'INFO'},
+    }
 
 
 # Password validation
@@ -216,13 +242,15 @@ FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/
 # --- HTTPS / cookies ---
 SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', False)
 SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000' if not DEBUG else '0'))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
-SECURE_HSTS_PRELOAD = not DEBUG
-_secure_browser_cookies = not DEBUG
-SESSION_COOKIE_SECURE = _secure_browser_cookies
-CSRF_COOKIE_SECURE = _secure_browser_cookies
-SESSION_COOKIE_SAMESITE = 'None' if _secure_browser_cookies else 'Lax'
-CSRF_COOKIE_SAMESITE = 'None' if _secure_browser_cookies else 'Lax'
+# Other addresses of the same domain may not have HTTPS: ask for it only when they all do.
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', False)
+SECURE_HSTS_PRELOAD = _env_bool('SECURE_HSTS_PRELOAD', False)
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+# True only when the React site and Django are on two different domains.
+_cross_site = not DEBUG and _env_bool('CROSS_SITE_COOKIES', False)
+SESSION_COOKIE_SAMESITE = 'None' if _cross_site else 'Lax'
+CSRF_COOKIE_SAMESITE = 'None' if _cross_site else 'Lax'
 SESSION_COOKIE_HTTPONLY = True
 # Staying signed in: a refresh never signs anyone out.  The session is extended at each visit and
 # ends only after this many days without using the site (then the person signs in again).
@@ -235,6 +263,9 @@ SECURE_REFERRER_POLICY = 'same-origin'
 
 # --- Django REST Framework: anti-abuse throttling + opt-in pagination ---
 REST_FRAMEWORK = {
+    # How many servers stand between the visitor and Django: without it, a visitor could fake
+    # another IP address and escape the limits below.
+    'NUM_PROXIES': 1 if BEHIND_PROXY else 0,
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'core.authentication.CsrfEnforcedSessionAuthentication',
     ],

@@ -270,7 +270,7 @@ class StudyResourceTests(CommunityCase):
         self.assertEqual(self.client_for(self.other).get(f'/api/community/study/{pk}/file/').status_code, 404)
         own = self.client_for(self.member).get(f'/api/community/study/{pk}/file/')
         self.assertEqual(own.status_code, 200)
-        own.close()
+        self.assertEqual(b''.join(own.streaming_content)[:4], b'%PDF')
         self.assertTrue(Notification.objects.filter(user=self.president, title='Cours à valider').exists())
         self.assertEqual(self.client_for(self.president).post(f'/api/community/study/{pk}/review/', {'action': 'approve'}, format='json').status_code, 200)
         listed = self.client_for(self.other).get('/api/community/study/').data
@@ -483,7 +483,7 @@ class CashTests(CommunityCase):
         self.assertEqual(receipt.status_code, 404)
         receipt = manager.get(f'/api/membership/cash/{response.data["id"]}/receipt/')
         self.assertEqual(receipt.status_code, 200)
-        receipt.close()
+        self.assertTrue(b''.join(receipt.streaming_content))
 
     def test_members_cannot_write_to_the_cash_box(self):
         response = self.client_for(self.member).post('/api/membership/cash/', {'direction': 'out', 'category': 'event', 'label': 'x' * 5, 'amount': '1', 'date': '2026-01-01'})

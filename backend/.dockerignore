@@ -1,0 +1,13 @@
+# Never put secrets, data or members' files inside the image.
+.env
+.env.*
+*.sqlite3
+media/
+private_media/
+sauvegardes/
+staticfiles/
+__pycache__/
+*.pyc
+*.log
+.venv/
+venv/

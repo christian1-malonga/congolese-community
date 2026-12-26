@@ -1,0 +1,48 @@
+# The front door of the site: HTTPS (certificate asked for and renewed automatically),
+# the React pages, the photos and videos, and everything else to Django.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+
+	request_body {
+		max_size 100MB
+	}
+
+	# Django: the data, and its own administration pages.
+	@django path /api/* /admin /admin/* /static/*
+	handle @django {
+		reverse_proxy web:8000
+	}
+
+	# Photos and videos. Receipts and shared courses are not here: only Django sends them, after a check.
+	handle_path /media/* {
+		root * /media
+		# A page or script sent as a "photo" is downloaded, never run.
+		@active path *.html *.htm *.xhtml *.svg *.xml *.js
+		header @active Content-Disposition attachment
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# The React site: a page address always answers with index.html.
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/* /images/* /figures/* /fonts/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
