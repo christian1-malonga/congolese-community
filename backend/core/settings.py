@@ -281,7 +281,6 @@ REST_FRAMEWORK = {
         'anon': os.environ.get('THROTTLE_ANON', '1000/hour'),
         'user': os.environ.get('THROTTLE_USER', '3000/hour'),
         'contact': os.environ.get('THROTTLE_CONTACT', '5/hour'),
-        'payment_claim': os.environ.get('THROTTLE_PAYMENT_CLAIM', '10/hour'),
         'auth': os.environ.get('THROTTLE_AUTH', '20/hour'),
         'password_reset': os.environ.get('THROTTLE_PASSWORD_RESET', '5/hour'),
         'chatbot': os.environ.get('THROTTLE_CHATBOT', '40/hour'),

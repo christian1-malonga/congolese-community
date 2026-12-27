@@ -2,7 +2,7 @@ from django.urls import path
 
 from .views import (
     ClassifiedDetailView, ClassifiedReviewView, ClassifiedsView, EmergencyContactsView, GuideView,
-    PollsView, PollVoteView, SupportView, TestimonialsView,
+    PollsView, PollVoteView, TestimonialsView,
     AcademicCalendarView, BirthdaysView, DailyTasksView, MessagesView, StudyResourceDetailView, StudyResourceFileView, StudyResourceReviewView,
     StudyResourcesView, SuggestionsView, TestimonialDetailView, TestimonialReviewView,
 )
@@ -10,7 +10,6 @@ from .views import (
 urlpatterns = [
     path('guide/', GuideView.as_view(), name='community-guide'),
     path('emergency/', EmergencyContactsView.as_view(), name='community-emergency'),
-    path('support/', SupportView.as_view(), name='community-support'),
     path('testimonials/', TestimonialsView.as_view(), name='community-testimonials'),
     path('testimonials/<int:pk>/', TestimonialDetailView.as_view(), name='community-testimonial'),
     path('testimonials/<int:pk>/review/', TestimonialReviewView.as_view(), name='community-testimonial-review'),

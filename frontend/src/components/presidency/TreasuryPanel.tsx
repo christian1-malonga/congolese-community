@@ -16,9 +16,9 @@ export const TreasuryPanel = ({ refreshKey = 0 }: { refreshKey?: number }) => {
   if (!treasury) return null;
   const highest = Math.max(1, ...treasury.months.map((item) => Number(item.amount)));
   const tiles = [
-    { label: 'En caisse (cotisations reçues)', value: treasury.total_collected, icon: PiggyBank, tone: 'green' as const },
-    { label: 'Reçu ce mois-ci', value: treasury.collected_this_month, icon: CalendarCheck, tone: 'blue' as const },
-    { label: `Reçu en ${new Date().getFullYear()}`, value: treasury.collected_this_year, icon: TrendingUp, tone: 'blue' as const },
+    { label: 'En caisse aujourd’hui', value: treasury.balance, icon: PiggyBank, tone: 'green' as const },
+    { label: 'Cotisations de ce mois-ci', value: treasury.collected_this_month, icon: CalendarCheck, tone: 'blue' as const },
+    { label: `Cotisations de ${new Date().getFullYear()}`, value: treasury.collected_this_year, icon: TrendingUp, tone: 'blue' as const },
     { label: 'Reste à encaisser', value: treasury.outstanding, icon: HandCoins, tone: 'red' as const },
   ];
 
@@ -38,9 +38,12 @@ export const TreasuryPanel = ({ refreshKey = 0 }: { refreshKey?: number }) => {
           </div>
         ))}
       </div>
+      <p className="border-t border-border px-5 py-3 text-sm text-muted-foreground md:px-6">
+        En caisse : {Number(treasury.opening) > 0 && <>{formatAmount(treasury.opening)} {treasury.currency} d’avant le site + </>}{formatAmount(treasury.total_collected)} {treasury.currency} de cotisations, plus les autres recettes, moins les dépenses.
+      </p>
       <div className="grid gap-6 border-t border-border p-5 md:p-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Reçu par mois</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Cotisations reçues par mois</h3>
           <div className="mt-4 flex h-36 items-end gap-1.5" role="img" aria-label="Montants reçus pendant les douze derniers mois">
             {treasury.months.map((item) => (
               <div key={item.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">

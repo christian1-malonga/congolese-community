@@ -653,10 +653,20 @@
       "Je cherche les bons mots…"
     ],
     "suggestions": [
-      "Comment me recenser ?",
-      "Suivre mon passeport",
-      "Payer mes cotisations",
-      "Voir les événements"
+      "Je viens d’arriver, je commence par quoi ?",
+      "Mon passeport expire bientôt, que faire ?",
+      "Explique-moi le permis de séjour simplement",
+      "C’est quoi le prochain événement ?",
+      "Où trouver de la cuisine congolaise ?",
+      "À quelle heure passe la navette ?",
+      "Comment marche la cotisation ?",
+      "Qui peut m’aider dans le comité ?"
+    ],
+    "suggestions_life": [
+      "Aide-moi à écrire un mail à mon professeur",
+      "Je stresse pour mes examens",
+      "Corrige mon texte",
+      "Fais-moi un plan de révision"
     ],
     "notice": "Nika est une IA créée par Christian Malonga. N’écrivez et ne joignez jamais un mot de passe ou un passeport.",
     "notice_close": "Fermer cette notice",

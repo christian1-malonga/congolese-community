@@ -42,6 +42,10 @@ export const FinancialReportPanel = () => {
         <StatCard label="Dont cotisations" value={money(report.dues)} icon={Wallet} tone="yellow" onClick={noop} />
       </div>
 
+      {Number(report.opening) > 0 && (
+        <p className="rounded-xl bg-card p-4 text-sm shadow-[var(--shadow-card)] md:px-6">Le solde contient <strong>{money(report.opening)}</strong> de cotisations reçues avant la mise en ligne du site.</p>
+      )}
+
       {report.balances.some((item) => item.currency !== 'TRY') && (
         <Panel className="p-5 md:p-6">
           <p className="text-sm font-semibold">Ce que la caisse contient, monnaie par monnaie</p>

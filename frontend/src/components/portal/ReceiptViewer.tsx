@@ -10,7 +10,7 @@ const WORD_FILES: Record<string, string> = {
 };
 
 /** Shows a private document (receipt, passport): it is downloaded with the session, never through a public link. */
-export const ReceiptViewer = ({ receiptUrl, description, title = 'Reçu de virement', label = 'Voir le reçu' }: { receiptUrl: string; description: string; title?: string; label?: string }) => {
+export const ReceiptViewer = ({ receiptUrl, description, title = 'Reçu', label = 'Voir le reçu' }: { receiptUrl: string; description: string; title?: string; label?: string }) => {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [type, setType] = useState('');

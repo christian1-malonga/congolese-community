@@ -6,7 +6,8 @@ what a visitor can already see is used. Census records, accounts, payments,
 messages and event registrations are never read here.
 
 The whole site is too long for one request, so a short summary is always sent,
-with the passages that match the question.
+with the few passages that match the question. A passage about something else does
+harm: it leads the answer astray.
 """
 import datetime
 import json
@@ -14,6 +15,7 @@ import logging
 import math
 import re
 import unicodedata
+from collections import Counter
 from functools import lru_cache
 from html import unescape
 
@@ -32,9 +34,10 @@ logger = logging.getLogger(__name__)
 FRONTEND = settings.BASE_DIR.parent / 'frontend' / 'src'
 CHUNK_LENGTH = 1500
 MAX_PASSAGE = 3200  # One long text must not leave out the others.
+MAX_PASSAGES = 7
 STOP_WORDS = set(
     'les des une que qui quoi est sont dans pour par sur avec aux ces cette mon mes ton tes son ses nos vos votre notre '
-    'comment quel quelle quels quelles puis peux peut faire fait être avoir avez elle ils elles nous vous pas plus tout '
+    'neu near east comment quel quelle quels quelles puis peux peut faire fait être avoir avez elle ils elles nous vous pas plus tout '
     'tous toute toutes moi toi suis ont était mais donc aussi bien merci bonjour bonsoir salut nika veux savoir dire parle '
     'the and are was were what which who how when where does did can you your our his her its this that these those with '
     'from for about have has had there their them they all any not please tell want know give show hello thanks will would'.split()
@@ -51,7 +54,9 @@ _STOP = {_plain(word) for word in STOP_WORDS}
 
 def _words(text):
     """The useful words of a text, cut short so that plurals and feminines match."""
-    return {word[:6] for word in re.findall(r'\w+', _plain(text)) if len(word) > 2 and word not in _STOP}
+    text = _plain(text)
+    articles = {f'article{number}' for number in re.findall(r'\barticles?\s+(\d+)', text)}  # « article 45 » is one word.
+    return articles | {word[:6] for word in re.findall(r'\w+', text) if len(word) > 2 and word not in _STOP}
 
 
 def _clean(text):
@@ -60,10 +65,14 @@ def _clean(text):
 
 
 class Section:
-    """A passage of the site. `keywords` are the words, French and English, people use to ask for it."""
+    """A passage of the site. `keywords` are the words, French and English, people use to ask for it.
 
-    def __init__(self, title, path, text, keywords=''):
-        self.title, self.path, self.text = title, path, text.strip()
+    `complete` marks a passage that names all the items of a page: it is given when several of them are found.
+    `weight` puts a passage before others that are as close, such as an official procedure before an old news.
+    """
+
+    def __init__(self, title, path, text, keywords='', complete=False, weight=1):
+        self.title, self.path, self.text, self.complete, self.weight = title, path, text.strip(), complete, weight
         self.strong = _words(f'{title} {keywords}')
         self.words = self.strong | _words(text)
 
@@ -77,11 +86,14 @@ def _join(*parts):
 
 # ── Published by the president ────────────────────────────────────────────────
 
+COMMITTEE_KEYWORDS = 'comité committee bureau membre member président president vice trésorier treasurer secrétaire secretary ministre minister mandat mandate équipe team'
+
+
 def _committees(today):
-    """Every committee, the latest first, with the members and their functions."""
-    committees = []
-    mandates = sorted(Mandate.objects.all(), key=lambda item: (item.start_date.year if item.start_date else 0, item.academic_year), reverse=True)
+    """The latest committee, and the former ones, each with its members and their functions."""
     members = list(Member.objects.filter(is_active=True))
+    mandates = sorted(Mandate.objects.all(), key=lambda item: (item.start_date.year if item.start_date else 0, item.academic_year), reverse=True)
+    texts = []
     for mandate in mandates:
         if mandate.is_in_current_period:
             state = 'in office now'
@@ -92,14 +104,21 @@ def _committees(today):
         period = f', from {mandate.start_date or "?"} to {mandate.end_date or "?"}' if mandate.start_date or mandate.end_date else ''
         people = '; '.join(f'{member.role}: {member.name}' for member in members if member.mandate_id == mandate.pk)
         president = f'\nPresident: {mandate.president_name}' if mandate.president_name else ''
-        committees.append(f'{mandate.title}, mandate {mandate.academic_year}{period} ({state}).{president}\nMembers: {people or "none listed"}')
+        text = f'{mandate.title}, mandate {mandate.academic_year}{period} ({state}).{president}\nMembers: {people or "none listed"}'
+        texts.append((mandate, text))
+    present = [text for mandate, text in texts if mandate.is_in_current_period]
+    former = [(mandate, text) for mandate, text in texts if not mandate.is_in_current_period]
+    if not present and former:
+        present = ['No mandate covers today. The committee below is the latest one known: for questions about the president or the current committee, '
+                   'name its people first, then add that its mandate ended on the date given and that no newer committee is published. Do not say that there is no president.',
+                   former.pop(0)[1]]
     others = [f'{member.role}: {member.name} ({member.academic_year})' for member in members if member.mandate_id is None]
     if others:
-        committees.append('Members without a mandate: ' + '; '.join(others))
-    if mandates and not any(mandate.is_in_current_period for mandate in mandates):
-        committees.insert(0, 'No mandate covers today. The first committee below is the latest one known: for questions about the president or the current committee, '
-            'name its people first, then add that its mandate ended on the date given and that no newer committee is published. Do not say that there is no president.')
-    return '\n\n'.join(committees) or 'No committee is published.'
+        present.append('Members without a mandate: ' + '; '.join(others))
+    return '\n'.join(present) or 'No committee is published.', [
+        Section(f'Former committee {mandate.academic_year}: {mandate.title}', '/committee', text, f'{COMMITTEE_KEYWORDS} ancien passé former avant précédent')
+        for mandate, text in former
+    ]
 
 
 def _event_line(event, today):
@@ -107,8 +126,28 @@ def _event_line(event, today):
     return _join(f'{event.title} ({state})', event.date, event.time, event.location)
 
 
+def _lists():
+    """What exists of each kind, for questions such as « which businesses are there? »."""
+    kinds = (
+        ('All the businesses of the community', '/marketplace', [brand.name for brand in Brand.objects.order_by('name')[:40]], BUSINESS_KEYWORDS),
+        ('All the photo albums', '/gallery', [album.title for album in GalleryHighlight.objects.filter(is_active=True)[:40]], 'galerie gallery album photo image vidéo souvenir'),
+        ('All the documents', '/documents', [document.title for document in Document.objects.all()[:40]], 'document fichier file télécharger download officiel'),
+        ('All the partners', '/partners', [partner.name for partner in Partner.objects.filter(is_active=True)[:40]], 'partenaire partner sponsor'),
+        ('All the graduates', '/alumni', [person.name for person in Alumni.objects.filter(is_active=True)[:60]], 'alumni ancien diplômé graduate promotion former'),
+        ('All the news', '/news', [f'{article.title} ({article.date})' for article in NewsArticle.objects.filter(is_active=True)[:15]], 'actualité news nouvelle article dernière récent latest'),
+        ('All the events, the latest first', '/events', [f'{event.title} ({event.date})' for event in Event.objects.filter(is_active=True).order_by('-date')[:25]], 'événement event activité activity sortie fête soirée passé past'),
+    )
+    return [Section(title, path, '; '.join(names), keywords, complete=True) for title, path, names, keywords in kinds if names]
+
+
+BUSINESS_KEYWORDS = (
+    'business commerce commerçant vendeur entreprise marque boutique magasin marketplace produit acheter vendre prix shop buy price product '
+    'coiffure beauté cuisine repas nourriture vêtement pagne photographe service'
+)
+
+
 def _published_sections(today, member):
-    sections = [
+    sections = _lists() + [
         Section(
             f'Committee member: {person.name}', '/committee', _join(person.role, person.mandate and person.mandate.academic_year, person.bio, person.full_story),
             'biographie bio profil',
@@ -122,26 +161,26 @@ def _published_sections(today, member):
     for article in NewsArticle.objects.filter(is_active=True):
         sections.append(Section(f'News: {article.title}', f'/news/{article.pk}', _join(article.date, article.excerpt, article.content), 'actualité news nouvelle article'))
     for service in Service.objects.filter(is_active=True).prefetch_related('steps'):
-        sections.append(Section(f'Guide: {service.title}', '/services', _service_text(service), SERVICE_KEYWORDS.get(service.icon, 'service guide procédure démarche')))
+        sections.append(Section(f'Guide: {service.title}', '/services', _service_text(service), SERVICE_KEYWORDS.get(service.icon, 'service guide procédure démarche'), weight=1.5))
     for line in ShuttleLine.objects.filter(is_active=True):
         sections.append(Section(f'NEU shuttle: {line.name}', '/services', _shuttle_text(line), f'{SHUTTLE_KEYWORDS} {line.area}'))
     sections += _faculty_sections()
     sections += _about_sections()
     for question in FAQ.objects.filter(is_active=True):
-        sections.append(Section(f'FAQ: {question.question}', '/faq', _clean(question.answer), 'faq question'))
+        sections.append(Section(f'FAQ: {question.question}', '/faq', _clean(question.answer), 'faq question', weight=1.3))
     for brand in Brand.objects.prefetch_related('articles'):
         products = '; '.join(_join(item.name, item.price, item.short_description) for item in brand.articles.all())
         sections.append(Section(
             f'Business: {brand.name}', f'/marketplace/{brand.pk}',
             _join(brand.short_tagline, f'Owner: {brand.owner_name} ({brand.owner_position})', f'WhatsApp: {brand.whatsapp_number}', f'Products: {products}', brand.full_description),
-            'business commerce commerçant vendeur entreprise marque boutique magasin marketplace produit acheter vendre prix shop buy price product',
+            'business commerce entreprise marque boutique acheter vendre prix shop buy',
         ))
     for album in GalleryHighlight.objects.filter(is_active=True).prefetch_related('images'):
         sections.append(Section(f'Photo album: {album.title}', f'/gallery/{album.pk}', _join(album.event_date, f'{album.images.count()} photos and videos', album.description), 'galerie gallery album photo image'))
     for partner in Partner.objects.filter(is_active=True):
         sections.append(Section(f'Partner: {partner.name}', '/partners', _join(partner.partner_type, partner.description, partner.website), 'partenaire partner sponsor'))
     for step in GuideStep.objects.filter(is_active=True):
-        sections.append(Section(f'Newcomer guide: {step.title}', '/guide', _join(step.get_phase_display(), step.description), 'nouvel arrivant nouveau arrivée newcomer guide étape démarche installation'))
+        sections.append(Section(f'Newcomer guide: {step.title}', '/guide', _join(step.get_phase_display(), step.description), 'nouvel arrivant nouveau arrivée arriver newcomer guide étape démarche installation perdu seul commencer'))
     contacts = EmergencyContact.objects.filter(is_active=True)
     if contacts:
         sections.append(Section('Emergency numbers', '/urgences', '; '.join(_join(c.name, c.phone, c.note) for c in contacts), 'urgence emergency police ambulance pompiers hôpital numéro téléphone secours'))
@@ -152,9 +191,16 @@ def _published_sections(today, member):
         sections.append(Section(f'University calendar: {date.title}', '/calendrier', _join(date.get_kind_display(), period, date.note), 'calendrier calendar examen exam vacances holiday inscription registration date limite deadline semestre rentrée'))
     sections.append(Section('Course bank (members)', '/portal#cours', 'Approved members share courses, summaries and old exams by faculty and subject in their portal, tab « Cours et examens ». The bureau checks each file before it is shown.', 'cours course examen exam ancien sujet résumé fiche notes partager banque'))
     sections.append(Section('Suggestion box (members)', '/portal#idees', 'Approved members can write an anonymous idea, complaint or question to the bureau from their portal, tab « Boîte à idées ». No name is kept.', 'boîte à idées suggestion idée plainte anonyme proposition'))
-    sections.append(Section('Support NEUCA (donations)', '/soutenir', 'Alumni, families and friends can donate to NEUCA by bank transfer; the account is shown on the page.', 'don donation soutenir aider support virement'))
+    sections.append(Section(
+        'Paying the dues', '/portal#cotisations',
+        'Dues are paid to the bureau, by hand, never on the site. The bureau records each payment and the member sees the months paid in the portal, tab « Mes cotisations ». '
+        'The president chooses the first month each member owes when he approves the account; the months before are never asked. '
+        'After three unpaid months in a row, the site sends the member a reminder each week. The duties and the possible sanctions are in the statutes.',
+        'cotisation payer paiement impayé retard rappel dette arriéré mois combien dues pay payment late debt',
+    ))
+    sections.append(Section('Support NEUCA (donations)', '/soutenir', 'Alumni, families and friends who want to give money, equipment or an internship write to the bureau from the Contact page: it explains how to hand over the gift. Nothing is paid on the site.', 'don donation donner soutenir aider support argent'))
     for person in Alumni.objects.filter(is_active=True):
-        sections.append(Section(f'NEUCA graduate: {person.name}', '/alumni', _join(person.role, f"graduated in {person.graduation_date:%B %Y}" if person.graduation_date else person.academic_year, person.bio), 'alumni ancien diplômé graduate promotion former'))
+        sections.append(Section(f'Graduate: {person.name}', '/alumni', _join(person.role, f"graduated in {person.graduation_date:%B %Y}" if person.graduation_date else person.academic_year, person.bio), 'alumni ancien diplômé graduate promotion former'))
     for document in Document.objects.all():
         sections += _document_sections(document)
 
@@ -295,7 +341,7 @@ def _faculty_sections():
     faculties = list(Faculty.objects.filter(is_active=True).prefetch_related('departments'))
     if not faculties:
         return []
-    sections = [Section('Faculties of Near East University', '/faculties', '; '.join(faculty.name for faculty in faculties), FACULTY_KEYWORDS)]
+    sections = [Section('Faculties of Near East University', '/faculties', '; '.join(faculty.name for faculty in faculties), FACULTY_KEYWORDS, complete=True)]
     for faculty in faculties:
         departments = [item for item in faculty.departments.all() if item.is_active]
         students = counts.get(faculty_key(faculty.name), 0)
@@ -339,49 +385,63 @@ def _pages():
 
 # ── Answering a question ──────────────────────────────────────────────────────
 
-def _summary(today, contact):
-    events = sorted(Event.objects.filter(is_active=True), key=lambda event: abs((event.date - today).days))[:6]
-    news = NewsArticle.objects.filter(is_active=True)[:4]
+def _summary(today, contact, committee):
+    events = Event.objects.filter(is_active=True)
+    shown = [*events.filter(date__gte=today).order_by('date')[:4], *events.filter(date__lt=today).order_by('-date')[:2]]
+    news = NewsArticle.objects.filter(is_active=True)[:3]
     return '\n\n'.join([
         f'Today is {today:%A %d %B %Y}.',
         f'## Contact of the community (page /contact)\n{contact}',
-        f'## Committees (page /committee)\n{_committees(today)}',
-        '## Events (page /events)\n' + ('\n'.join(f'{_event_line(event, today)} | /events/{event.pk}' for event in events) or 'No event is published.'),
-        '## Also published\n' + '\n'.join(f"{label}: {', '.join(names) or 'none'}" for label, names in (
-            ('Businesses (/marketplace)', [brand.name for brand in Brand.objects.order_by('name')[:15]]),
-            ('Photo albums (/gallery)', [album.title for album in GalleryHighlight.objects.filter(is_active=True)[:15]]),
-            ('Documents (/documents)', [document.title for document in Document.objects.all()[:15]]),
-            ('Partners (/partners)', [partner.name for partner in Partner.objects.filter(is_active=True)[:15]]),
-            ('Alumni (/alumni)', [person.name for person in Alumni.objects.filter(is_active=True)[:15]]),
-        )),
-        '## News (page /news)\n' + ('\n'.join(f'{_join(article.title, article.date)} | /news/{article.pk}' for article in news) or 'No news is published.'),
+        f'## Committee (page /committee)\n{committee}',
+        '## Events (page /events)\n' + ('\n'.join(f'{_event_line(event, today)} | /events/{event.pk}' for event in shown) or 'No event is published.')
+        + ('' if any(event.date >= today for event in shown) else '\nNo upcoming event is published for now.'),
+        '## Latest news (page /news)\n' + ('\n'.join(f'{_join(article.title, article.date)} | /news/{article.pk}' for article in news) or 'No news is published.'),
     ])
 
 
-def site_knowledge(question, previous='', member=False, limit=7000):
-    """The summary of the site, then the passages closest to the question.
-
-    `previous` is the question before this one, so that « and on Sunday? » is understood.
-    """
-    today = timezone.localdate()
-    contact, pages = _pages()
-    sections = [*_published_sections(today, member), *pages]
-    asked, before = _words(question), _words(previous)
-    weights = {word: math.log(1 + len(sections) / sum(word in section.words for section in sections)) for word in asked | before if any(word in section.words for section in sections)}
+def _best_passages(sections, words, limit):
+    """The passages that carry the rarest words asked, the closest first. `words` gives the weight of each word."""
+    weights = {}
+    for word, weight in words.items():
+        found = sum(word in section.words for section in sections)
+        if found:
+            weights[word] = weight * math.log(1 + len(sections) / found)
+    average = sum(len(section.words) for section in sections) / max(len(sections), 1)
 
     def score(section):
-        return sum(
-            weight * (1 if word in asked else 0.4) * (3 if word in section.strong else 1)
-            for word, weight in weights.items() if word in section.words
-        )
+        strong = 1 if section.complete else 3  # The keywords of a list are broad: an item that matches goes first.
+        points = sum(weight * (strong if word in section.strong else 1) for word, weight in weights.items() if word in section.words)
+        return section.weight * points / (0.75 + 0.25 * len(section.words) / average)  # A long text contains every word: that proves little.
 
-    ranked = sorted(((score(section), section) for section in sections), key=lambda item: item[0], reverse=True)
-    best = ranked[0][0] if ranked else 0
+    ranked = sorted(((score(section), index) for index, section in enumerate(sections)), key=lambda item: (-item[0], item[1]))
+    chosen = [sections[index] for points, index in ranked[:MAX_PASSAGES] if points and points >= ranked[0][0] * 0.4]
+    # Several items of the same page: the question is about all of them, so their complete list comes just before.
+    page_of = {id(section): section.path.split('#')[0].rsplit('/', 1)[0] or section.path for section in chosen}
+    several = {page for page, count in Counter(page_of.values()).items() if count >= 3}
+    lists = {section.path: section for section in sections if section.complete and section.path in several}
+    ordered = [item for section in chosen for item in (lists.get(page_of[id(section)]), section) if item]
     passages, length = [], 0
-    for points, section in ranked:
-        if not points or points < best * 0.35 or length >= limit:
+    for section in dict.fromkeys(ordered):
+        if length >= limit:
             break
         passage = str(section)[:min(MAX_PASSAGE, limit - length)]
         passages.append(passage)
         length += len(passage)
-    return '\n\n'.join([_summary(today, contact), *passages])
+    return passages
+
+
+def site_knowledge(question, previous='', search=None, member=False, limit=4500):
+    """The summary of the site, then the passages closest to the question.
+
+    `search` holds the words chosen after reading the conversation: an empty text means that the site cannot help.
+    Without it (None), the words of the question are used, with those of the question before (`previous`),
+    so that « and on Sunday? » is understood.
+    """
+    today = timezone.localdate()
+    contact, pages = _pages()
+    committee, former = _committees(today)
+    words = dict.fromkeys(_words(previous), 0.4) if search is None else {}
+    words.update(dict.fromkeys(_words(question), 1 if search is None else 0.5))
+    words.update(dict.fromkeys(_words(search or ''), 1))
+    passages = [] if search == '' else _best_passages([*former, *_published_sections(today, member), *pages], words, limit)
+    return '\n\n'.join([_summary(today, contact, committee), *passages])

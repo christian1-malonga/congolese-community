@@ -29,18 +29,9 @@ export interface Testimonial {
   photo: string | null;
 }
 
-export interface SupportAccount {
-  configured: boolean;
-  account_holder?: string;
-  bank_name?: string;
-  iban?: string;
-  iban_display?: string;
-}
-
 export const fetchGuide = async () => (await api.get<GuideStep[]>('/api/community/guide/')).data;
 export const fetchEmergencyContacts = async () => (await api.get<EmergencyContact[]>('/api/community/emergency/')).data;
 export const fetchTestimonials = async () => (await api.get<Testimonial[]>('/api/community/testimonials/')).data;
-export const fetchSupportAccount = async () => (await api.get<SupportAccount>('/api/community/support/')).data;
 
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';
 
@@ -179,6 +170,7 @@ export interface FinancialReport {
   other_income: string;
   expenses: string;
   balance: string;
+  opening: string;
   balances: { currency: string; symbol: string; amount: string }[];
   months: { month: string; label: string; dues: string; other_income: string; expenses: string }[];
   expenses_by_category: { category: string; amount: string }[];
@@ -213,6 +205,17 @@ export const createCashEntry = async (data: { direction: CashDirection; category
 export const deleteCashEntry = async (id: number) => {
   await api.delete(`/api/membership/cash/${id}/`);
 };
+
+/** The money collected before the site, currency by currency, without any name. */
+export interface OpeningFund {
+  amounts: { currency: string; symbol: string; amount: string; amount_try: string }[];
+  date: string | null;
+  note: string;
+  recorded_by: string;
+}
+
+export const fetchOpeningFund = async () => (await api.get<OpeningFund>('/api/membership/cash/opening/')).data;
+export const saveOpeningFund = async (data: { amounts: Record<string, string>; date: string; note: string }) => (await api.put<OpeningFund>('/api/membership/cash/opening/', data)).data;
 
 // ── Presidency tools ───────────────────────────────────────────────────────
 

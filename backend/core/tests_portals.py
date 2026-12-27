@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 from io import BytesIO
 from tempfile import TemporaryDirectory
 
@@ -12,7 +13,7 @@ from rest_framework.test import APIClient
 
 from census.models import CensusData
 from content.models import Alumni, Mandate, Member
-from core.models import BankDetails, MembershipPayment, Notification, PaymentClaim, UserProfile
+from core.models import CashEntry, ExchangeRate, MembershipPayment, Notification, UserProfile
 from marketplace.models import Brand
 
 
@@ -125,10 +126,29 @@ class DuesTests(ManagedCase):
     def test_overview_lists_approved_accounts(self):
         self.assertEqual({row['email'] for row in self.client.get(self.url, {'overview': 1}).data}, {'president@example.com', 'member@example.com'})
 
+    def _approve(self, **data):
+        UserProfile.objects.filter(user=self.member).update(approval_status='pending', dues_start_date=None)
+        return self.client.post(f'/api/admin/approve-account/{self.member.id}/', {'action': 'approve', **data}, format='json')
+
     def test_approval_starts_dues_this_month(self):
-        UserProfile.objects.filter(user=self.member).update(approval_status='pending')
-        self.client.post(f'/api/admin/approve-account/{self.member.id}/', {'action': 'approve'}, format='json')
+        self._approve()
         self.assertEqual(UserProfile.objects.get(user=self.member).dues_start_date, month())
+
+    def test_president_chooses_the_first_month_when_approving(self):
+        self.assertEqual(self._approve(dues_start=f'{month(-2):%Y-%m}').status_code, 200)
+        own = self._own()
+        self.assertEqual((own['dues_start'], own['debt_amount']), (month(-2), 400))
+        self.assertIn(f'{month(-2):%m/%Y}', Notification.objects.get(user=self.member, title='Compte approuvé').body)
+
+    def test_a_wrong_first_month_leaves_the_account_waiting(self):
+        for wrong in ('bad', '1990-01', 12):
+            self.assertEqual(self._approve(dues_start=wrong).status_code, 400)
+            self.assertEqual(UserProfile.objects.get(user=self.member).approval_status, 'pending')
+
+    def test_a_refusal_needs_no_month(self):
+        response = self._approve(action='reject', dues_start='bad')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(UserProfile.objects.get(user=self.member).approval_status, 'rejected')
 
 
 class MandateTests(ManagedCase):
@@ -389,101 +409,66 @@ class PasswordResetTests(TestCase):
         self.assertEqual(len(mail.outbox), 0)
 
 
-class BankTransferTests(ManagedCase):
-    """Dues paid by bank transfer: the member sends the receipt, the bureau confirms or refuses."""
-    IBAN = 'TR33 0006 1005 1978 6457 8413 26'
+class OpeningFundTests(ManagedCase):
+    """The money collected before the site, when nobody wrote down who had paid."""
+    url = '/api/membership/cash/opening/'
 
     def setUp(self):
         super().setUp()
-        self.private = TemporaryDirectory()
-        self.addCleanup(self.private.cleanup)
-        override = override_settings(PRIVATE_MEDIA_ROOT=self.private.name)
-        override.enable()
-        self.addCleanup(override.disable)
-        self.member_client = APIClient()
-        self.member_client.force_authenticate(self.member)
+        ExchangeRate.objects.create(currency='USD', rate=50)
+        record = CensusData.objects.create(first_name='Test', last_name='Membre', date_of_birth=datetime.date(2000, 1, 1), email=self.member.email)
+        UserProfile.objects.filter(user=self.member).update(census_record=record)
+        self.member = User.objects.get(pk=self.member.pk)
 
-    def _receipt(self, name='recu.png', content=None):
-        if content is None:
-            buffer = BytesIO()
-            Image.new('RGB', (20, 20), 'white').save(buffer, 'PNG')
-            content = buffer.getvalue()
-        return SimpleUploadedFile(name, content)
+    def _save(self, **amounts):
+        return self.client.put(self.url, {'amounts': amounts, 'date': month(-1).isoformat()}, format='json')
 
-    def _set_bank(self, client=None, iban=None):
-        return (client or self.client).put('/api/membership/bank/', {'iban': iban or self.IBAN, 'account_holder': 'NEUCA', 'bank_name': 'Banque'}, format='json')
+    def _report(self, **params):
+        client = APIClient()
+        client.force_authenticate(self.member)
+        return client.get('/api/membership/report/', params).data
 
-    def _claim(self, months, receipt=None):
-        return self.member_client.post('/api/membership/claims/', {'months': [m.isoformat() for m in months], 'receipt': receipt or self._receipt()}, format='multipart')
-
-    def test_only_managers_set_a_valid_iban(self):
-        self.assertEqual(self._set_bank(self.member_client).status_code, 403)
-        self.assertEqual(self._set_bank(iban='TR33 0006 1005 1978 6457 8413 27').status_code, 400)
-        response = self._set_bank()
+    def test_it_counts_in_the_cash_box_only(self):
+        response = self._save(TRY='5 000', USD='20,50', EUR='')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data['iban'], 'TR330006100519786457841326')
-        self.assertEqual(self.member_client.get('/api/membership/bank/').data['iban_display'], 'TR33 0006 1005 1978 6457 8413 26')
+        self.assertEqual([(row['currency'], row['amount']) for row in response.data['amounts']], [('TRY', 5000), ('USD', Decimal('20.50'))])
+        MembershipPayment.objects.create(user=self.member, amount=200, payment_month=month())
+        CashEntry.objects.create(direction='out', label='Salle', amount=100, date=timezone.localdate())
 
-    def test_no_claim_before_the_iban_is_set(self):
-        self.assertEqual(self._claim([month(0)]).status_code, 400)
+        treasury = self.client.get('/api/membership/treasury/').data
+        self.assertEqual((treasury['opening'], treasury['balance'], treasury['total_collected']), (6025, 6125, 200))
+        report = self._report()
+        self.assertEqual((report['opening'], report['balance'], report['dues'], report['other_income']), (6025, 6125, 200, 0))
+        self.assertEqual({row['currency']: row['amount'] for row in report['balances']}, {'TRY': 5100, 'USD': Decimal('20.50')})
+        # No movement of the year, no name, and nobody's own account changes.
+        self.assertEqual([row['label'] for row in report['entries']], ['Salle'])
+        self.assertEqual([row['label'] for row in self.client.get('/api/membership/cash/').data], ['Salle'])
+        self.assertNotIn('Cotisations reçues avant', str(report))
 
-    def test_member_claims_then_president_confirms(self):
-        self._set_bank()
-        self.client.patch('/api/membership/payments/', {'user_id': self.member.id, 'dues_start': month(-2).isoformat()}, format='json')
-        payable = [item['month'] for item in self.member_client.get('/api/membership/claims/').data['payable_months']]
-        self.assertIn(month(-2).isoformat(), payable)
-        self.assertIn(month(1).isoformat(), payable)
+    def test_it_can_be_corrected_or_removed(self):
+        self._save(USD='20')
+        ExchangeRate.objects.update(rate=60)
+        self.assertEqual(self._save(USD='20', TRY='100').data['amounts'][1]['amount_try'], 1000)  # the rate of the first day is kept
+        self.assertEqual(self._save(USD='30').data['amounts'], [{'currency': 'USD', 'symbol': '$', 'amount': 30, 'amount_try': 1800}])
+        self.assertEqual(self._save().data['amounts'], [])
+        self.assertFalse(CashEntry.objects.exists())
 
-        response = self._claim([month(-2), month(-1)])
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data['amount'], 400)
-        self.assertTrue(Notification.objects.filter(user=self.president, title='Paiement à confirmer').exists())
-        # The same months cannot be sent twice while the first claim waits.
-        self.assertEqual(self._claim([month(-1)]).status_code, 400)
+    def test_a_mistake_changes_nothing(self):
+        self._save(TRY='5000')
+        for data in ({'amounts': {'TRY': '-4'}}, {'amounts': {'TRY': 'beaucoup'}}, {'amounts': {'GBP': '5'}}, {'amounts': '5'}, {'amounts': {'TRY': '1'}, 'date': month(2).isoformat()}):
+            self.assertEqual(self.client.put(self.url, data, format='json').status_code, 400, data)
+        self.assertEqual(CashEntry.objects.get().amount, 5000)
 
-        claim_id = response.data['id']
-        self.assertEqual(self.member_client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'confirm'}, format='json').status_code, 403)
-        self.assertEqual([c['id'] for c in self.client.get('/api/membership/claims/', {'all': 1, 'status': 'pending'}).data], [claim_id])
-        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'confirm'}, format='json').status_code, 200)
-        self.assertEqual(self.member_client.get('/api/membership/payments/').data['debt_amount'], 0)
-        self.assertEqual(MembershipPayment.objects.filter(user=self.member).count(), 2)
-        self.assertTrue(Notification.objects.filter(user=self.member, title='Paiement confirmé').exists())
-        # A claim is reviewed once only.
-        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'confirm'}, format='json').status_code, 409)
-        self.assertEqual(MembershipPayment.objects.get(user=self.member, payment_month=month(-1)).amount, 200)
+    def test_only_the_bureau_sets_it(self):
+        self.client.force_authenticate(self.member)
+        self.assertEqual(self._save(TRY='1').status_code, 403)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.force_authenticate(self.president)
+        wrong = {'direction': 'in', 'category': 'opening', 'label': 'Départ', 'amount': '5', 'date': month().isoformat()}
+        self.assertEqual(self.client.post('/api/membership/cash/', wrong, format='json').status_code, 400)
 
-    def test_refusal_needs_a_reason_and_frees_the_months(self):
-        self._set_bank()
-        claim_id = self._claim([month(0)]).data['id']
-        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'reject'}, format='json').status_code, 400)
-        self.assertEqual(self.client.post(f'/api/membership/claims/{claim_id}/review/', {'action': 'reject', 'reason': 'Montant incomplet'}, format='json').status_code, 200)
-        self.assertFalse(MembershipPayment.objects.filter(user=self.member).exists())
-        self.assertEqual(PaymentClaim.objects.get(id=claim_id).reason, 'Montant incomplet')
-        self.assertEqual(self._claim([month(0)]).status_code, 201)
 
-    def test_receipt_must_be_a_real_image_or_pdf(self):
-        self._set_bank()
-        self.assertEqual(self._claim([month(0)], self._receipt('recu.png', b'not an image')).status_code, 400)
-        self.assertEqual(self._claim([month(0)], self._receipt('recu.html', b'<script></script>')).status_code, 400)
-        self.assertEqual(self._claim([month(0)], self._receipt('recu.pdf', b'%PDF-1.4 test')).status_code, 201)
-
-    def test_receipt_is_private(self):
-        self._set_bank()
-        claim = self._claim([month(0)]).data
-        self.assertFalse(claim['receipt_url'].startswith('/media/'))
-        stored = PaymentClaim.objects.get(id=claim['id']).receipt.path
-        self.assertTrue(stored.startswith(self.private.name))
-        for client in (self.member_client, self.client):
-            response = client.get(claim['receipt_url'])
-            self.assertEqual(response.status_code, 200)
-            self.assertEqual(response['Cache-Control'], 'private, no-store')
-            self.assertTrue(b''.join(response.streaming_content))  # read to the end: this closes the file
-        other = APIClient()
-        other.force_authenticate(self._account('user'))
-        self.assertEqual(other.get(claim['receipt_url']).status_code, 404)
-        self.assertEqual(APIClient().get(claim['receipt_url']).status_code, 401)
-
-    def test_member_cannot_claim_unlisted_months(self):
-        self._set_bank()
-        self.assertEqual(self._claim([month(-30)]).status_code, 400)
-        self.assertEqual(self._claim([month(6)]).status_code, 400)
+class NoOnlinePaymentTests(ManagedCase):
+    def test_the_transfer_pages_are_gone(self):
+        for path in ('/api/membership/bank/', '/api/membership/claims/', '/api/community/support/'):
+            self.assertEqual(self.client.get(path).status_code, 404, path)

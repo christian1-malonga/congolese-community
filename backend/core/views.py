@@ -54,6 +54,11 @@ def is_community_manager(user):
     return user.is_superuser or get_profile(user).role in {'president', 'admin'}
 
 
+def community_managers():
+    """The active accounts of the bureau: the president and the administrators."""
+    return User.objects.filter(is_active=True).filter(Q(is_superuser=True) | Q(profile__role__in=['president', 'admin'])).distinct()
+
+
 def is_system_admin(user):
     return bool(user and user.is_authenticated and (user.is_superuser or get_profile(user).role == 'admin'))
 
@@ -385,6 +390,16 @@ def _month_start(value):
     return value.replace(day=1)
 
 
+def _parse_month(value):
+    """Accepts YYYY-MM or YYYY-MM-DD; returns the first day of that month or None."""
+    try:
+        month = _month_start(datetime.date.fromisoformat(f'{value}-01' if len(value) == 7 else value))
+    except (TypeError, ValueError):
+        return None
+    today = timezone.localdate()
+    return month if today.year - 10 <= month.year <= today.year + 2 else None
+
+
 def _shift_month(month, offset):
     index = month.year * 12 + month.month - 1 + offset
     return datetime.date(index // 12, index % 12 + 1, 1)
@@ -453,8 +468,9 @@ def _send_debt_reminder(user, profile, dues):
     body = (
         f"Bonjour {person_name(user).split(' ')[0]},\n\n"
         f"Votre cotisation NEUCA présente {dues['consecutive_unpaid_months']} mois impayés de suite "
-        f"({dues['debt_amount']:.0f} TL). Merci de régulariser votre situation : le virement se fait depuis votre espace membre, "
-        "rubrique « Cotisation ».\n\nSi vous avez déjà payé, ne tenez pas compte de ce message : le bureau le validera bientôt.\n\n"
+        f"({dues['debt_amount']:.0f} TL). Merci de régulariser votre situation auprès du bureau. "
+        "Le détail des mois est dans votre espace membre, rubrique « Mes cotisations ».\n\n"
+        "Si vous avez déjà payé, ne tenez pas compte de ce message : le bureau l’enregistrera bientôt.\n\n"
         "Le Bureau de la NEUCA"
     )
     deliver(kind='dues', subject='Alerte cotisation impayée', body=body, user=user)
@@ -493,15 +509,6 @@ def _dues_sentence(dues):
 
 
 class MembershipPaymentsView(APIView):
-    def _parse_month(self, value):
-        """Accepts YYYY-MM or YYYY-MM-DD; returns the first day of that month or None."""
-        try:
-            month = _month_start(datetime.date.fromisoformat(f'{value}-01' if len(value) == 7 else value))
-        except (TypeError, ValueError):
-            return None
-        today = timezone.localdate()
-        return month if today.year - 10 <= month.year <= today.year + 2 else None
-
     def _manager_target(self, request):
         if not is_community_manager(request.user):
             return None, Response({'error': 'Seul le président ou un administrateur peut modifier les cotisations.'}, status=status.HTTP_403_FORBIDDEN)
@@ -548,7 +555,7 @@ class MembershipPaymentsView(APIView):
         target_user, error = self._manager_target(request)
         if error:
             return error
-        month = self._parse_month(request.data.get('payment_month') or '')
+        month = _parse_month(request.data.get('payment_month') or '')
         from .currency import clean_currency, parse_amount, rate, symbol
 
         paid = parse_amount(request.data.get('amount', MONTHLY_FEE))
@@ -582,7 +589,7 @@ class MembershipPaymentsView(APIView):
         target_user, error = self._manager_target(request)
         if error:
             return error
-        start = self._parse_month(request.data.get('dues_start') or '')
+        start = _parse_month(request.data.get('dues_start') or '')
         if not start:
             return Response({'error': 'Choisissez un mois de départ valide.'}, status=status.HTTP_400_BAD_REQUEST)
         profile = get_profile(target_user)
@@ -601,7 +608,7 @@ class MembershipPaymentsView(APIView):
         target_user, error = self._manager_target(request)
         if error:
             return error
-        month = self._parse_month(request.data.get('payment_month') or '')
+        month = _parse_month(request.data.get('payment_month') or '')
         deleted, _ = MembershipPayment.objects.filter(user=target_user, payment_month=month).delete() if month else (0, None)
         if not deleted:
             return Response({'error': 'Versement introuvable.'}, status=status.HTTP_404_NOT_FOUND)
@@ -626,12 +633,16 @@ class PendingAccountsView(APIView):
                 'email': profile.user.email,
                 'role': profile.role,
                 'created_at': profile.created_at,
+                'monthly_fee': MONTHLY_FEE,
                 'census_record': CensusDataSerializer(profile.census_record).data if profile.census_record else None,
             })
         return Response(results)
 
 
 class ApproveAccountView(APIView):
+    """Accept or refuse an account.  With the approval, the bureau chooses the first month this person owes:
+    the current month for a newcomer, an earlier one for a former student."""
+
     def post(self, request, user_id):
         if not is_community_manager(request.user):
             return Response({'error': 'Permissions insuffisantes.'}, status=status.HTTP_403_FORBIDDEN)
@@ -640,15 +651,21 @@ class ApproveAccountView(APIView):
             return Response({'error': 'Utilisateur non trouvé.'}, status=status.HTTP_404_NOT_FOUND)
         target_profile = get_profile(target_user)
         action = request.data.get('action', 'approve')
+        body = 'Votre demande de compte a été refusée par le bureau.'
+        if action == 'approve':
+            chosen = request.data.get('dues_start')
+            start = _parse_month(chosen) if chosen else target_profile.dues_start_date or _month_start(timezone.localdate())
+            if not start:
+                return Response({'error': 'Choisissez un mois de départ valide.'}, status=status.HTTP_400_BAD_REQUEST)
+            target_profile.dues_start_date = start
+            body = f'Votre accès au portail utilisateur est maintenant actif. Vos cotisations sont comptées à partir de {start:%m/%Y}.'
         target_profile.approval_status = 'approved' if action == 'approve' else 'rejected'
-        if action == 'approve' and not target_profile.dues_start_date:
-            target_profile.dues_start_date = _month_start(timezone.localdate())
         target_profile.save(update_fields=['approval_status', 'dues_start_date', 'updated_at'])
         Notification.objects.create(
             user=target_user,
             kind='account',
             title='Compte approuvé' if action == 'approve' else 'Compte refusé',
-            body='Votre accès au portail utilisateur est maintenant actif.' if action == 'approve' else 'Votre demande de compte a été refusée par le bureau.',
+            body=body,
         )
         return Response({'message': f"Compte de {target_user.email} {'approuvé' if action == 'approve' else 'refusé'}."})
 
@@ -723,6 +740,8 @@ class TreasuryView(APIView):
     """The community's cash box: every contribution recorded, whoever was president at the time."""
 
     def get(self, request):
+        from .cash import cash_totals
+
         if not is_community_manager(request.user):
             return Response({'error': 'Permissions insuffisantes.'}, status=status.HTTP_403_FORBIDDEN)
         today = timezone.localdate()
@@ -742,6 +761,7 @@ class TreasuryView(APIView):
         latest = sorted(payments, key=lambda payment: (payment.payment_date, payment.pk), reverse=True)[:8]
         return Response({
             'currency': 'TL',
+            **cash_totals(),
             'total_collected': total,
             'collected_this_month': months[-1]['amount'],
             'collected_this_year': sum((payment.amount for payment in payments if payment.payment_date.year == today.year), Decimal('0')),

@@ -4,9 +4,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 
-from core.cash import CashEntriesView, ExchangeRatesView, CashEntryDetailView, CashReceiptView, EmailTestView, EventRemindersView, FinancialReportView
+from core.cash import CashEntriesView, ExchangeRatesView, CashEntryDetailView, CashReceiptView, EmailTestView, EventRemindersView, FinancialReportView, OpeningFundView
 from core.media import serve_media
-from core.payment_claims import BankDetailsView, PaymentClaimReceiptView, PaymentClaimReviewView, PaymentClaimsView
 from core.views import (
     RegisterView, CsrfTokenView, PasswordResetRequestView, PasswordResetConfirmView, LoginView, GoogleAuthView, LogoutView, MeView,
     PendingAccountsView, ApproveAccountView, AssignPresidentView, MembershipPaymentsView, RemovePresidentView, TreasuryView,
@@ -33,12 +32,8 @@ urlpatterns = [
     path('api/notifications/', NotificationListView.as_view(), name='notifications'),
     path('api/notifications/<int:pk>/', NotificationDetailView.as_view(), name='notification'),
     path('api/membership/payments/', MembershipPaymentsView.as_view(), name='membership-payments'),
-    path('api/membership/bank/', BankDetailsView.as_view(), name='membership-bank'),
-    path('api/membership/claims/', PaymentClaimsView.as_view(), name='membership-claims'),
-    path('api/membership/claims/<int:claim_id>/review/', PaymentClaimReviewView.as_view(), name='membership-claim-review'),
-    path('api/membership/claims/<int:claim_id>/receipt/', PaymentClaimReceiptView.as_view(), name='membership-claim-receipt'),
-
     path('api/membership/cash/', CashEntriesView.as_view(), name='membership-cash'),
+    path('api/membership/cash/opening/', OpeningFundView.as_view(), name='membership-cash-opening'),
     path('api/membership/cash/<int:entry_id>/', CashEntryDetailView.as_view(), name='membership-cash-entry'),
     path('api/membership/cash/<int:entry_id>/receipt/', CashReceiptView.as_view(), name='membership-cash-receipt'),
     path('api/membership/report/', FinancialReportView.as_view(), name='membership-report'),

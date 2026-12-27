@@ -1,5 +1,5 @@
-"""Cash box outflows and other income, the financial report for members, and two presidency tools
-(test e-mail, event reminders)."""
+"""The cash box (money held before the site, outflows, other income), the financial report for members,
+and two presidency tools (test e-mail, event reminders)."""
 
 import datetime
 import mimetypes
@@ -8,9 +8,11 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db import transaction
 from django.db.models import Sum
 from django.http import FileResponse
 from django.utils import timezone
+from PIL import Image, UnidentifiedImageError
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
@@ -20,14 +22,41 @@ from content.views import ApprovedMemberPermission
 
 from .currency import CURRENCIES, FOREIGN, clean_currency, parse_amount, rate, rates_data, symbol, update_rates
 from .models import CashEntry, ExchangeRate, MembershipPayment
-from .payment_claims import _check_receipt
 from .views import is_community_manager
 
 MONTH_NAMES = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+RECEIPT_MAX_BYTES = 5 * 1024 * 1024
+RECEIPT_TYPES = {'.jpg': 'JPEG', '.jpeg': 'JPEG', '.png': 'PNG', '.webp': 'WEBP', '.pdf': None}
+
+
+def _check_receipt(upload):
+    """Return (extension, error). Only real images and PDFs under 5 MB are accepted."""
+    if upload.size > RECEIPT_MAX_BYTES:
+        return None, 'Le reçu est trop lourd (5 Mo au maximum).'
+    extension = ('.' + upload.name.rsplit('.', 1)[-1].lower()) if '.' in upload.name else ''
+    if extension not in RECEIPT_TYPES:
+        return None, 'Envoyez le reçu en photo (JPG, PNG, WEBP) ou en PDF.'
+    upload.seek(0)
+    if extension == '.pdf':
+        valid = upload.read(5) == b'%PDF-'
+    else:
+        try:
+            with Image.open(upload) as image:
+                valid = image.format == RECEIPT_TYPES[extension] or (RECEIPT_TYPES[extension] == 'JPEG' and image.format == 'MPO')
+                image.verify()
+        except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
+            valid = False
+    upload.seek(0)
+    if not valid:
+        return None, 'Ce fichier n’est pas une image ou un PDF valide.'
+    return extension, None
 
 
 def _forbidden():
     return Response({'error': 'Permissions insuffisantes.'}, status=status.HTTP_403_FORBIDDEN)
+
+
+OPENING = 'opening'  # The money the association already held when the site started.
 
 
 def _entry_data(entry):
@@ -54,7 +83,7 @@ class CashEntriesView(APIView):
     def get(self, request):
         if not is_community_manager(request.user):
             return _forbidden()
-        entries = CashEntry.objects.filter(date__year=_year(request))
+        entries = CashEntry.objects.exclude(category=OPENING).filter(date__year=_year(request))
         return Response([_entry_data(entry) for entry in entries])
 
     def post(self, request):
@@ -65,7 +94,7 @@ class CashEntriesView(APIView):
         category = str(data.get('category') or 'other')
         label = str(data.get('label') or '').strip()[:200]
         note = str(data.get('note') or '').strip()[:255]
-        if direction not in dict(CashEntry.DIRECTION_CHOICES) or category not in dict(CashEntry.CATEGORY_CHOICES):
+        if direction not in dict(CashEntry.DIRECTION_CHOICES) or category not in dict(CashEntry.CATEGORY_CHOICES) or category == OPENING:
             return Response({'error': 'Choisissez le type et la catégorie.'}, status=status.HTTP_400_BAD_REQUEST)
         if len(label) < 3:
             return Response({'error': 'Écrivez à quoi correspond ce mouvement.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -133,6 +162,73 @@ def _try(entry):
     return entry.amount * entry.exchange_rate
 
 
+def cash_totals():
+    """What the cash box really holds, in TL, and the part that was there before the site."""
+    zero = Decimal('0')
+    entries = list(CashEntry.objects.only('direction', 'category', 'amount', 'exchange_rate'))
+    dues = MembershipPayment.objects.aggregate(total=Sum('amount'))['total'] or zero
+    moved = sum((_try(entry) if entry.direction == 'in' else -_try(entry) for entry in entries), zero)
+    opening = sum((_try(entry) for entry in entries if entry.category == OPENING), zero)
+    return {'balance': (dues + moved).quantize(Decimal('0.01')), 'opening': opening.quantize(Decimal('0.01'))}
+
+
+class OpeningFundView(APIView):
+    """Dues collected before the site, when no names were written down: one amount for each currency, without any name.
+    It counts in the balance of the cash box, never in the income of a month nor in a member's account."""
+
+    def _data(self):
+        rows = {row.currency: row for row in CashEntry.objects.filter(category=OPENING)}
+        first = next(iter(rows.values()), None)
+        return {
+            'amounts': [
+                {'currency': code, 'symbol': symbol(code), 'amount': rows[code].amount, 'amount_try': _try(rows[code]).quantize(Decimal('0.01'))}
+                for code in CURRENCIES if code in rows
+            ],
+            'date': first.date if first else None,
+            'note': first.note if first else '',
+            'recorded_by': first.recorded_by_name if first else '',
+        }
+
+    def get(self, request):
+        return Response(self._data()) if is_community_manager(request.user) else _forbidden()
+
+    def put(self, request):
+        if not is_community_manager(request.user):
+            return _forbidden()
+        raw = request.data.get('amounts')
+        if not isinstance(raw, dict):
+            return Response({'error': 'Écrivez au moins un montant.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            date = datetime.date.fromisoformat(str(request.data.get('date') or timezone.localdate()))
+        except ValueError:
+            return Response({'error': 'Choisissez la date.'}, status=status.HTTP_400_BAD_REQUEST)
+        if date > timezone.localdate():
+            return Response({'error': 'La date ne peut pas être dans le futur.'}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            before = {row.currency: row for row in CashEntry.objects.select_for_update().filter(category=OPENING)}
+            rows = []
+            for code in CURRENCIES:
+                value = str(raw.get(code) or '').strip()
+                if value in ('', '0'):
+                    continue
+                amount = parse_amount(value)
+                if amount is None:
+                    return Response({'error': f'Le montant en {symbol(code)} doit être un nombre positif.'}, status=status.HTTP_400_BAD_REQUEST)
+                # An amount left as it was keeps the rate of the day it was counted.
+                same = code in before and before[code].amount == amount
+                day_rate = before[code].exchange_rate if same else rate(code)
+                if day_rate is None:
+                    return Response({'error': 'Le taux de change n’est pas encore connu. Réessayez dans un instant.'}, status=status.HTTP_400_BAD_REQUEST)
+                rows.append(CashEntry(
+                    direction='in', category=OPENING, label='Cotisations reçues avant le site', amount=amount, currency=code, exchange_rate=day_rate,
+                    date=date, note=str(request.data.get('note') or '').strip()[:255], recorded_by=request.user,
+                ))
+            CashEntry.objects.filter(category=OPENING).delete()
+            for row in rows:
+                row.save()
+        return Response(self._data())
+
+
 def balances_by_currency():
     """The money really held in each currency: dues paid in it, other income, minus spending."""
     zero = Decimal('0')
@@ -153,7 +249,8 @@ class FinancialReportView(APIView):
         year = _year(request)
         zero = Decimal('0')
         dues = MembershipPayment.objects.filter(payment_date__year=year)
-        entries = list(CashEntry.objects.filter(date__year=year))
+        movements = CashEntry.objects.exclude(category=OPENING)
+        entries = list(movements.filter(date__year=year))
         months = []
         for number in range(1, 13):
             months.append({
@@ -167,11 +264,7 @@ class FinancialReportView(APIView):
         for entry in entries:
             if entry.direction == 'out':
                 by_category[entry.get_category_display()] = by_category.get(entry.get_category_display(), zero) + _try(entry)
-        all_dues = MembershipPayment.objects.aggregate(total=Sum('amount'))['total'] or zero
-        everything = list(CashEntry.objects.only('direction', 'amount', 'exchange_rate'))
-        all_in = sum((_try(e) for e in everything if e.direction == 'in'), zero)
-        all_out = sum((_try(e) for e in everything if e.direction == 'out'), zero)
-        years = sorted({d.year for d in MembershipPayment.objects.dates('payment_date', 'year')} | {d.year for d in CashEntry.objects.dates('date', 'year')} | {timezone.localdate().year}, reverse=True)
+        years = sorted({d.year for d in MembershipPayment.objects.dates('payment_date', 'year')} | {d.year for d in movements.dates('date', 'year')} | {timezone.localdate().year}, reverse=True)
         return Response({
             'currency': 'TL',
             'year': year,
@@ -179,7 +272,7 @@ class FinancialReportView(APIView):
             'dues': sum((m['dues'] for m in months), zero),
             'other_income': sum((m['other_income'] for m in months), zero),
             'expenses': sum((m['expenses'] for m in months), zero),
-            'balance': (all_dues + all_in - all_out).quantize(Decimal('0.01')),
+            **cash_totals(),
             'balances': balances_by_currency(),
             'months': months,
             'expenses_by_category': [{'category': key, 'amount': value.quantize(Decimal('0.01'))} for key, value in sorted(by_category.items(), key=lambda item: -item[1])],

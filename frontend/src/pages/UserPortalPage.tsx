@@ -28,7 +28,6 @@ import { CensusDetails } from '@/components/portal/CensusDetails';
 import { FacultyPicker } from '@/components/census/FacultyPicker';
 import { PassportPanel } from '@/components/census/PassportFile';
 import { CensusPdfButtons } from '@/components/portal/CensusPdfButtons';
-import { BankTransferPanel } from '@/components/portal/BankTransferPanel';
 import { ClassifiedsPanel } from '@/components/portal/ClassifiedsPanel';
 import { FinancialReportPanel } from '@/components/portal/FinancialReportPanel';
 import { PollsPanel } from '@/components/portal/PollsPanel';
@@ -461,7 +460,7 @@ export const UserPortalPage = () => {
       ) : (
         <div className="space-y-6">
           {duesPanel}
-          <BankTransferPanel memberName={fullName} onChanged={() => fetchMembershipSummary().then(setMembership).catch(() => undefined)} />
+          <p className="rounded-xl bg-card p-4 text-sm shadow-[var(--shadow-card)] md:px-6">Vous payez votre cotisation auprès du bureau. Il l’enregistre, et le mois apparaît ici comme payé.</p>
           <Panel className="overflow-hidden">
             <PanelTitle title="Historique des versements" />
             {membership.payments.length === 0 ? <p className="px-6 pb-8 text-sm text-muted-foreground">Aucun versement enregistré pour le moment.</p> : (

@@ -1,4 +1,5 @@
 import datetime
+import json
 import os
 import zipfile
 from io import BytesIO
@@ -11,11 +12,12 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
-from groq import RateLimitError
+from groq import APITimeoutError, NotFoundError, RateLimitError
 from rest_framework.test import APIClient
 
 from census.models import CensusData
 from chatbot import knowledge
+from chatbot import llm
 from chatbot.views import _language
 from communications.models import Message
 from content.models import Document, Event, EventRegistration, Mandate, Member, NewsArticle, Opportunity
@@ -25,18 +27,36 @@ from core.models import UserProfile
 class ChatbotTests(TestCase):
     def setUp(self):
         cache.clear()
-        answer = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=' Bonjour ! '))])
-        groq = patch('chatbot.views.Groq')
-        self.create = groq.start().return_value.chat.completions.create
-        self.create.return_value = answer
-        self.addCleanup(groq.stop)
+        self.answer = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=' Bonjour ! '))])
+        self.understood = None  # What the small model finds in the question, when a test needs it.
+        self.asked = []
+        client = patch('chatbot.llm._client')
+        client.start().return_value.chat.completions.create = self._create
+        self.addCleanup(client.stop)
+        sleep = patch('chatbot.llm.time.sleep')
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
         key = patch.dict(os.environ, {'GROQ_API_KEY': 'test'})
         key.start()
         self.addCleanup(key.stop)
         self.client = APIClient()
 
+    def _create(self, **request):
+        if 'response_format' in request:  # The question is being understood.
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(self.understood)))])
+        self.asked.append(request)
+        if isinstance(self.answer, dict):
+            answer = self.answer.get(request['model'], self.answer.get('*'))
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        return self.answer
+
     def _messages(self):
-        return self.create.call_args.kwargs['messages']
+        return self.asked[-1]['messages']
+
+    def _says(self, text):
+        self.answer = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))])
 
     def test_conversation_is_sent_in_order(self):
         history = [{'role': 'user', 'content': 'A'}, {'role': 'assistant', 'content': 'B'}]
@@ -49,8 +69,8 @@ class ChatbotTests(TestCase):
         self.assertEqual(self.client.post('/api/chatbot/', {'message': 'C', 'history': history}, format='json').status_code, 200)
         messages = self._messages()
         self.assertEqual([item['role'] for item in messages].count('system'), 1)
-        self.assertEqual(len(messages), 5)  # 6000 letters at most
-        self.assertEqual(len(messages[1]['content']), 2000)
+        self.assertLessEqual(sum(len(item['content']) for item in messages[1:-1]), 5000)
+        self.assertEqual(max(len(item['content']) for item in messages[1:]), 2000)
 
         self.client.post('/api/chatbot/', {'message': 'C', 'history': 'x'}, format='json')
         self.assertEqual(len(self._messages()), 2)
@@ -60,20 +80,35 @@ class ChatbotTests(TestCase):
         sent = self._messages()[0]['content']
         self.assertIn('Christian Malonga', sent)
         self.assertIn('nor that you were trained from scratch', sent)
+        self.assertIn('processed by a computer service outside the site', sent)
         self.assertNotIn('groq', sent.lower())
+        # Her story is not sent for every question: it would come back in every answer. Where the questions go always is.
+        self.client.post('/api/chatbot/', {'message': 'Où est le bus ?'}, format='json')
+        self.assertNotIn('from scratch', self._messages()[0]['content'])
+        self.assertIn('Never say that the messages stay here', self._messages()[0]['content'])
 
     def test_answers_in_the_language_of_the_last_message(self):
         for message, previous, language in [
             ('okay parle moi de toi', '', 'French'), ('qui t a cree', '', 'French'), ('Who built you?', 'Bonjour', 'English'),
             ('ok', 'Tell me about the committee', 'English'), ('sois court', 'Who are you?', 'French'), ('Merhaba, nasılsın?', '', None),
+            ('Nalingi koyeba ndenge ya kozwa passeport', 'Bonjour', None),
         ]:
             self.assertEqual(_language(message, previous), language, message)
         history = [{'role': 'user', 'content': 'Who are you?'}, {'role': 'assistant', 'content': 'Nika.'}]
         self.client.post('/api/chatbot/', {'message': 'okay parle moi de toi', 'history': history}, format='json')
-        self.assertTrue(self._messages()[0]['content'].endswith('write the whole answer in French.'))
+        self.assertIn('the last message, which is French.', self._messages()[0]['content'])
+
+    def test_says_tu_or_vous_like_the_person(self):
+        for message, history, address in (
+            ('salut, tu vas bien ?', [], 'tu'), ('Pouvez-vous m’aider ?', [], 'tu'), ('Bonjour, qui êtes-vous ?', [], 'vous'),
+            ('et le dimanche ?', [{'role': 'user', 'content': 'Avez-vous les horaires ?'}, {'role': 'assistant', 'content': 'Oui.'}], 'vous'),
+        ):
+            address = 'vous' if '-vous' in message else address
+            self.client.post('/api/chatbot/', {'message': message, 'history': history}, format='json')
+            self.assertIn(f'Say « {address} » from beginning to end', self._messages()[0]['content'], message)
 
     def test_keeps_the_name_of_the_university(self):
-        self.create.return_value.choices[0].message.content = 'Étudiant à l’Université du Proche‑Orient.'
+        self._says('Étudiant à l’Université du Proche‑Orient.')
         response = self.client.post('/api/chatbot/', {'message': 'C'}, format='json')
         self.assertEqual(response.data, {'reply': 'Étudiant à Near East University.'})
 
@@ -112,7 +147,7 @@ class ChatbotTests(TestCase):
             self.assertTrue(response.data['error'])
 
     def test_links_open_the_pages_of_the_site(self):
-        self.create.return_value.choices[0].message.content = 'Voir [Recensement](#/census).'
+        self._says('Voir [Recensement](#/census).')
         response = self.client.post('/api/chatbot/', {'message': 'A'}, format='json')
         self.assertEqual(response.data['reply'], 'Voir [Recensement](/census).')
 
@@ -125,8 +160,9 @@ class ChatbotTests(TestCase):
             ('[https://a.cd](https://a.cd)', '[https://a.cd](https://a.cd)'),
             ('https://a.cd/contact', '<https://a.cd/contact>'),
             ('et/contact ou 1/2', 'et/contact ou 1/2'),
+            ('https://e\u2011nif.cd 【/committee】.', '<https://e-nif.cd>.'),
         ):
-            self.create.return_value.choices[0].message.content = written
+            self._says(written)
             self.assertEqual(self.client.post('/api/chatbot/', {'message': 'A'}, format='json').data['reply'], expected)
 
     def _knowledge(self, question, history=()):
@@ -177,6 +213,7 @@ class ChatbotTests(TestCase):
         self.assertIn('Sunday: NO BUS', self._knowledge('Bus pour Girne le dimanche'))
         faculties = self._knowledge('Quelles sont les facultés ?')
         self.assertIn('Faculty of Agriculture', faculties)
+        self.assertIn('Faculty of Agriculture', self._knowledge('Les facultés de NEU ?'))
         self.assertNotIn('John Doe', faculties)
         self.assertNotIn('e-nif', self._knowledge('Bonjour'))
 
@@ -192,10 +229,71 @@ class ChatbotTests(TestCase):
         self.assertIn('200 TL', text)
         self.assertIn('Abîmé', text)
 
-    def test_says_when_the_daily_limit_is_reached(self):
-        answer = httpx.Response(429, request=httpx.Request('POST', 'https://example.com'))
-        self.create.side_effect = RateLimitError('limit', response=answer, body=None)
-        self.assertEqual(self.client.post('/api/chatbot/', {'message': 'A'}, format='json').status_code, 429)
+    def test_searches_with_the_words_that_were_understood(self):
+        Document.objects.all().delete()
+        with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):
+            statutes = 'Article 1 : Siège\nLefkoşa.\nArticle 2 : Sanctions\nUn avertissement écrit.\nArticle 3 : Élections\nChaque année.'
+            Document.objects.create(title='Statuts', category='constitution', file=SimpleUploadedFile('s.txt', statutes.encode()))
+            question = 'et si je fais rien ?'
+            self.assertNotIn('avertissement', self._knowledge(question))
+            self.understood = {'search': 'sanctions membres', 'about_nika': False, 'think': False, 'language': 'French'}
+            self.assertIn('avertissement', self._knowledge(question))
+            self.understood['search'] = ''  # Nothing to look for: no passage leads the answer astray.
+            self.assertNotIn('Article', self._knowledge(question).split('# Site data')[1])
+
+    def test_an_exercise_goes_first_to_the_model_that_reasons(self):
+        self.client.post('/api/chatbot/', {'message': 'salut'}, format='json')
+        self.assertEqual(self.asked[-1]['model'], llm.MODELS[0])
+        self.understood = {'search': '', 'about_nika': False, 'think': True, 'language': 'French'}
+        self.client.post('/api/chatbot/', {'message': 'Résous 2x + 3 = 7'}, format='json')
+        self.assertEqual((self.asked[-1]['model'], self.asked[-1]['reasoning_effort']), (llm.THINKING_MODELS[0], 'medium'))
+
+    def _limit(self, seconds):
+        answer = httpx.Response(429, request=httpx.Request('POST', 'https://example.com'), headers={'retry-after': str(seconds)})
+        return RateLimitError('limit', response=answer, body=None)
+
+    def _ask(self):
+        self.asked.clear()
+        return self.client.post('/api/chatbot/', {'message': 'A'}, format='json')
+
+    def test_another_model_answers_when_one_is_busy(self):
+        first, second = llm.MODELS[:2]
+        self.answer = {first: self._limit(40), '*': self.answer}
+        with self.assertLogs('chatbot.llm', 'WARNING'):
+            self.assertEqual(self._ask().data, {'reply': 'Bonjour !'})
+        self.assertEqual([request['model'] for request in self.asked], [first, second])
+        # The busy one is left alone for the time it asked for, and nobody waits.
+        self.assertEqual(self._ask().status_code, 200)
+        self.assertEqual([request['model'] for request in self.asked], [second])
+        self.sleep.assert_not_called()
+
+    def test_another_model_answers_when_one_fails(self):
+        empty = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=None))])
+        gone = NotFoundError('gone', response=httpx.Response(404, request=httpx.Request('POST', 'https://example.com')), body=None)
+        self.answer = {llm.MODELS[0]: gone, llm.MODELS[1]: empty, '*': self.answer}
+        with self.assertLogs('chatbot.llm', 'WARNING'):
+            self.assertEqual(self._ask().status_code, 200)
+        self.assertEqual(self.asked[-1]['model'], llm.MODELS[2])
+
+    def test_a_slow_model_is_left_alone_for_a_minute(self):
+        slow = APITimeoutError(request=httpx.Request('POST', 'https://example.com'))
+        self.answer = {llm.MODELS[0]: slow, '*': self.answer}
+        with self.assertLogs('chatbot.llm', 'WARNING'):
+            self.assertEqual(self._ask().status_code, 200)
+        self.assertEqual(self._ask().status_code, 200)
+        self.assertEqual([request['model'] for request in self.asked], [llm.MODELS[1]])
+
+    def test_waits_a_few_seconds_but_not_minutes(self):
+        self.answer = {'*': self._limit(5)}
+        with self.assertLogs('chatbot', 'WARNING'):
+            self.assertEqual(self._ask().status_code, 429)
+        self.assertEqual(self.sleep.call_count, 1)
+        cache.clear()
+        self.sleep.reset_mock()
+        self.answer = {'*': self._limit(600)}
+        with self.assertLogs('chatbot', 'WARNING'):
+            self.assertEqual(self._ask().status_code, 429)
+        self.sleep.assert_not_called()
 
 
 class StatuteSplitTests(SimpleTestCase):

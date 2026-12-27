@@ -61,6 +61,7 @@ import AdminSite from '@/components/presidency/AdminSite';
 import { BusinessManager } from '@/components/presidency/BusinessManager';
 import { CommitteeManager } from '@/components/presidency/CommitteeManager';
 import { AboutManager } from '@/components/presidency/AboutManager';
+import { ApproveAccountDialog } from '@/components/presidency/ApproveAccountDialog';
 import { DuesManager } from '@/components/presidency/DuesManager';
 import { CashManager } from '@/components/presidency/CashManager';
 import { ClassifiedsReview } from '@/components/presidency/ClassifiedsReview';
@@ -73,7 +74,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { EventsManager, NewsManager } from '@/components/presidency/PublicationsManager';
 import { PortalShell, type PortalNavGroup } from '@/components/portal/PortalShell';
 import { EmptyPanel, IconTile, Panel, PanelTitle, Pill, PortalGate, QuickCard, StatCard } from '@/components/portal/PortalUI';
-import { censusStatusLabels, formatDate, opportunityTypeLabels } from '@/components/portal/labels';
+import { censusStatusLabels, formatDate, ofMonth, opportunityTypeLabels } from '@/components/portal/labels';
 import {
   fetchCurrentUser,
   logoutUser,
@@ -129,6 +130,8 @@ export const PresidentDashboardPage = () => {
   const editorRef = useRef<HTMLDivElement>(null);
 
   const [pendingAccounts, setPendingAccounts] = useState<PendingAccount[]>([]);
+  const [approving, setApproving] = useState<PendingAccount | null>(null);
+  const [savingAccount, setSavingAccount] = useState(false);
   const [committeeMembers, setCommitteeMembers] = useState<Member[]>([]);
   const [mandates, setMandates] = useState<Mandate[]>([]);
   const [censusList, setCensusList] = useState<CensusData[]>([]);
@@ -188,16 +191,20 @@ export const PresidentDashboardPage = () => {
     if (activeTab === 'notifications') markNotificationsRead().then(() => setNotificationsSeen(true)).catch(() => undefined);
   }, [activeTab]);
 
-  const handleApprove = async (userId: number, action: 'approve' | 'reject') => {
+  const handleApprove = async (userId: number, action: 'approve' | 'reject', duesStart?: string) => {
+    setSavingAccount(true);
     try {
-      await approveAccount(userId, action);
+      await approveAccount(userId, action, duesStart);
       toast({
-        title: action === 'approve' ? 'Compte Approuvé' : 'Compte Refusé',
-        description: `L'action a été enregistrée.`,
+        title: action === 'approve' ? 'Compte approuvé' : 'Compte refusé',
+        description: duesStart ? `Ses cotisations sont comptées à partir ${ofMonth(duesStart)}.` : `L'action a été enregistrée.`,
       });
+      setApproving(null);
       loadData();
     } catch (e) {
       toast({ title: 'Erreur', description: 'Impossible de modifier le compte.', variant: 'destructive' });
+    } finally {
+      setSavingAccount(false);
     }
   };
 
@@ -381,7 +388,7 @@ export const PresidentDashboardPage = () => {
     about: { title: 'Page À propos', description: 'Modifiez la présentation de la communauté, sa mission, ses valeurs, son histoire et son conseiller.' },
     admin: { title: 'Administration du site', description: 'Toutes les tables du site, avec leurs filtres, actions, formulaires et historique.' },
     database: { title: 'Base de données', description: 'Les tables installées dans Django et les commandes autorisées.' },
-    cash: { title: 'Caisse et dépenses', description: 'Notez les dépenses avec leur facture, et les dons reçus. Les membres voient le rapport dans leur portail.' },
+    cash: { title: 'Caisse et dépenses', description: 'Notez l’argent déjà en caisse, les dépenses avec leur facture et les dons reçus. Les membres voient le rapport dans leur portail.' },
     guide: { title: 'Guide du nouvel arrivant', description: 'Les étapes de la page /guide : ajoutez, modifiez ou changez l’ordre.' },
     emergency: { title: 'Numéros d’urgence', description: 'Les numéros de la page /urgences. Ajoutez l’hôpital, l’ambassade et les contacts du bureau.' },
     testimonials: { title: 'Témoignages', description: 'Un témoignage n’apparaît sur le site qu’après votre validation. Refusez-le avec une raison, ou retirez-le plus tard.' },
@@ -453,13 +460,15 @@ export const PresidentDashboardPage = () => {
                     </div>
                     <div className="flex shrink-0 gap-2">
                       <Button variant="outline" className="flex-1 text-congo-red hover:text-congo-red" onClick={() => handleApprove(acc.id, 'reject')}><XCircle className="h-4 w-4" /> Refuser</Button>
-                      <Button variant="hero" className="flex-1" onClick={() => handleApprove(acc.id, 'approve')}><UserCheck className="h-4 w-4" /> Approuver</Button>
+                      <Button variant="hero" className="flex-1" onClick={() => setApproving(acc)}><UserCheck className="h-4 w-4" /> Approuver</Button>
                     </div>
                   </li>
                 ))}
               </ul>
             )}
           </Panel>
+
+          <ApproveAccountDialog account={approving} saving={savingAccount} onClose={() => setApproving(null)} onApprove={(duesStart) => approving && void handleApprove(approving.id, 'approve', duesStart)} />
 
           <div>
             <h2 className="mb-4 text-xl md:text-2xl">Accès rapide</h2>

@@ -1,8 +1,13 @@
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Stars } from './ChatMarks';
 import { dayNumber, useRotation } from './useRotation';
+
+/** A few ideas picked at random, so that the first screen is not the same at each visit. */
+const somethingNew = (ideas: string[], count: number) =>
+  ideas.map((idea) => ({ idea, rank: Math.random() })).sort((a, b) => a.rank - b.rank).slice(0, count).map(({ idea }) => idea);
 
 const greetingKey = () => {
   const hour = new Date().getHours();
@@ -15,7 +20,10 @@ export const ChatWelcome = ({ firstName, onAsk }: { firstName: string; onAsk: (q
   const { t } = useTranslation();
   const showsDay = useRotation(6000) % 2 === 1;
   const sentences = t('chatbot.daily', { returnObjects: true }) as string[];
-  const suggestions = t('chatbot.suggestions', { returnObjects: true }) as string[];
+  const [suggestions] = useState(() => [
+    ...somethingNew(t('chatbot.suggestions', { returnObjects: true }) as string[], 3),
+    ...somethingNew(t('chatbot.suggestions_life', { returnObjects: true }) as string[], 1),
+  ]);
   const title = showsDay ? sentences[dayNumber() % sentences.length] : `${t(greetingKey())}${firstName && `, ${firstName}`}`;
 
   return (

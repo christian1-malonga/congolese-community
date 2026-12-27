@@ -20,21 +20,9 @@ export const formatMoney = (value: number | string, code?: string | null) => {
 
 export type ExchangeRates = Record<Exclude<Currency, 'TRY'>, { symbol: string; rate: string | null; rate_date: string | null; is_manual: boolean }>;
 
-/** TL → another currency with the day's rates (null when the rate is not known yet). */
-export const convertFromTry = (amountTry: number, code: Currency, rates: ExchangeRates | null) => {
-  if (code === 'TRY') return amountTry;
-  const rate = Number(rates?.[code]?.rate);
-  return rate > 0 ? Math.round((amountTry / rate) * 100) / 100 : null;
-};
-
+/** Another currency → TL with the day’s rates (null when the rate is not known yet). */
 export const convertToTry = (amount: number, code: Currency, rates: ExchangeRates | null) => {
   if (code === 'TRY') return amount;
   const rate = Number(rates?.[code]?.rate);
   return rate > 0 ? Math.round(amount * rate * 100) / 100 : null;
 };
-
-/** « 25 $ (soit 1 285 TL) » for a transfer paid in another currency, else « 1 285 TL ». */
-export const claimAmount = (claim: { amount: string; currency?: string; paid_amount?: string | null }) =>
-  claim.currency && claim.currency !== 'TRY' && claim.paid_amount
-    ? `${formatMoney(claim.paid_amount, claim.currency)} (soit ${formatMoney(claim.amount, 'TRY')})`
-    : formatMoney(claim.amount, 'TRY');

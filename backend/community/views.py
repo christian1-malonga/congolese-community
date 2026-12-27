@@ -1,4 +1,4 @@
-"""API of the community pages.  Public: guide, emergency numbers, testimonials, support.
+"""API of the community pages.  Public: guide, emergency numbers, testimonials.
 Approved members only: classifieds and votes."""
 
 import os
@@ -17,9 +17,8 @@ from rest_framework.views import APIView
 
 from content.views import ApprovedMemberPermission
 from core.currency import clean_currency, symbol
-from core.models import BankDetails, Notification, person_name
-from core.payment_claims import _bank_data, _managers
-from core.views import is_community_manager
+from core.models import Notification, person_name
+from core.views import community_managers, is_community_manager
 
 from .moderation import respect_error
 from .models import (
@@ -64,7 +63,7 @@ def _text(data, key, limit):
 
 def _notify_managers(title, body):
     Notification.objects.bulk_create([
-        Notification(user=manager, kind='community', title=title, body=body) for manager in _managers()
+        Notification(user=manager, kind='community', title=title, body=body) for manager in community_managers()
     ])
 
 
@@ -91,17 +90,6 @@ class EmergencyContactsView(APIView):
             {'id': c.id, 'category': c.category, 'category_label': c.get_category_display(), 'name': c.name, 'phone': c.phone, 'note': c.note}
             for c in contacts
         ])
-
-
-class SupportView(APIView):
-    """The bank account for donations: the same account as the dues."""
-    permission_classes = [permissions.AllowAny]
-
-    def get(self, request):
-        bank = _bank_data(BankDetails.current())
-        if not bank['configured']:
-            return Response({'configured': False})
-        return Response({key: bank[key] for key in ('account_holder', 'bank_name', 'iban', 'iban_display', 'configured')})
 
 
 def _testimonial_data(request, item, review=False):

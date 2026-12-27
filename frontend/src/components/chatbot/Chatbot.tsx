@@ -130,7 +130,7 @@ export function Chatbot() {
       setPhase('writing');
     };
     try {
-      const history = previous.filter((message) => !message.failed).slice(-10).map(({ role, text: content, document: joined }) => ({ role, content, document: joined }));
+      const history = previous.filter((message) => !message.failed).slice(-12).map(({ role, text: content, document: joined }) => ({ role, content, document: joined }));
       const reply = await askChatbot({ message: question, document, history }, controller.signal);
       if (!controller.signal.aborted) answer(reply || t('chatbot.error_response'), !reply);
     } catch (error) {

@@ -9,6 +9,7 @@ import { ReceiptViewer } from '@/components/portal/ReceiptViewer';
 import { FinancialReportPanel } from '@/components/portal/FinancialReportPanel';
 import { formatAmount, formatDate, todayKey } from '@/components/portal/labels';
 import { Field, FormDialog, ListSkeleton, LoadFailed, RemovalDialog, type Removal } from '@/components/presidency/ManagerKit';
+import { OpeningFundPanel } from '@/components/presidency/OpeningFundPanel';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { CurrencySelect } from '@/components/ui/CurrencySelect';
@@ -55,6 +56,8 @@ export const CashManager = () => {
 
   return (
     <div className="space-y-6">
+      <OpeningFundPanel onChanged={() => setReportKey((key) => key + 1)} />
+
       <Panel>
         <PanelTitle
           title="Dépenses et autres recettes"

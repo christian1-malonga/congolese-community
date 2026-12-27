@@ -5,20 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DuesCalendar, EmptyPanel, Panel, PanelTitle, Pill } from '@/components/portal/PortalUI';
-import { formatAmount, formatMonth } from '@/components/portal/labels';
+import { formatAmount, formatMonth, monthKey, ofMonth } from '@/components/portal/labels';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { TreasuryPanel } from './TreasuryPanel';
-import { PaymentClaimsManager } from './PaymentClaimsManager';
+import { DuesStartPicker } from './DuesStartPicker';
 import { deleteMembershipPayment, fetchDuesOverview, fetchMembershipSummary, recordMembershipPayment, updateDuesStart, type DuesAccount, type MembershipSummary } from '@/api/api';
 import { CurrencySelect } from '@/components/ui/CurrencySelect';
 import { fetchExchangeRates } from '@/api/community';
 import { convertToTry, formatMoney, type Currency, type ExchangeRates } from '@/lib/currency';
-
-const thisMonth = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-};
 
 /** Accounts list, payments and the month each member starts owing dues. */
 export const DuesManager = () => {
@@ -27,7 +22,7 @@ export const DuesManager = () => {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [summary, setSummary] = useState<MembershipSummary | null>(null);
-  const [month, setMonth] = useState(thisMonth());
+  const [month, setMonth] = useState(monthKey());
   const [amount, setAmount] = useState('200');
   const [currency, setCurrency] = useState<Currency>('TRY');
   const [rates, setRates] = useState<ExchangeRates | null>(null);
@@ -46,7 +41,7 @@ export const DuesManager = () => {
     setSummary(data);
     setStart(data.dues_start.slice(0, 7));
     const next = data.months.find((item) => item.status === 'late' || item.status === 'partial') ?? data.months.find((item) => item.status === 'current');
-    setMonth(next?.month.slice(0, 7) ?? thisMonth());
+    setMonth(next?.month.slice(0, 7) ?? monthKey());
     setAmount(String(data.monthly_fee));
   };
 
@@ -85,11 +80,6 @@ export const DuesManager = () => {
   return (
     <div className="space-y-6">
     <TreasuryPanel refreshKey={treasuryKey} />
-    <PaymentClaimsManager onChanged={() => {
-      void loadAccounts();
-      setTreasuryKey((key) => key + 1);
-      if (selectedId) fetchMembershipSummary(selectedId).then(show).catch(() => undefined);
-    }} />
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
       <Panel className="min-w-0 overflow-hidden">
         <PanelTitle title="Membres" description="Choisissez un compte." />
@@ -147,14 +137,14 @@ export const DuesManager = () => {
             </Panel>
 
             <Panel>
-              <PanelTitle title="Début des cotisations" description="Les mois avant cette date ne sont jamais comptés comme impayés." />
-              <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:flex-wrap sm:items-end md:px-6">
-                <form onSubmit={(event) => { event.preventDefault(); void apply(() => updateDuesStart(selectedId, `${start}-01`), 'Début des cotisations modifié'); }} className="flex min-w-0 flex-1 flex-wrap items-end gap-3">
-                  <div className="min-w-[10rem] flex-1 space-y-2"><Label htmlFor="duesStart">Cotise depuis</Label><Input id="duesStart" type="month" required value={start} onChange={(event) => setStart(event.target.value)} /></div>
-                  <Button type="submit" variant="outline" disabled={busy || start === summary.dues_start.slice(0, 7)}>Modifier</Button>
-                </form>
-                {!summary.up_to_date && <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirm({ kind: 'clear' })}>Effacer les arriérés</Button>}
-              </div>
+              <PanelTitle title="Début des cotisations" description={`Aujourd’hui : depuis ${formatMonth(summary.dues_start)}. Les mois d’avant ne sont jamais comptés comme impayés.`} />
+              <form onSubmit={(event) => { event.preventDefault(); void apply(() => updateDuesStart(selectedId, `${start}-01`), 'Début des cotisations modifié'); }} className="space-y-4 px-5 pb-6 md:px-6">
+                <DuesStartPicker id="duesStart" value={start} onChange={setStart} />
+                <div className="flex flex-wrap gap-3">
+                  <Button type="submit" variant="hero" disabled={busy || start === summary.dues_start.slice(0, 7)}>Enregistrer ce mois</Button>
+                  {!summary.up_to_date && <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirm({ kind: 'clear' })}>Effacer les arriérés</Button>}
+                </div>
+              </form>
             </Panel>
 
             <Panel className="overflow-hidden">
@@ -167,7 +157,7 @@ export const DuesManager = () => {
                       <span className="text-right font-heading font-bold">
                         {payment.currency !== 'TRY' && payment.paid_amount ? <>{formatMoney(payment.paid_amount, payment.currency)} <span className="block text-xs font-normal text-muted-foreground">soit {formatMoney(payment.amount, 'TRY')}</span></> : formatMoney(payment.amount, 'TRY')}
                       </span>
-                      <Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={`Retirer le versement de ${formatMonth(payment.payment_month)}`} onClick={() => setConfirm({ kind: 'remove', month: payment.payment_month })}><Trash2 className="h-4 w-4 text-congo-red" /></Button>
+                      <Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={`Retirer le versement ${ofMonth(payment.payment_month)}`} onClick={() => setConfirm({ kind: 'remove', month: payment.payment_month })}><Trash2 className="h-4 w-4 text-congo-red" /></Button>
                     </li>
                   ))}
                 </ul>
@@ -181,14 +171,14 @@ export const DuesManager = () => {
         {confirm && selectedId && (
           <AlertDialogContent className="w-[calc(100%-2rem)] rounded-xl">
             <AlertDialogHeader className="text-left">
-              <AlertDialogTitle>{confirm.kind === 'remove' ? `Retirer le versement de ${formatMonth(confirm.month)} ?` : 'Effacer les arriérés ?'}</AlertDialogTitle>
-              <AlertDialogDescription>{confirm.kind === 'remove' ? 'Ce versement sera supprimé et le membre recevra une notification.' : `Les cotisations de ${selected?.name ?? 'ce membre'} seront comptées à partir de ${formatMonth(thisMonth())}. Les versements déjà enregistrés restent dans l’historique.`}</AlertDialogDescription>
+              <AlertDialogTitle>{confirm.kind === 'remove' ? `Retirer le versement ${ofMonth(confirm.month)} ?` : 'Effacer les arriérés ?'}</AlertDialogTitle>
+              <AlertDialogDescription>{confirm.kind === 'remove' ? 'Ce versement sera supprimé et le membre recevra une notification.' : `Les cotisations de ${selected?.name ?? 'ce membre'} seront comptées à partir ${ofMonth(monthKey())}. Les versements déjà enregistrés restent dans l’historique.`}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Annuler</AlertDialogCancel>
               <AlertDialogAction onClick={() => void (confirm.kind === 'remove'
                 ? apply(() => deleteMembershipPayment(selectedId, confirm.month), 'Versement retiré')
-                : apply(() => updateDuesStart(selectedId, `${thisMonth()}-01`), 'Arriérés effacés'))}
+                : apply(() => updateDuesStart(selectedId, `${monthKey()}-01`), 'Arriérés effacés'))}
               >{confirm.kind === 'remove' ? 'Retirer' : 'Effacer'}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

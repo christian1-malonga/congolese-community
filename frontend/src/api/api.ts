@@ -55,6 +55,7 @@ export interface PendingAccount {
   email: string;
   role: string;
   created_at: string;
+  monthly_fee: number;
   census_record: CensusData | null;
 }
 
@@ -398,6 +399,8 @@ export const deleteMembershipPayment = async (userId: number, month: string): Pr
 
 export interface Treasury {
   currency: string;
+  balance: number | string;
+  opening: number | string;
   total_collected: number | string;
   collected_this_month: number | string;
   collected_this_year: number | string;
@@ -416,72 +419,6 @@ export const fetchDuesOverview = async (): Promise<DuesAccount[]> => {
   const response = await api.get<DuesAccount[]>("/api/membership/payments/", { params: { overview: 1 } });
   return response.data;
 };
-
-// ── Dues paid by bank transfer ───────────────────────────────────────────────
-export interface BankDetails {
-  account_holder: string;
-  bank_name: string;
-  iban: string;
-  iban_display: string;
-  instructions: string;
-  configured: boolean;
-}
-
-export type PaymentClaimStatus = 'pending' | 'confirmed' | 'rejected';
-
-export interface PaymentClaim {
-  id: number;
-  user_id: number | null;
-  member_name: string;
-  email: string;
-  months: { month: string; amount: string }[];
-  amount: string;
-  currency: string;
-  symbol: string;
-  paid_amount: string | null;
-  note: string;
-  status: PaymentClaimStatus;
-  reason: string;
-  created_at: string;
-  reviewed_at: string | null;
-  reviewed_by: string;
-  receipt_url: string;
-  receipt_is_pdf: boolean;
-}
-
-export interface PayableMonth {
-  month: string;
-  amount: string | number;
-  status: 'late' | 'partial' | 'current' | 'ahead';
-}
-
-export interface MyPaymentClaims {
-  claims: PaymentClaim[];
-  payable_months: PayableMonth[];
-  bank: BankDetails;
-}
-
-export const fetchBankDetails = async (): Promise<BankDetails> => (await api.get<BankDetails>('/api/membership/bank/')).data;
-
-export const updateBankDetails = async (data: Pick<BankDetails, 'account_holder' | 'bank_name' | 'iban' | 'instructions'>): Promise<BankDetails> =>
-  (await api.put<BankDetails>('/api/membership/bank/', data)).data;
-
-export const fetchMyPaymentClaims = async (): Promise<MyPaymentClaims> => (await api.get<MyPaymentClaims>('/api/membership/claims/')).data;
-
-export const fetchAllPaymentClaims = async (status?: PaymentClaimStatus): Promise<PaymentClaim[]> =>
-  (await api.get<PaymentClaim[]>('/api/membership/claims/', { params: { all: 1, status } })).data;
-
-export const sendPaymentClaim = async (months: string[], receipt: File, note: string, currency = 'TRY'): Promise<PaymentClaim> => {
-  const form = new FormData();
-  months.forEach((month) => form.append('months', month));
-  form.append('currency', currency);
-  form.append('receipt', receipt);
-  form.append('note', note);
-  return (await api.post<PaymentClaim>('/api/membership/claims/', form)).data;
-};
-
-export const reviewPaymentClaim = async (id: number, action: 'confirm' | 'reject', reason = ''): Promise<PaymentClaim> =>
-  (await api.post<PaymentClaim>(`/api/membership/claims/${id}/review/`, { action, reason })).data;
 
 /** Receipts are private: they are downloaded with the session cookie, then shown from memory. */
 export const fetchReceiptBlob = async (url: string): Promise<Blob> => (await api.get<Blob>(url, { responseType: 'blob' })).data;
@@ -509,8 +446,9 @@ export const fetchPendingAccounts = async () => {
   return response.data;
 };
 
-export const approveAccount = async (userId: number, action: 'approve' | 'reject') => {
-  const response = await api.post(`/api/admin/approve-account/${userId}/`, { action });
+/** With an approval, `duesStart` (« 2026-10 ») is the first month this person owes. */
+export const approveAccount = async (userId: number, action: 'approve' | 'reject', duesStart?: string) => {
+  const response = await api.post(`/api/admin/approve-account/${userId}/`, { action, dues_start: duesStart });
   return response.data;
 };
 

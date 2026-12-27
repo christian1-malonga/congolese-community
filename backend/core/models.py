@@ -126,56 +126,6 @@ class MembershipPayment(models.Model):
         return f"{self.member_name or (self.user.email if self.user else 'Ancien membre')} — {self.payment_month:%Y-%m} — {self.amount} TL"
 
 
-class BankDetails(models.Model):
-    """The association's bank account, shown to members who pay their dues by transfer. One row only."""
-    account_holder = models.CharField(max_length=150, blank=True)
-    bank_name = models.CharField(max_length=150, blank=True)
-    iban = models.CharField(max_length=42, blank=True)
-    instructions = models.TextField(blank=True, help_text='Extra advice shown to members, for instance what to write as the transfer reference.')
-    updated_at = models.DateTimeField(auto_now=True)
-
-    @classmethod
-    def current(cls):
-        return cls.objects.get_or_create(pk=1)[0]
-
-    def __str__(self):
-        return self.iban or 'Compte bancaire'
-
-
-class PaymentClaim(models.Model):
-    """A member says they paid one or more months by bank transfer, with the receipt; the bureau confirms or refuses."""
-    STATUS_CHOICES = [('pending', 'En attente'), ('confirmed', 'Confirmé'), ('rejected', 'Refusé')]
-
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='payment_claims')
-    member_name = models.CharField(max_length=255, blank=True)
-    months = models.JSONField(default=list, help_text='Each month paid: {"month": "YYYY-MM-01", "amount": "200.00"}.')
-    amount = models.DecimalField(max_digits=10, decimal_places=2, help_text='En TL : la somme des mois choisis.')
-    currency = currency_field(help_text='La monnaie du virement.')
-    paid_amount = models.DecimalField('Montant viré dans sa monnaie', max_digits=12, decimal_places=2, null=True, blank=True)
-    exchange_rate = models.DecimalField('Taux utilisé', max_digits=12, decimal_places=4, null=True, blank=True)
-    receipt = models.FileField(upload_to='receipts/%Y/%m/', storage=PrivateStorage())
-    note = models.CharField(max_length=255, blank=True)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
-    reason = models.CharField(max_length=255, blank=True, help_text='Why the claim was refused.')
-    created_at = models.DateTimeField(auto_now_add=True)
-    reviewed_at = models.DateTimeField(null=True, blank=True)
-    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='reviewed_payment_claims')
-    reviewed_by_name = models.CharField(max_length=255, blank=True)
-
-    def save(self, *args, **kwargs):
-        if self.user_id and not self.member_name:
-            self.member_name = person_name(self.user)
-        if self.reviewed_by_id and not self.reviewed_by_name:
-            self.reviewed_by_name = person_name(self.reviewed_by)
-        super().save(*args, **kwargs)
-
-    class Meta:
-        ordering = ['-created_at']
-
-    def __str__(self):
-        return f"{self.member_name} — {self.paid_amount or self.amount} {CURRENCY_SYMBOLS[self.currency]} — {self.get_status_display()}"
-
-
 class CashEntry(models.Model):
     """Money that enters or leaves the cash box, other than dues (dues stay in MembershipPayment)."""
     DIRECTION_CHOICES = [('out', 'Dépense'), ('in', 'Autre recette')]
@@ -187,6 +137,7 @@ class CashEntry(models.Model):
         ('transport', 'Transport'),
         ('donation', 'Don reçu'),
         ('sponsor', 'Partenaire ou sponsor'),
+        ('opening', 'Argent d’avant le site'),
         ('other', 'Autre'),
     ]
 

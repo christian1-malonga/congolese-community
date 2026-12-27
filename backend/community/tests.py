@@ -67,9 +67,6 @@ class PublicPagesTests(CommunityCase):
         phones = [item['phone'] for item in self.anonymous.get('/api/community/emergency/').data]
         self.assertIn('112', phones)
 
-    def test_support_hides_the_account_until_it_is_set(self):
-        self.assertEqual(self.anonymous.get('/api/community/support/').data, {'configured': False})
-
     def test_testimonial_waits_for_the_bureau(self):
         response = self.client_for(self.member).post('/api/community/testimonials/', {'quote': 'La NEUCA m’a accueilli dès mon arrivée à Chypre.', 'role': 'Étudiant'}, format='multipart')
         self.assertEqual(response.status_code, 201)
@@ -600,21 +597,6 @@ class CurrencyTests(CommunityCase):
         payment = MembershipPayment.objects.get(user=self.member)
         self.assertEqual((payment.amount, payment.currency, payment.paid_amount), (Decimal('220.00'), 'EUR', Decimal('4.00')))
         self.assertIn('4.00 € (soit 220 TL)', Notification.objects.filter(user=self.member, title='Cotisation enregistrée').get().body)
-
-    def test_transfer_in_pounds_is_credited_in_tl(self):
-        from core.models import BankDetails, PaymentClaim
-        BankDetails.objects.update_or_create(pk=1, defaults={'iban': 'TR330006100519786457841326'})
-        UserProfile.objects.filter(user=self.member).update(dues_start_date=timezone.localdate().replace(day=1))
-        member = self.client_for(self.member)
-        month = member.get('/api/membership/claims/').data['payable_months'][0]['month']
-        response = member.post('/api/membership/claims/', {'months': [month], 'currency': 'GBP', 'receipt': pdf('recu.pdf')}, format='multipart')
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data['currency'], 'GBP')
-        self.assertEqual(Decimal(response.data['paid_amount']), (Decimal(response.data['amount']) / 65).quantize(Decimal('0.01')))
-        claim = PaymentClaim.objects.get()
-        self.client_for(self.president).post(f'/api/membership/claims/{claim.id}/review/', {'action': 'confirm'}, format='json')
-        payment = MembershipPayment.objects.get(user=self.member)
-        self.assertEqual((payment.currency, payment.amount), ('GBP', claim.amount))
 
     def test_classified_price_and_rates(self):
         response = self.client_for(self.member).post('/api/community/classifieds/', {'title': 'Vélo', 'description': 'Vélo en bon état, peu servi.', 'contact': '0533', 'category': 'sale', 'price': '40', 'currency': 'USD'})

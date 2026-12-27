@@ -21,6 +21,13 @@ export const todayKey = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 };
 
+/** This month moved by a number of months, as « 2026-12 ». */
+export const monthKey = (offset = 0) => {
+  const now = new Date();
+  const month = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  return `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+};
+
 /** Formats a date-only API value without shifting it across time zones. */
 export const formatDate = (value?: string | null, fallback = 'Non renseignée') =>
   value ? new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : fallback;
@@ -28,15 +35,14 @@ export const formatDate = (value?: string | null, fallback = 'Non renseignée') 
 export const formatMonth = (value: string) =>
   new Date(`${value.slice(0, 7)}-01T00:00:00`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
+/** « de novembre 2026 », but « d’octobre 2026 ». */
+export const ofMonth = (value: string) => {
+  const month = formatMonth(value);
+  return /^[aeiouy]/i.test(month) ? `d’${month}` : `de ${month}`;
+};
+
 /** The API sends money as text such as "200.00". */
 export const formatAmount = (value: number | string) => Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
-
-/** How a bank-transfer receipt stands, with the colour of its badge. */
-export const claimStatus: Record<'pending' | 'confirmed' | 'rejected', { label: string; tone: 'yellow' | 'green' | 'red' }> = {
-  pending: { label: 'En attente', tone: 'yellow' },
-  confirmed: { label: 'Confirmé', tone: 'green' },
-  rejected: { label: 'Refusé', tone: 'red' },
-};
 
 export const formatFileSize = (bytes: number) =>
   bytes >= 1e6 ? `${(bytes / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo` : `${Math.max(1, Math.round(bytes / 1e3))} Ko`;
