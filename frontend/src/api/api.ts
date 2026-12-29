@@ -569,7 +569,10 @@ export const readChatDocument = async (file: File, signal?: AbortSignal): Promis
   return (await api.post<ChatDocument>('/api/chatbot/document/', data, { signal })).data;
 };
 
-/** Asks Nika a question, with the last messages so that she can follow the conversation. */
+/** Called when the chat opens: the server gets ready while the person writes, so the first answer is quick. */
+export const prepareChatbot = () => api.get('/api/chatbot/').then(() => undefined, () => undefined);
+
+/** Asks Nika a question, with the last messages so that he can follow the conversation. */
 export const askChatbot = async (
   question: { message: string; document?: ChatDocument; history: { role: 'user' | 'assistant'; content: string; document?: ChatDocument }[] },
   signal?: AbortSignal,
@@ -657,7 +660,7 @@ export interface ServiceGuide {
   title: string;
   summary: string;
   icon: 'passport' | 'residence' | 'card' | 'bus' | 'health' | 'money' | 'home' | 'school' | 'info';
-  steps: { id: number; title: string; points: string[]; order: number }[];
+  steps: { id: number; kind: 'step' | 'info'; title: string; points: string[]; order: number }[];
   documents: string[];
   notes: string[];
   order: number;

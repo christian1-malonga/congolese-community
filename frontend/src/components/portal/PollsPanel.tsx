@@ -57,7 +57,7 @@ const PollCard = ({ poll, onVoted }: { poll: Poll; onVoted: (poll: Poll) => void
                 <span className="block font-semibold">{option.label}</span>
                 {option.description && <span className="block text-sm text-muted-foreground">{option.description}</span>}
               </span>
-              {poll.results_visible && <span className="relative shrink-0 text-sm font-bold">{option.votes} voix · {share} %</span>}
+              {poll.results_visible && <span className="relative shrink-0 text-sm font-bold">{`${option.votes} voix · ${share}\u00a0%`}</span>}
             </label>
           );
         })}

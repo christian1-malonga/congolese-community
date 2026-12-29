@@ -59,6 +59,11 @@ def _words(text):
     return articles | {word[:6] for word in re.findall(r'\w+', text) if len(word) > 2 and word not in _STOP}
 
 
+# What people say, and the words of the statutes for the same thing.
+UNPAID = re.compile(r"pa(?:ie|ye|yer|yes|yé|yée|yons) (?:pas|plus)|pas pay|non pay|impay|conséquence|expuls|exclu|renvoy|puni|unpaid|not pay|n.t pay|expel|consequence", re.IGNORECASE)
+UNPAID_WORDS = {'sanctions devoirs': 2.5, 'fautes disciplinaires cotisation': 1}
+
+
 def _clean(text):
     text = re.sub(r'<(?:/p|/li|br)[^>]*>', ' ', str(text or ''))
     return re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', '', text))).strip()
@@ -161,9 +166,9 @@ def _published_sections(today, member):
     for article in NewsArticle.objects.filter(is_active=True):
         sections.append(Section(f'News: {article.title}', f'/news/{article.pk}', _join(article.date, article.excerpt, article.content), 'actualité news nouvelle article'))
     for service in Service.objects.filter(is_active=True).prefetch_related('steps'):
-        sections.append(Section(f'Guide: {service.title}', '/services', _service_text(service), SERVICE_KEYWORDS.get(service.icon, 'service guide procédure démarche'), weight=1.5))
+        sections.append(Section(f'Guide: {service.title}', f'/services#guide-{service.pk}', _service_text(service), SERVICE_KEYWORDS.get(service.icon, 'service guide procédure démarche'), weight=1.5))
     for line in ShuttleLine.objects.filter(is_active=True):
-        sections.append(Section(f'NEU shuttle: {line.name}', '/services', _shuttle_text(line), f'{SHUTTLE_KEYWORDS} {line.area}'))
+        sections.append(Section(f'NEU shuttle: {line.name}', '/services#navettes', _shuttle_text(line), f'{SHUTTLE_KEYWORDS} {line.area}'))
     sections += _faculty_sections()
     sections += _about_sections()
     for question in FAQ.objects.filter(is_active=True):
@@ -443,5 +448,8 @@ def site_knowledge(question, previous='', search=None, member=False, limit=4500)
     words = dict.fromkeys(_words(previous), 0.4) if search is None else {}
     words.update(dict.fromkeys(_words(question), 1 if search is None else 0.5))
     words.update(dict.fromkeys(_words(search or ''), 1))
+    if UNPAID.search(f'{question} {search or ""}'):
+        for related, weight in UNPAID_WORDS.items():
+            words.update(dict.fromkeys(_words(related), weight))
     passages = [] if search == '' else _best_passages([*former, *_published_sections(today, member), *pages], words, limit)
     return '\n\n'.join([_summary(today, contact, committee), *passages])

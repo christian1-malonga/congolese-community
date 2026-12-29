@@ -29,7 +29,7 @@ export const ChatWelcome = ({ firstName, onAsk }: { firstName: string; onAsk: (q
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col justify-center py-4">
       {/* The height is kept, so that the shortcuts do not move when the sentence changes. */}
-      <div className="flex min-h-[6.5rem] items-center justify-center gap-3.5">
+      <div className="flex min-h-[6.5rem] items-center [@media(max-height:560px)]:min-h-0 justify-center gap-3.5">
         <motion.span layout="position" transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="shrink-0"><Stars className="nika-arrive h-9 w-9 sm:h-10 sm:w-10" /></motion.span>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
@@ -48,7 +48,7 @@ export const ChatWelcome = ({ firstName, onAsk }: { firstName: string; onAsk: (q
       </div>
       <motion.ul initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }} className="mt-5 flex flex-wrap justify-center gap-2">
         {suggestions.map((suggestion) => (
-          <li key={suggestion}><button type="button" onClick={() => onAsk(suggestion)} className="min-h-10 rounded-xl border border-[var(--n-line)] bg-[var(--n-panel)] px-3.5 py-2 text-left text-sm text-[var(--n-text)] transition-colors hover:border-[var(--n-brand)] hover:bg-[var(--n-hover)]">{suggestion}</button></li>
+          <li key={suggestion}><button type="button" onClick={() => onAsk(suggestion)} className="min-h-11 rounded-xl border border-[var(--n-line)] bg-[var(--n-panel)] px-3.5 py-2 text-left text-sm text-[var(--n-text)] transition-colors hover:border-[var(--n-brand)] hover:bg-[var(--n-hover)]">{suggestion}</button></li>
         ))}
       </motion.ul>
     </div>

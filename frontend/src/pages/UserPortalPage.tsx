@@ -19,6 +19,7 @@ import {
   Vote,
   Wallet,
 } from 'lucide-react';
+import { CutText } from '@/components/CutText';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -43,14 +44,14 @@ import { useToast } from '@/hooks/use-toast';
 import { fetchCurrentUser, logoutUser, getOpportunities, getDocuments, fetchNotifications, updateMyCensus, fetchMembershipSummary, markNotificationsRead, Opportunity, Document, Notification, MembershipSummary } from '@/api/api';
 import type { CensusData, User } from '@/types';
 import { cn } from '@/lib/utils';
+import { useTabAddress } from '@/components/portal/useTabAddress';
 import { NotificationsList } from '@/components/portal/NotificationsList';
 
 type Tab = 'dashboard' | 'profile' | 'documents' | 'opportunities' | 'notifications' | 'account' | 'classifieds' | 'polls' | 'finances' | 'courses' | 'ideas';
 
-const HASH_TABS: Record<string, Tab> = {
-  '#recensement': 'profile', '#opportunites': 'opportunities', '#cotisations': 'account',
-  '#annonces': 'classifieds', '#votes': 'polls', '#finances': 'finances',
-  '#cours': 'courses', '#idees': 'ideas',
+const TAB_NAMES: Record<Tab, string> = {
+  dashboard: 'accueil', profile: 'recensement', documents: 'documents', opportunities: 'opportunites', notifications: 'notifications',
+  account: 'cotisations', classifieds: 'annonces', polls: 'votes', finances: 'finances', courses: 'cours', ideas: 'idees',
 };
 
 const roleLabels: Record<string, string> = { president: 'Président', admin: 'Administrateur' };
@@ -59,17 +60,7 @@ export const UserPortalPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
-  const [activeTab, setActiveTab] = useState<Tab>(() => HASH_TABS[window.location.hash] ?? 'dashboard');
-
-  // A link to /portal#cours while the portal is already open only changes the hash.
-  useEffect(() => {
-    const onHash = () => {
-      const tab = HASH_TABS[window.location.hash];
-      if (tab) setActiveTab(tab);
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
+  const [activeTab, setActiveTab] = useTabAddress<Tab>(TAB_NAMES, 'dashboard');
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -441,11 +432,10 @@ export const UserPortalPage = () => {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {documents.map((doc, index) => (
-            <Panel key={doc.id} className="card-hover flex flex-col p-5 md:p-6">
+            <Panel key={doc.id} className="card-hover relative flex min-w-0 flex-col p-5 md:p-6">
               <IconTile icon={FileText} tone={(['blue', 'yellow', 'red'] as const)[index % 3]} />
-              <h2 className="mt-4 text-lg">{doc.title}</h2>
-              <p className="mb-5 mt-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{doc.description}</p>
-              <Button variant="outline" className="mt-auto w-full" onClick={() => window.open(doc.file_url || doc.file, '_blank')}><ExternalLink className="h-4 w-4" /> Ouvrir le document</Button>
+              <div className="mb-5 mt-4"><CutText lines={4} name={doc.title} text={doc.description || ''} heading={<h2 className="mb-1 text-lg leading-snug text-foreground">{doc.title}</h2>} className="text-sm leading-relaxed text-muted-foreground" /></div>
+              <Button variant="outline" className="relative z-10 mt-auto w-full" onClick={() => window.open(doc.file_url || doc.file, '_blank')}><ExternalLink className="h-4 w-4" /> Ouvrir le document</Button>
             </Panel>
           ))}
         </div>

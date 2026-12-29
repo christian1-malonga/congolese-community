@@ -3,6 +3,7 @@ import { isAxiosError } from 'axios';
 import { BookOpen, Clock, Download, Plus, Search, Trash2, XCircle } from 'lucide-react';
 import { getFaculties, type Faculty } from '@/api/api';
 import { deleteStudyResource, fetchStudyResources, openStudyFile, shareStudyResource, STUDY_KINDS, type StudyKind, type StudyResource } from '@/api/community';
+import { CutText } from '@/components/CutText';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -120,33 +121,49 @@ export const StudyPanel = () => {
         />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visible.map((item) => (
-            <li key={item.id} className={cn('flex flex-col rounded-xl bg-card p-5 shadow-[var(--shadow-card)]', item.status === 'rejected' && 'opacity-80')}>
-              <div className="flex flex-wrap items-center gap-2">
-                <Pill tone="blue">{item.kind_label}</Pill>
-                {item.status === 'pending' && <Pill tone="yellow"><Clock className="h-3.5 w-3.5" aria-hidden="true" />En attente de validation</Pill>}
-                {item.status === 'rejected' && <Pill tone="red"><XCircle className="h-3.5 w-3.5" aria-hidden="true" />Refusé</Pill>}
-              </div>
-              {item.status === 'rejected' && item.reason && <p className="mt-3 rounded-lg bg-congo-red/5 p-3 text-sm text-congo-red">Raison : {item.reason}</p>}
-              <h3 className="mt-3 font-heading text-lg font-bold leading-snug">{item.title}</h3>
-              <p className="mt-1 text-sm font-semibold text-congo-blue">{[item.course, item.course_code].filter(Boolean).join(' · ')}</p>
-              {item.faculty && <p className="text-xs text-muted-foreground">{item.faculty}{item.academic_year && ` · ${item.academic_year}`}</p>}
-              {item.description && <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
-              <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
-                {item.file_type.toUpperCase()} · {formatFileSize(item.file_size)} · {item.author_name} · {formatDate(item.created_at.slice(0, 10))}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" variant={item.status === 'approved' ? 'hero' : 'outline'} disabled={opening === item.id} onClick={() => download(item)}>
-                  <Download className="mr-1 h-4 w-4" aria-hidden="true" />{opening === item.id ? 'Ouverture…' : ['pdf', 'jpg', 'jpeg', 'png'].includes(item.file_type) ? 'Ouvrir' : 'Télécharger'}
-                </Button>
-                {item.can_remove && (
-                  <Button size="sm" variant="ghost" className="text-congo-red hover:text-congo-red" onClick={() => setRemoval({ title: 'Supprimer ce document ?', description: `« ${item.title} » sera supprimé définitivement.`, run: async () => { await deleteStudyResource(item.id); load(); } })}>
-                    <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" />Supprimer
+          {visible.map((item) => {
+            const course = [item.course, item.course_code].filter(Boolean).join(' · ');
+            const faculty = [item.faculty || 'Faculté non précisée', item.academic_year].filter(Boolean).join(' · ');
+            const file = [item.file_type.toUpperCase(), formatFileSize(item.file_size), item.author_name, formatDate(item.created_at.slice(0, 10))].join(' · ');
+            const refused = item.status === 'rejected' && item.reason ? `Raison du refus : ${item.reason}` : '';
+            return (
+              <li key={item.id} className={cn('relative flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-xl)]', item.status === 'rejected' && 'opacity-80')}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Pill tone="blue">{item.kind_label}</Pill>
+                  {item.status === 'pending' && <Pill tone="yellow"><Clock className="h-3.5 w-3.5" aria-hidden="true" />En attente de validation</Pill>}
+                  {item.status === 'rejected' && <Pill tone="red"><XCircle className="h-3.5 w-3.5" aria-hidden="true" />Refusé</Pill>}
+                </div>
+                <p className="mb-1 mt-3 truncate text-sm font-semibold text-congo-blue">{course}</p>
+                <CutText
+                  always
+                  lines={3}
+                  name={item.title}
+                  text={item.description || 'Aucune précision donnée.'}
+                  preview={refused || item.description || (item.file_name ? `Fichier : ${item.file_name}` : 'Aucune précision donnée.')}
+                  subtitle={course}
+                  heading={<h3 className="mb-1 font-heading text-base font-bold leading-snug text-foreground">{item.title}</h3>}
+                  className={cn('text-sm leading-relaxed', refused ? 'text-congo-red' : 'text-muted-foreground')}
+                >
+                  {refused && <p className="rounded-lg bg-congo-red/5 p-3 text-sm text-congo-red">{refused}</p>}
+                  <div className="rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><p>{faculty}</p><p className="mt-1">{file}</p></div>
+                </CutText>
+                <div className="mt-auto pt-4 text-xs text-muted-foreground">
+                  <p className="truncate border-t border-border pt-3">{faculty}</p>
+                  <p className="mt-0.5 truncate">{file}</p>
+                </div>
+                <div className="relative z-10 mt-3 flex w-fit flex-wrap gap-2">
+                  <Button size="sm" variant={item.status === 'approved' ? 'hero' : 'outline'} disabled={opening === item.id} onClick={() => download(item)}>
+                    <Download className="mr-1 h-4 w-4" aria-hidden="true" />{opening === item.id ? 'Ouverture…' : ['pdf', 'jpg', 'jpeg', 'png'].includes(item.file_type) ? 'Ouvrir' : 'Télécharger'}
                   </Button>
-                )}
-              </div>
-            </li>
-          ))}
+                  {item.can_remove && (
+                    <Button size="sm" variant="ghost" className="text-congo-red hover:text-congo-red" onClick={() => setRemoval({ title: 'Supprimer ce document ?', description: `« ${item.title} » sera supprimé définitivement.`, run: async () => { await deleteStudyResource(item.id); load(); } })}>
+                      <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" />Supprimer
+                    </Button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -164,13 +181,13 @@ export const StudyPanel = () => {
           </select>
         </Field>
         <Field id="st-course" label="Matière">
-          <Input id="st-course" required maxLength={160} value={form.course} onChange={(event) => setForm({ ...form, course: event.target.value })} placeholder="Par exemple : Anatomie 1" />
+          <Input id="st-course" required maxLength={80} value={form.course} onChange={(event) => setForm({ ...form, course: event.target.value })} placeholder="Par exemple : Anatomie 1" />
         </Field>
         <Field id="st-code" label="Code du cours (facultatif)">
           <Input id="st-code" maxLength={30} value={form.course_code} onChange={(event) => setForm({ ...form, course_code: event.target.value })} placeholder="Par exemple : ANA101" />
         </Field>
-        <Field id="st-title" label="Titre" wide>
-          <Input id="st-title" required maxLength={160} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Par exemple : Examen final, janvier 2026" />
+        <Field id="st-title" label="Titre" hint={`Court et clair. ${form.title.length} / 60`} wide>
+          <Input id="st-title" required maxLength={60} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Par exemple : Examen final, janvier 2026" />
         </Field>
         <Field id="st-year" label="Année universitaire (facultatif)">
           <Input id="st-year" maxLength={20} value={form.academic_year} onChange={(event) => setForm({ ...form, academic_year: event.target.value })} placeholder="2025-2026" />
@@ -178,7 +195,7 @@ export const StudyPanel = () => {
         <Field id="st-file" label="Fichier" hint="PDF, Word, PowerPoint, Excel ou photo. 20 Mo au plus.">
           <Input id="st-file" type="file" required accept={ACCEPT} className="min-w-0 cursor-pointer file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-2 file:py-1 file:text-xs file:font-semibold file:text-primary-foreground" onChange={(event) => setForm({ ...form, file: event.target.files?.[0] || null })} />
         </Field>
-        <Field id="st-description" label="Précision (facultatif)" wide>
+        <Field id="st-description" label="Précision (facultatif)" hint={`La carte montre le début. Un clic ouvre tout le texte. ${form.description.length} / 1000`} wide>
           <Textarea id="st-description" rows={3} maxLength={1000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Chapitres couverts, professeur, corrigé inclus…" />
         </Field>
       </FormDialog>

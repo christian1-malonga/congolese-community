@@ -27,7 +27,7 @@ export const BusinessCard = ({ business }: { business: Brand }) => {
         <div className="flex min-w-0 flex-1 flex-col p-5">
           {business.short_tagline && <p className="line-clamp-2 break-words text-sm leading-relaxed text-muted-foreground">{cleanText(business.short_tagline, 24)}</p>}
 
-          {articles.length > 0 && (
+          {articles.length === 0 ? <p className="mt-4 flex h-12 items-center text-sm text-muted-foreground">{t('marketplace.no_article_yet')}</p> : (
             <div className="mt-4 flex items-center gap-2" aria-label={t('marketplace.article_count', { count: articles.length })}>
               {articles.slice(0, 4).map((article) => (
                 <img key={article.id} src={picture(article)} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-border" />

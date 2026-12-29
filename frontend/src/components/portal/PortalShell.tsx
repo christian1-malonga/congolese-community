@@ -49,7 +49,7 @@ const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 
 const CountPill = ({ value, className }: { value: number; className?: string }) => (
-  <span className={cn('inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-congo-red px-1.5 text-[11px] font-bold leading-none text-white', className)}>
+  <span className={cn('inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-congo-red px-1.5 text-xs font-bold leading-none text-white', className)}>
     {value > 99 ? '99+' : value}
   </span>
 );

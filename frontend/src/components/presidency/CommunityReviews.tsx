@@ -6,6 +6,7 @@ import {
   deleteStudyResource, deleteTestimonial, fetchStudyResourcesToReview, fetchTestimonialsToReview, openStudyFile,
   reviewStudyResource, reviewTestimonial, type StudyResource,
 } from '@/api/community';
+import { CutText } from '@/components/CutText';
 import { Button } from '@/components/ui/button';
 import { Pill } from '@/components/portal/PortalUI';
 import { formatDate, formatFileSize } from '@/components/portal/labels';
@@ -26,10 +27,10 @@ export const TestimonialsReview = () => (
     render={(item) => (
       <div className="flex gap-4">
         {item.photo && <img src={getMediaUrl(item.photo)} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" loading="lazy" />}
-        <div className="min-w-0">
-          <h3 className="font-heading text-lg font-bold leading-snug">{item.name}</h3>
-          {item.role && <p className="text-sm text-congo-blue">{item.role}</p>}
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">« {item.quote} »</p>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate font-heading text-lg font-bold leading-snug">{item.name}</h3>
+          <p className="truncate text-sm text-congo-blue">{item.role || 'Fonction non précisée'}</p>
+          <div className="mt-2"><CutText lines={3} name={item.name} text={item.quote} subtitle={item.role} className="text-sm leading-relaxed text-muted-foreground" /></div>
           <p className="mt-2 text-xs text-muted-foreground">Envoyé le {formatDate(item.created_at.slice(0, 10))}</p>
         </div>
       </div>
@@ -51,20 +52,20 @@ const StudyCard = ({ item }: { item: StudyResource }) => {
       setOpening(false);
     }
   };
+  const course = [item.course, item.course_code, item.academic_year].filter(Boolean).join(' · ');
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <Pill tone="blue">{item.kind_label}</Pill>
         {item.faculty && <Pill tone="yellow">{item.faculty}</Pill>}
       </div>
-      <h3 className="mt-2 font-heading text-lg font-bold leading-snug">{item.title}</h3>
-      <p className="text-sm font-semibold text-congo-blue">{[item.course, item.course_code, item.academic_year].filter(Boolean).join(' · ')}</p>
-      {item.description && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
+      <p className="mb-1 mt-2 truncate text-sm font-semibold text-congo-blue">{course}</p>
+      <CutText lines={3} name={item.title} text={item.description || 'Aucune précision donnée.'} subtitle={course} heading={<h3 className="mb-1 font-heading text-lg font-bold leading-snug text-foreground">{item.title}</h3>} className="text-sm leading-relaxed text-muted-foreground" />
       <p className="mt-2 text-xs text-muted-foreground">
         {item.file_type.toUpperCase()} · {formatFileSize(item.file_size)} · envoyé par {item.author_name} le {formatDate(item.created_at.slice(0, 10))}
         {item.status === 'approved' && ` · ${item.downloads} téléchargement${item.downloads > 1 ? 's' : ''}`}
       </p>
-      <Button size="sm" variant="outline" className="mt-3" disabled={opening} onClick={open}><Download className="mr-1 h-4 w-4" aria-hidden="true" />{opening ? 'Ouverture…' : 'Ouvrir le fichier'}</Button>
+      <Button size="sm" variant="outline" className="relative z-10 mt-3" disabled={opening} onClick={open}><Download className="mr-1 h-4 w-4" aria-hidden="true" />{opening ? 'Ouverture…' : 'Ouvrir le fichier'}</Button>
     </div>
   );
 };

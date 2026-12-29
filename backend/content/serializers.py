@@ -77,7 +77,7 @@ class ServiceStepSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ServiceStep
-        fields = ['id', 'title', 'points', 'order']
+        fields = ['id', 'kind', 'title', 'points', 'order']
 
 
 class ServiceSerializer(serializers.ModelSerializer):
@@ -176,10 +176,11 @@ class EventSerializer(PageDetailsMixin, serializers.ModelSerializer):
         return None
 
     def get_registrations_count(self, obj):
-        return obj.registrations.count()
+        # « registered » comes with the list; an event just added does not have it yet.
+        return obj.registered if hasattr(obj, 'registered') else obj.registrations.count()
 
     def get_is_full(self, obj):
-        return obj.capacity is not None and obj.registrations.count() >= obj.capacity
+        return obj.capacity is not None and self.get_registrations_count(obj) >= obj.capacity
 
 
 class EventRegistrationSerializer(serializers.ModelSerializer):

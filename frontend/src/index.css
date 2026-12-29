@@ -430,9 +430,13 @@ table { max-width: 100%; }
   h1 { line-height: 1.12; }
   h2, h3 { line-height: 1.2; }
   table { display: block; overflow-x: auto; white-space: nowrap; }
-  .fixed { max-width: calc(100vw - 1rem); }
-  /* The Nika chat sheet and its backdrop span the whole width. */
-  .fixed.nika, .fixed.nika-backdrop { max-width: none; }
+  /* A window in the middle of the screen keeps a small space on each side. */
+  .fixed[class*='translate-x-[-50%]'] { max-width: calc(100vw - 1rem); }
+}
+
+/* An iPhone or an iPad enlarges the whole page when the text of a field is smaller than 16 px. */
+@media (max-width: 640px), (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, select { font-size: 16px !important; }
 }
 
 @media (min-width: 1536px) {
@@ -463,6 +467,9 @@ table { max-width: 100%; }
   footer .mt-12 .flex { flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.25rem; }
   footer .mt-12 a, footer p { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 }
+
+/* Census: an answer still missing is shown in red. */
+.census-form :has(> [data-problem]) :is(input, button[role='combobox'], button[role='radio']) { border-color: hsl(var(--congo-red)); box-shadow: 0 0 0 1px hsl(var(--congo-red)); }
 
 /* ── Nika, the community assistant ─────────────────────────────────────────── */
 /* Black text on white or white text on black. One orange, for the sign and for what can be clicked. */

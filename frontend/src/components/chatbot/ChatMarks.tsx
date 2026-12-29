@@ -9,7 +9,7 @@ const STARS = [
   'M10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z',
 ];
 
-/** Nika's sign: the orange stars. They turn one after the other while she is thinking. */
+/** Nika's sign: the orange stars. They turn one after the other while he is thinking. */
 export const Stars = ({ className, thinking }: { className?: string; thinking?: boolean }) => (
   <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={cn('nika-stars shrink-0 text-[var(--n-brand)]', thinking && 'is-thinking', className)}>
     {STARS.map((star) => <path key={star} d={star} />)}

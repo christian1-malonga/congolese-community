@@ -93,7 +93,7 @@ export const DuesCalendar = ({ months, compact, selected, onPick }: { months: Du
       const content = (
         <>
           <span>{new Date(`${key}-01T00:00:00`).toLocaleDateString('fr-FR', { month: 'short' })} {key.slice(2, 4)}</span>
-          {status === 'paid' ? <Check className="h-4 w-4 text-congo-yellow" /> : <span className="text-[11px] font-medium">{look.text}</span>}
+          {status === 'paid' ? <Check className="h-4 w-4 text-congo-yellow" /> : <span className="text-xs font-medium">{look.text}</span>}
         </>
       );
       return onPick

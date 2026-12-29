@@ -15,7 +15,7 @@ export const SupportPage = () => (
     <PageIntro
       eyebrow="Diplômés, familles, amis"
       title="Soutenir la NEUCA"
-      description="Votre don aide la communauté congolaise de l’Université du Proche-Orient à accueillir, à aider et à rassembler ses membres."
+      description="Votre don aide la communauté congolaise de Near East University à accueillir, à aider et à rassembler ses membres."
     />
 
     <section className="section-container py-12 md:py-16">

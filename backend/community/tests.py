@@ -237,9 +237,18 @@ class TestimonialReviewTests(CommunityCase):
         Testimonial.objects.update(status='approved')
         self.assertNotIn('status', self.anonymous.get('/api/community/testimonials/').data[0])
 
-    def test_bureau_testimonial_is_published_at_once(self):
-        self._send(self.president)
-        self.assertEqual(Testimonial.objects.get().status, 'approved')
+    def test_the_president_testimonial_waits_too(self):
+        pk = self._send(self.president)
+        self.assertEqual(Testimonial.objects.get().status, 'pending')
+        self.assertEqual(self.anonymous.get('/api/community/testimonials/').data, [])
+        self.assertTrue(Notification.objects.filter(user=self.president, title='Témoignage à valider').exists())
+        self.assertEqual(self._review(pk, 'approve').status_code, 200)
+        self.assertEqual(len(self.anonymous.get('/api/community/testimonials/').data), 1)
+
+    def test_a_long_story_is_kept_whole(self):
+        story = 'La NEUCA m’a accueilli. ' * 100
+        response = self.client_for(self.member).post('/api/community/testimonials/', {'quote': story}, format='multipart')
+        self.assertEqual(response.data['quote'], story.strip())
 
     def test_author_can_delete(self):
         pk = self._send()

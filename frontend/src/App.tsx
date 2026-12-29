@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { Layout } from "@/components/layout/Layout";
 import { Chatbot } from "@/components/chatbot/Chatbot";
 
@@ -68,7 +69,7 @@ const App = () => (
             path="/"
             element={
               <>
-                <Chatbot />
+                <ErrorBoundary page="nika" silent><Chatbot /></ErrorBoundary>
                 <Layout />
               </>
             }

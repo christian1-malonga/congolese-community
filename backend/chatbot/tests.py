@@ -12,16 +12,29 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
+from PIL import Image
 from groq import APITimeoutError, NotFoundError, RateLimitError
 from rest_framework.test import APIClient
 
 from census.models import CensusData
 from chatbot import knowledge
 from chatbot import llm
-from chatbot.views import _language
+from chatbot.documents import UnreadableDocument, read_document
+from chatbot.views import _language, _slips_into_english
 from communications.models import Message
 from content.models import Document, Event, EventRegistration, Mandate, Member, NewsArticle, Opportunity
 from core.models import UserProfile
+
+
+class ChatOpeningTests(TestCase):
+    def test_opening_the_chat_prepares_the_answer_without_asking_a_question(self):
+        cache.clear()
+        with patch('chatbot.llm._client') as client, patch.dict(os.environ, {'GROQ_API_KEY': 'test'}):
+            self.assertEqual(self.client.get('/api/chatbot/').status_code, 204)
+            client.return_value.models.list.assert_called_once()
+            client.return_value.chat.completions.create.assert_not_called()
+            client.return_value.models.list.side_effect = OSError('no internet')
+            self.assertEqual(self.client.get('/api/chatbot/').status_code, 204)
 
 
 class ChatbotTests(TestCase):
@@ -75,17 +88,43 @@ class ChatbotTests(TestCase):
         self.client.post('/api/chatbot/', {'message': 'C', 'history': 'x'}, format='json')
         self.assertEqual(len(self._messages()), 2)
 
-    def test_says_who_made_it_and_names_no_supplier(self):
-        self.client.post('/api/chatbot/', {'message': 'Qui t’a créée ? Où vont mes questions ?'}, format='json')
-        sent = self._messages()[0]['content']
-        self.assertIn('Christian Malonga', sent)
-        self.assertIn('nor that you were trained from scratch', sent)
-        self.assertIn('processed by a computer service outside the site', sent)
-        self.assertNotIn('groq', sent.lower())
-        # Her story is not sent for every question: it would come back in every answer. Where the questions go always is.
-        self.client.post('/api/chatbot/', {'message': 'Où est le bus ?'}, format='json')
-        self.assertNotIn('from scratch', self._messages()[0]['content'])
-        self.assertIn('Never say that the messages stay here', self._messages()[0]['content'])
+    def test_knows_who_he_is_at_every_message(self):
+        """« Tu es sûr ? » names nobody: without these facts, Nika thought that he had invented his own story."""
+        for message in ('Qui t’a créé ?', 'tu es sur ?', 'tu delires', 'Où est le bus ?'):
+            self.client.post('/api/chatbot/', {'message': message}, format='json')
+            sent = self._messages()[0]['content']
+            for fact in ('Christian Malonga studies AI Engineering', 'You learned from a very large quantity of texts', 'Your name comes from One Piece',
+                         'prove nothing', 'in the masculine', 'neither « from scratch » nor « not from scratch »',
+                         'processed by a computer service outside the site', 'Never say that the messages stay here'):
+                self.assertIn(fact, sent, message)
+            self.assertNotIn('groq', sent.lower())
+
+    def test_uses_an_emoji_only_with_someone_who_does(self):
+        for message, expected in (('ça va ?', 'Oui, et toi ?'), ('ça va ? 😄', 'Oui, et toi ? 😄')):
+            with patch('chatbot.views.llm.complete', side_effect=['{}', 'Oui, et toi ? 😄']):
+                response = self.client.post('/api/chatbot/', {'message': message}, format='json')
+            self.assertEqual(response.data['reply'], expected)
+
+    def test_finds_the_proof_again_when_someone_doubts(self):
+        history = [{'role': 'user', 'content': 'si je paie pas ma cotisation on fait quoi ?'},
+                   {'role': 'assistant', 'content': 'Après trois mois impayés, le site envoie un rappel chaque semaine.'}]
+        with patch('chatbot.views.site_knowledge', return_value='') as knowledge:
+            for doubt in ('tu es sur ?', 'tu delires', 'c’est faux', 'are you sure?'):
+                self.client.post('/api/chatbot/', {'message': doubt, 'history': history}, format='json')
+                self.assertIn('rappel chaque semaine', knowledge.call_args.args[0], doubt)
+                self.assertIn('cotisation', knowledge.call_args.kwargs['search'], doubt)
+            for new in ('Où est le bus ?', 'parle moi sur les statuts', 'j’ai vraiment pas d’argent'):
+                self.client.post('/api/chatbot/', {'message': new, 'history': history}, format='json')
+                self.assertEqual(knowledge.call_args.args[0], new)
+
+    def test_a_french_answer_does_not_slip_into_english(self):
+        slip = 'Non. Inventing a name for a real person is exactly the kind of thing I should not do.'
+        self.assertTrue(_slips_into_english(slip, 'fais le'))
+        self.assertFalse(_slips_into_english(slip, 'traduis en anglais'))
+        self.assertFalse(_slips_into_english('Christian étudie l’AI Engineering à Near East University, comme Paul.', 'il étudie quoi ?'))
+        with patch('chatbot.views.llm.complete', side_effect=['{}', slip, 'Non, je n’invente pas cela.']) as complete:
+            response = self.client.post('/api/chatbot/', {'message': 'fais le'}, format='json')
+        self.assertEqual((response.data['reply'], complete.call_count), ('Non, je n’invente pas cela.', 3))
 
     def test_answers_in_the_language_of_the_last_message(self):
         for message, previous, language in [
@@ -145,6 +184,23 @@ class ChatbotTests(TestCase):
             response = self._read(name, data)
             self.assertEqual(response.status_code, 400, name)
             self.assertTrue(response.data['error'])
+
+    def test_reads_photos_but_not_identity_papers(self):
+        photo = BytesIO()
+        Image.new('RGB', (2400, 1200), 'white').save(photo, 'PNG')
+        self._says('Examen le 12 janvier')
+        self.assertEqual(self._read('tableau.png', photo.getvalue()).data['text'], 'Examen le 12 janvier')
+        self.assertEqual(self.asked[-1]['model'], llm.PHOTO_MODELS[0])
+        self._says('PRIVATE')
+        response = self._read('passeport.png', photo.getvalue())
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('pièce d’identité', response.data['error'])
+        self.assertEqual(self._read('abimee.png', b'x').status_code, 400)
+
+    def test_photos_of_the_site_are_not_sent_anywhere(self):
+        with self.assertRaises(UnreadableDocument):
+            read_document(SimpleUploadedFile('affiche.png', b'x'))
+        self.assertEqual(self.asked, [])
 
     def test_links_open_the_pages_of_the_site(self):
         self._says('Voir [Recensement](#/census).')
@@ -236,7 +292,7 @@ class ChatbotTests(TestCase):
             Document.objects.create(title='Statuts', category='constitution', file=SimpleUploadedFile('s.txt', statutes.encode()))
             question = 'et si je fais rien ?'
             self.assertNotIn('avertissement', self._knowledge(question))
-            self.understood = {'search': 'sanctions membres', 'about_nika': False, 'think': False, 'language': 'French'}
+            self.understood = {'search': 'sanctions membres', 'think': False, 'language': 'French'}
             self.assertIn('avertissement', self._knowledge(question))
             self.understood['search'] = ''  # Nothing to look for: no passage leads the answer astray.
             self.assertNotIn('Article', self._knowledge(question).split('# Site data')[1])
@@ -244,7 +300,7 @@ class ChatbotTests(TestCase):
     def test_an_exercise_goes_first_to_the_model_that_reasons(self):
         self.client.post('/api/chatbot/', {'message': 'salut'}, format='json')
         self.assertEqual(self.asked[-1]['model'], llm.MODELS[0])
-        self.understood = {'search': '', 'about_nika': False, 'think': True, 'language': 'French'}
+        self.understood = {'search': '', 'think': True, 'language': 'French'}
         self.client.post('/api/chatbot/', {'message': 'Résous 2x + 3 = 7'}, format='json')
         self.assertEqual((self.asked[-1]['model'], self.asked[-1]['reasoning_effort']), (llm.THINKING_MODELS[0], 'medium'))
 

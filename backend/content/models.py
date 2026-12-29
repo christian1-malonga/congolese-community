@@ -8,20 +8,20 @@ from django.utils import timezone
 
 class Event(models.Model):
     CATEGORY_CHOICES = [
-        ('cultural', 'Cultural'),
-        ('academic', 'Academic'),
+        ('cultural', 'Culturel'),
+        ('academic', 'Académique'),
         ('social', 'Social'),
-        ('sports', 'Sports'),
-        ('other', 'Other'),
+        ('sports', 'Sport'),
+        ('other', 'Autre'),
     ]
 
-    title = models.CharField(max_length=255)
-    description = models.TextField()
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='other')
-    date = models.DateField()
-    time = models.CharField(max_length=50, blank=True, null=True)
-    location = models.CharField(max_length=255, blank=True, null=True)
-    image = models.ImageField(upload_to='events/', blank=True, null=True)
+    title = models.CharField('Titre', max_length=255)
+    description = models.TextField('Description')
+    category = models.CharField('Catégorie', max_length=20, choices=CATEGORY_CHOICES, default='other')
+    date = models.DateField('Date')
+    time = models.CharField('Heure', max_length=50, blank=True, null=True)
+    location = models.CharField('Lieu', max_length=255, blank=True, null=True)
+    image = models.ImageField('Image', upload_to='events/', blank=True, null=True)
     album = models.ForeignKey(
         'gallery.GalleryHighlight', on_delete=models.SET_NULL, null=True, blank=True,
         related_name='+', verbose_name='Album photo',
@@ -30,17 +30,19 @@ class Event(models.Model):
         'Places disponibles', blank=True, null=True,
         help_text="Nombre maximum de participants. Laisser vide pour un nombre illimité.",
     )
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField('Visible sur le site', default=True)
     reminder_refused = models.BooleanField(
         'Rappel refusé', default=False,
         help_text='Le bureau a choisi de ne pas envoyer le rappel de la veille aux inscrits.',
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField('Créé le', auto_now_add=True)
 
     def __str__(self):
         return self.title
 
     class Meta:
+        verbose_name = 'Événement'
+        verbose_name_plural = 'Événements'
         ordering = ['-date']
 
 
@@ -71,31 +73,33 @@ class EventRegistration(models.Model):
 
 
 class NewsArticle(models.Model):
-    title = models.CharField(max_length=255)
-    excerpt = models.TextField(blank=True)
-    content = models.TextField()
-    image = models.ImageField(upload_to='news/', blank=True, null=True)
+    title = models.CharField('Titre', max_length=255)
+    excerpt = models.TextField('Résumé', blank=True)
+    content = models.TextField('Texte')
+    image = models.ImageField('Image', upload_to='news/', blank=True, null=True)
     album = models.ForeignKey(
         'gallery.GalleryHighlight', on_delete=models.SET_NULL, null=True, blank=True,
         related_name='+', verbose_name='Album photo',
     )
     # Day of publication. Editable, so that an older post keeps its own date.
-    date = models.DateField(default=timezone.localdate)
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    date = models.DateField('Date de publication', default=timezone.localdate)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+    created_at = models.DateTimeField('Créé le', auto_now_add=True)
 
     def __str__(self):
         return self.title
 
     class Meta:
+        verbose_name = 'Actualité'
+        verbose_name_plural = 'Actualités'
         ordering = ['-date', '-created_at']
 
 
 class ContentMedia(models.Model):
     """A photo or a video shown on the page of one event or one news article."""
 
-    event = models.ForeignKey(Event, on_delete=models.CASCADE, null=True, blank=True, related_name='media')
-    article = models.ForeignKey(NewsArticle, on_delete=models.CASCADE, null=True, blank=True, related_name='media')
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, null=True, blank=True, related_name='media', verbose_name='Événement')
+    article = models.ForeignKey(NewsArticle, on_delete=models.CASCADE, null=True, blank=True, related_name='media', verbose_name='Actualité')
     file = models.FileField('Photo ou vidéo', upload_to='content/media/')
     poster = models.ImageField('Image avant lecture', upload_to='content/posters/', blank=True)
     order = models.PositiveIntegerField('Ordre', default=0)
@@ -121,40 +125,42 @@ class ContentMedia(models.Model):
 
 class Opportunity(models.Model):
     TYPE_CHOICES = [
-        ('job', 'Job'),
-        ('internship', 'Internship'),
-        ('scholarship', 'Scholarship'),
-        ('project', 'Project'),
-        ('other', 'Other'),
+        ('job', 'Emploi'),
+        ('internship', 'Stage'),
+        ('scholarship', 'Bourse'),
+        ('project', 'Projet'),
+        ('other', 'Autre'),
     ]
 
-    title = models.CharField(max_length=255)
-    company = models.CharField(max_length=255, blank=True, null=True)
-    location = models.CharField(max_length=255, blank=True, null=True)
-    description = models.TextField()
-    opportunity_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='job')
-    link = models.URLField(blank=True, null=True)
-    deadline = models.DateField(blank=True, null=True)
-    image = models.ImageField(upload_to='opportunities/', blank=True, null=True)
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    title = models.CharField('Titre', max_length=255)
+    company = models.CharField('Entreprise ou organisme', max_length=255, blank=True, null=True)
+    location = models.CharField('Lieu', max_length=255, blank=True, null=True)
+    description = models.TextField('Description')
+    opportunity_type = models.CharField('Type', max_length=20, choices=TYPE_CHOICES, default='job')
+    link = models.URLField('Lien', blank=True, null=True)
+    deadline = models.DateField('Date limite', blank=True, null=True)
+    image = models.ImageField('Image', upload_to='opportunities/', blank=True, null=True)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+    created_at = models.DateTimeField('Créé le', auto_now_add=True)
 
     def __str__(self):
         return self.title
 
     class Meta:
+        verbose_name = 'Opportunité'
+        verbose_name_plural = 'Opportunités'
         ordering = ['-created_at']
 
 
 class Mandate(models.Model):
-    title = models.CharField(max_length=255, default='Mandat Général')
-    academic_year = models.CharField(max_length=50, default='2025 - 2026')
-    president_name = models.CharField(max_length=255, blank=True, null=True)
-    start_date = models.DateField(blank=True, null=True)
-    end_date = models.DateField(blank=True, null=True)
-    is_current = models.BooleanField(default=True)
-    description = models.TextField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    title = models.CharField('Titre', max_length=255, default='Mandat Général')
+    academic_year = models.CharField('Année universitaire', max_length=50, default='2025 - 2026')
+    president_name = models.CharField('Président', max_length=255, blank=True, null=True)
+    start_date = models.DateField('Début', blank=True, null=True)
+    end_date = models.DateField('Fin', blank=True, null=True)
+    is_current = models.BooleanField('En cours', default=True)
+    description = models.TextField('Description', blank=True, null=True)
+    created_at = models.DateTimeField('Créé le', auto_now_add=True)
 
     def __str__(self):
         return f"Mandat {self.academic_year} ({'Actuel' if self.is_in_current_period else 'Historique'})"
@@ -191,31 +197,31 @@ class Mandate(models.Model):
 
 class Member(models.Model):
     POSITION_CHOICES = [
-        ('presidency', 'Presidency'),
-        ('secretariat', 'Secretariat'),
-        ('treasury', 'Treasury'),
-        ('social', 'Social Department'),
-        ('culture', 'Culture Department'),
-        ('media', 'Media Department'),
-        ('sport', 'Sport Department'),
+        ('presidency', 'Présidence'),
+        ('secretariat', 'Secrétariat'),
+        ('treasury', 'Trésorerie'),
+        ('social', 'Affaires sociales'),
+        ('culture', 'Culture'),
+        ('media', 'Médias'),
+        ('sport', 'Sport'),
     ]
 
-    mandate = models.ForeignKey(Mandate, on_delete=models.SET_NULL, null=True, blank=True, related_name='members')
-    name = models.CharField(max_length=255)
-    role = models.CharField(max_length=255)
-    position = models.CharField(max_length=20, choices=POSITION_CHOICES, default='presidency')
-    image = models.ImageField(upload_to='members/', blank=True, null=True)
-    bio = models.TextField(blank=True)
-    full_story = models.TextField(blank=True)
-    email = models.EmailField(blank=True)
-    phone = models.CharField(max_length=50, blank=True)
-    social = models.JSONField(default=dict, blank=True)
-    focus_position = models.CharField(max_length=50, blank=True, default='50% 10%')
-    academic_year = models.CharField(max_length=50, default='2025 - 2026')
-    is_current = models.BooleanField(default=True)
-    is_active = models.BooleanField(default=True)
-    is_alumni = models.BooleanField(default=False)
-    order = models.PositiveIntegerField(default=0)
+    mandate = models.ForeignKey(Mandate, on_delete=models.SET_NULL, null=True, blank=True, related_name='members', verbose_name='Mandat')
+    name = models.CharField('Nom', max_length=255)
+    role = models.CharField('Fonction', max_length=255)
+    position = models.CharField('Pôle', max_length=20, choices=POSITION_CHOICES, default='presidency')
+    image = models.ImageField('Photo', upload_to='members/', blank=True, null=True)
+    bio = models.TextField('Présentation courte', blank=True)
+    full_story = models.TextField('Présentation complète', blank=True)
+    email = models.EmailField('E-mail', blank=True)
+    phone = models.CharField('Téléphone', max_length=50, blank=True)
+    social = models.JSONField('Réseaux sociaux', default=dict, blank=True)
+    focus_position = models.CharField('Cadrage de la photo', max_length=50, blank=True, default='50% 10%')
+    academic_year = models.CharField('Année universitaire', max_length=50, default='2025 - 2026')
+    is_current = models.BooleanField('En fonction', default=True)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+    is_alumni = models.BooleanField('Diplômé', default=False)
+    order = models.PositiveIntegerField('Ordre', default=0)
 
     class Meta:
         ordering = ['order', 'name', 'id']
@@ -228,15 +234,17 @@ class Member(models.Model):
 
 
 class Partner(models.Model):
-    name = models.CharField(max_length=255)
-    partner_type = models.CharField(max_length=100, default='Partner')
-    description = models.TextField(blank=True)
-    logo = models.ImageField(upload_to='partners/', blank=True, null=True)
-    website = models.URLField(blank=True, null=True)
-    is_active = models.BooleanField(default=True)
-    order = models.PositiveIntegerField(default=0)
+    name = models.CharField('Nom', max_length=255)
+    partner_type = models.CharField('Type de partenaire', max_length=100, default='Partner')
+    description = models.TextField('Description', blank=True)
+    logo = models.ImageField('Logo', upload_to='partners/', blank=True, null=True)
+    website = models.URLField('Site web', blank=True, null=True)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+    order = models.PositiveIntegerField('Ordre', default=0)
 
     class Meta:
+        verbose_name = 'Partenaire'
+        verbose_name_plural = 'Partenaires'
         ordering = ['order', 'name']
 
     def __str__(self):
@@ -244,17 +252,19 @@ class Partner(models.Model):
 
 
 class Alumni(models.Model):
-    name = models.CharField(max_length=255)
-    role = models.CharField(max_length=255)
-    bio = models.TextField(blank=True)
-    image = models.ImageField(upload_to='alumni/', blank=True, null=True)
-    academic_year = models.CharField(max_length=50, blank=True)
+    name = models.CharField('Nom', max_length=255)
+    role = models.CharField('Diplôme ou métier', max_length=255)
+    bio = models.TextField('Présentation', blank=True)
+    image = models.ImageField('Photo', upload_to='alumni/', blank=True, null=True)
+    academic_year = models.CharField('Année universitaire', max_length=50, blank=True)
     # The graduation the person belongs to: the site shows its month and year, such as « juin 2026 ».
-    graduation_date = models.DateField(blank=True, null=True)
-    is_active = models.BooleanField(default=True)
-    order = models.PositiveIntegerField(default=0)
+    graduation_date = models.DateField('Date de diplôme', blank=True, null=True)
+    is_active = models.BooleanField('Visible sur le site', default=True)
+    order = models.PositiveIntegerField('Ordre', default=0)
 
     class Meta:
+        verbose_name = 'Diplômé'
+        verbose_name_plural = 'Diplômés'
         # People without a date come last, with any database.
         ordering = [models.F('graduation_date').desc(nulls_last=True), 'order', 'name', 'id']
 
@@ -263,12 +273,14 @@ class Alumni(models.Model):
 
 
 class FAQ(models.Model):
-    question = models.CharField(max_length=500)
-    answer = models.TextField()
-    is_active = models.BooleanField(default=True)
-    order = models.PositiveIntegerField(default=0)
+    question = models.CharField('Question', max_length=500)
+    answer = models.TextField('Réponse')
+    is_active = models.BooleanField('Visible sur le site', default=True)
+    order = models.PositiveIntegerField('Ordre', default=0)
 
     class Meta:
+        verbose_name = 'Question fréquente'
+        verbose_name_plural = 'Questions fréquentes'
         ordering = ['order']
 
     def __str__(self):
@@ -296,6 +308,8 @@ class Document(models.Model):
         return self.title
 
     class Meta:
+        verbose_name = 'Document'
+        verbose_name_plural = 'Documents'
         ordering = ['-uploaded_at']
 
 
@@ -345,7 +359,10 @@ class Service(models.Model):
 
 
 class ServiceStep(models.Model):
+    KIND_CHOICES = [('step', 'Étape à faire'), ('info', 'Information à lire')]
+
     service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='steps', verbose_name='Service')
+    kind = models.CharField('Type', max_length=10, choices=KIND_CHOICES, default='step', help_text='Une étape se coche et se compte. Une information se lit seulement.')
     title = models.CharField('Titre de l’étape', max_length=255)
     points = models.TextField('Détails', help_text='Un point par ligne. Commencez par « Important : » ou « Attention : » pour le mettre en avant. Les liens https://… deviennent cliquables.')
     order = models.PositiveIntegerField('Ordre', default=0)
@@ -463,24 +480,24 @@ class Department(models.Model):
 class AboutPage(models.Model):
     """The single editable text of the About page. The president edits it from the presidency space."""
 
-    title = models.CharField(max_length=200)
-    intro = models.TextField()
-    hero_image = models.ImageField(upload_to='about/', blank=True, null=True)
-    mission_title = models.CharField(max_length=200)
-    mission_text = models.TextField()
-    mission_points = models.JSONField(default=list, blank=True)
-    mission_quote = models.CharField(max_length=300, blank=True)
-    activities = models.JSONField(default=list, blank=True)
-    values = models.JSONField(default=list, blank=True)
-    president_quote = models.TextField(blank=True)
-    advisor_name = models.CharField(max_length=200, blank=True)
-    advisor_role = models.CharField(max_length=200, blank=True)
-    advisor_text = models.TextField(blank=True)
-    advisor_photo = models.ImageField(upload_to='about/', blank=True, null=True)
-    history = models.JSONField(default=list, blank=True)
-    cta_title = models.CharField(max_length=200, blank=True)
-    cta_text = models.TextField(blank=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    title = models.CharField('Titre', max_length=200)
+    intro = models.TextField('Introduction')
+    hero_image = models.ImageField('Image du haut', upload_to='about/', blank=True, null=True)
+    mission_title = models.CharField('Titre de la mission', max_length=200)
+    mission_text = models.TextField('Texte de la mission')
+    mission_points = models.JSONField('Points de la mission', default=list, blank=True)
+    mission_quote = models.CharField('Phrase de la mission', max_length=300, blank=True)
+    activities = models.JSONField('Activités', default=list, blank=True)
+    values = models.JSONField('Valeurs', default=list, blank=True)
+    president_quote = models.TextField('Mot du président', blank=True)
+    advisor_name = models.CharField('Nom du conseiller', max_length=200, blank=True)
+    advisor_role = models.CharField('Fonction du conseiller', max_length=200, blank=True)
+    advisor_text = models.TextField('Présentation du conseiller', blank=True)
+    advisor_photo = models.ImageField('Photo du conseiller', upload_to='about/', blank=True, null=True)
+    history = models.JSONField('Histoire', default=list, blank=True)
+    cta_title = models.CharField('Titre du bas de page', max_length=200, blank=True)
+    cta_text = models.TextField('Texte du bas de page', blank=True)
+    updated_at = models.DateTimeField('Mis à jour le', auto_now=True)
 
     class Meta:
         verbose_name = 'Page À propos'
@@ -532,7 +549,7 @@ DEFAULT_ABOUT = {
     'history': [
         {'year': '2019', 'title': 'La naissance', 'text': 'La communauté congolaise de Near East University est créée pour représenter et rassembler les Congolais du campus.'},
         {'year': '2019 – 2022', 'title': 'Des années difficiles', 'text': 'Des défis d’organisation ralentissent les activités, mais le lien entre les membres demeure.'},
-        {'year': '2023', 'title': 'La renaissance', 'text': 'Sous la direction de M. Henock Ngitukukulu, la communauté retrouve une structure, un comité et de l’élan.'},
+        {'year': '2023', 'title': 'La renaissance', 'text': 'Sous la direction de M. Henock Ngitukulu, la communauté retrouve une structure, un comité et de l’élan.'},
         {'year': 'Depuis 2025', 'title': 'Croissance et stabilité', 'text': 'Avec M. Christian Malonga comme président, la communauté se modernise : recensement, site web, services et nouveaux projets.'},
     ],
     'cta_title': 'Faites partie de notre histoire',

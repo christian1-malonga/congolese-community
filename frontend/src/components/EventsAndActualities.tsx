@@ -57,7 +57,7 @@ const EntryRow = ({ entry, icon: Icon }: { entry: Entry; icon: IconType }) => {
   const [broken, setBroken] = useState(false);
   return (
     <Link to={entry.to} className="group flex items-center gap-4 rounded-xl p-2 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue sm:gap-5">
-      <span className="h-28 w-24 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-hero sm:w-36">
+      <span className="h-[7.5rem] w-24 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-hero sm:h-28 sm:w-36">
         {entry.image && !broken
           ? <img src={getMediaUrl(entry.image)} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           : <span className="flex h-full items-center justify-center text-white/60"><Icon className="h-9 w-9" /></span>}

@@ -194,7 +194,7 @@ class MemberCensusTests(ManagedCase):
         'first_name': 'Ana', 'last_name': 'Test', 'post_name': 'B', 'gender': 'Female', 'place_of_birth': 'Kinshasa', 'date_of_birth': '2000-01-01',
         'status': 'worker', 'profession': 'Infirmière', 'year_of_arrival': '2022-01-01', 'home_country_residence': 'Kinshasa',
         'street_name': 'A', 'building_name': 'B', 'door_number': '1', 'city_of_residence': 'Girne', 'latitude': 35.1, 'longitude': 33.3,
-        'email': 'member@example.com', 'phone_number': '1', 'whatsapp_number': '1', 'passport_number': 'P1', 'passport_expiration_date': '2031-01-01', 'is_ill': False,
+        'email': 'member@example.com', 'phone_number': '1', 'whatsapp_number': '1', 'passport_number': 'OB1234567', 'passport_expiration_date': '2031-01-01', 'is_ill': False,
         'father_name': 'F', 'father_phone': '1', 'mother_name': 'M', 'mother_phone': '1',
     }
 

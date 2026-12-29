@@ -128,9 +128,9 @@ const BusinessDetailPage = () => {
                   <img src={picture(article)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
                   {article.price && <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-congo-blue shadow">{formatMoney(article.price, article.currency)}</span>}
                 </span>
-                <span className="block min-w-0 p-3 sm:p-4">
+                <span className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
                   <span className="line-clamp-2 break-words font-heading text-base font-bold leading-snug sm:text-lg">{article.name}</span>
-                  <span className="mt-1 block text-xs font-semibold text-muted-foreground">{t('marketplace.detail.see_article')}</span>
+                  <span className="mt-auto block pt-1 text-xs font-semibold text-muted-foreground">{t('marketplace.detail.see_article')}</span>
                 </span>
               </button>
             ))}

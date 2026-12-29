@@ -175,8 +175,8 @@ export const CommitteePage = () => {
         title={t('committee_page.title')}
         description={t('committee_page.description')}
         stats={members && currentCount ? [
-          { value: currentCount, label: t('committee_page.stats.members') },
-          { value: departments.length, label: t('committee_page.stats.departments') },
+          { value: currentCount, label: t('committee_page.stats.members', { count: currentCount }) },
+          { value: departments.length, label: t('committee_page.stats.departments', { count: departments.length }) },
           ...(year ? [{ value: year.replace(/\s/g, ''), label: t('committee_page.stats.mandate') }] : []),
         ] : undefined}
       />

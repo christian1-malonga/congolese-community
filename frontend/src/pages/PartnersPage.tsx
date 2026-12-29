@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Handshake } from 'lucide-react';
 import { getMediaUrl, getPartners, type Partner } from '@/api/api';
+import { CutText } from '@/components/CutText';
 import { Button } from '@/components/ui/button';
 import { ContactBand, PageIntro } from '@/components/community/PageIntro';
 import { initials } from '@/components/marketplace/shared';
@@ -37,8 +38,8 @@ export const PartnersPage = () => {
             {partners.map((partner, index) => {
               const logo = partner.logo_url || partner.logo;
               return (
-                <li key={partner.id} className="flex min-w-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-xl sm:p-8">
-                  <div className="flex items-start gap-4">
+                <li key={partner.id} className="relative flex min-w-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-xl sm:p-8">
+                  <div className="flex items-center gap-4">
                     {logo ? (
                       <img src={getMediaUrl(logo)} alt="" className="h-16 w-16 shrink-0 rounded-2xl bg-white object-contain p-1 ring-1 ring-border" />
                     ) : (
@@ -46,12 +47,12 @@ export const PartnersPage = () => {
                     )}
                     <div className="min-w-0">
                       <span className="inline-block rounded-full bg-congo-blue/10 px-3 py-1 text-xs font-bold text-congo-blue">{partner.partner_type}</span>
-                      <h2 className="mt-2 break-words text-xl leading-snug">{partner.name}</h2>
+                      <h2 className="mt-2 line-clamp-2 break-words text-xl leading-snug">{partner.name}</h2>
                     </div>
                   </div>
-                  {partner.description && <p className="mt-5 flex-1 leading-relaxed text-muted-foreground">{partner.description}</p>}
+                  {partner.description && <div className="mt-5"><CutText lines={3} name={partner.name} text={partner.description} subtitle={partner.partner_type} className="leading-relaxed text-muted-foreground" /></div>}
                   {partner.website && (
-                    <a href={partner.website} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-bold text-congo-blue hover:underline">
+                    <a href={partner.website} target="_blank" rel="noopener noreferrer" className="relative z-10 mt-auto inline-flex w-fit items-center gap-2 pt-5 text-sm font-bold text-congo-blue hover:underline">
                       {partner.website.includes('instagram.com') ? t('community_pages.partners.instagram') : t('community_pages.partners.website')} <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
                   )}

@@ -66,7 +66,7 @@ const FAQPage = () => {
           <div className="mt-6 flex flex-col gap-3">
             <Button asChild variant="secondary" size="lg"><a href="https://wa.me/905338628497" target="_blank" rel="noopener noreferrer"><FaWhatsapp /> WhatsApp</a></Button>
             <Button asChild variant="outline" size="lg" className="border-white/30 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"><a href="https://www.instagram.com/neucongoleseassociation1" target="_blank" rel="noopener noreferrer"><FaInstagram /> Instagram</a></Button>
-            <Link to="/contact" className="mt-1 text-center text-sm font-semibold text-primary-foreground/80 underline-offset-4 hover:underline">{t('community_pages.faq.contact_page')}</Link>
+            <Link to="/contact" className="mt-1 py-2 text-center text-sm font-semibold text-primary-foreground/80 underline-offset-4 hover:underline">{t('community_pages.faq.contact_page')}</Link>
           </div>
         </aside>
       </section>

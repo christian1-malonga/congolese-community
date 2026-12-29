@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { CalendarDays, Clock, Edit2, Eye, EyeOff, MapPin, Newspaper, Plus, Trash2, Users, type LucideIcon } from 'lucide-react';
+import { ShowMore } from '@/components/ShowMore';
+import { useShowMore } from '@/hooks/useShowMore';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -59,6 +61,8 @@ export const EventsManager = () => {
     return upcoming || (a.date >= today ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
   });
 
+  const { shown, left, more } = useShowMore(sorted, 9, 'president-events');
+
   const open = (event: Event | null) => {
     setPhoto(null);
     setForm({
@@ -97,8 +101,9 @@ export const EventsManager = () => {
       {items === null ? (failed ? <LoadFailed onRetry={refresh} /> : <ListSkeleton />) : sorted.length === 0 ? (
         <EmptyPanel icon={CalendarDays} title="Aucun événement" description="Ajoutez le premier événement : il apparaîtra sur l’accueil et dans la page Événements." />
       ) : (
+        <>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {sorted.map((event) => (
+          {shown.map((event) => (
             <PublicationCard
               key={event.id}
               title={event.title}
@@ -124,6 +129,8 @@ export const EventsManager = () => {
             </PublicationCard>
           ))}
         </div>
+        <ShowMore left={left} onMore={more} />
+        </>
       )}
 
       {form && (
@@ -176,6 +183,8 @@ export const NewsManager = () => {
   const [photo, setPhoto] = useState<File | null>(null);
   const [removal, setRemoval] = useState<Removal | null>(null);
 
+  const { shown, left, more } = useShowMore(items ?? [], 9, 'president-news');
+
   const open = (article: NewsArticle | null) => {
     setPhoto(null);
     setForm({ article, draft: article ? { title: article.title, excerpt: article.excerpt, content: article.content, is_active: article.is_active } : { title: '', excerpt: '', content: '', is_active: true } });
@@ -198,8 +207,9 @@ export const NewsManager = () => {
       {items === null ? (failed ? <LoadFailed onRetry={refresh} /> : <ListSkeleton />) : items.length === 0 ? (
         <EmptyPanel icon={Newspaper} title="Aucune actualité" description="Ajoutez la première : elle apparaîtra sur l’accueil et dans la page Actualités." />
       ) : (
+        <>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((article) => (
+          {shown.map((article) => (
             <PublicationCard
               key={article.id}
               title={article.title}
@@ -216,6 +226,8 @@ export const NewsManager = () => {
             </PublicationCard>
           ))}
         </div>
+        <ShowMore left={left} onMore={more} />
+        </>
       )}
 
       {form && (

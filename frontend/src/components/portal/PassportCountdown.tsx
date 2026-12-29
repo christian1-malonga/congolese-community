@@ -40,7 +40,7 @@ export const PassportCountdown = ({ expiration, className }: { expiration: strin
         {parts.map(({ value, label }, index) => (
           <span key={label} className="min-w-0 px-0.5">
             <span className={cn('block whitespace-nowrap font-heading text-2xl font-bold leading-none tabular-nums min-[360px]:text-[1.7rem] sm:text-3xl', index === 0 && 'text-congo-yellow')}>{value}</span>
-            <span className="mt-1.5 block text-[10px] text-white/80 min-[360px]:text-[11px] sm:text-xs">{label}</span>
+            <span className="mt-1.5 block text-xs text-white/80 min-[360px]:text-xs sm:text-xs">{label}</span>
           </span>
         ))}
       </div>

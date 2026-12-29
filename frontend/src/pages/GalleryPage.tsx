@@ -89,8 +89,8 @@ export const GalleryPage = () => {
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <span className="absolute bottom-3 right-3 flex items-center gap-3 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white">
-                        {photos > 0 && <span className="flex items-center gap-1.5"><HiPhotograph aria-hidden className="h-4 w-4" />{photos}<span className="sr-only"> photos</span></span>}
-                        {videos > 0 && <span className="flex items-center gap-1.5"><HiVideoCamera aria-hidden className="h-4 w-4" />{videos}<span className="sr-only"> {t('gallery.videos')}</span></span>}
+                        {photos > 0 && <span className="flex items-center gap-1.5"><HiPhotograph aria-hidden className="h-4 w-4" /><span aria-hidden>{photos}</span><span className="sr-only">{t('highlight.photos', { count: photos })}</span></span>}
+                        {videos > 0 && <span className="flex items-center gap-1.5"><HiVideoCamera aria-hidden className="h-4 w-4" /><span aria-hidden>{videos}</span><span className="sr-only">{t('highlight.videos', { count: videos })}</span></span>}
                       </span>
                     </div>
                     <span className="block min-h-7 line-clamp-2 font-heading text-xl font-bold leading-7 tracking-tight text-foreground transition-colors group-hover:text-congo-blue">

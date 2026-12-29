@@ -61,8 +61,6 @@ export interface GalleryImage {
   image: string;
   image_url: string;
   caption?: string;
-  likes_count: number;
-  saves_count: number;
   uploaded_at: string;
   media_type?: 'image' | 'video';
   poster_url?: string | null;

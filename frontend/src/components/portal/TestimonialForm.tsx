@@ -11,6 +11,8 @@ import { formatDate } from '@/components/portal/labels';
 import { Field, FormDialog, PictureField } from '@/components/presidency/ManagerKit';
 import { useToast } from '@/hooks/use-toast';
 
+const LONGEST = 3000; // Same limit as on the server.
+
 /** A card on the member dashboard that opens the testimonial form. */
 export const TestimonialForm = ({ memberName, startOpen = false }: { memberName: string; startOpen?: boolean }) => {
   const { toast } = useToast();
@@ -25,10 +27,8 @@ export const TestimonialForm = ({ memberName, startOpen = false }: { memberName:
   const submit = async () => {
     setSaving(true);
     try {
-      const saved = await sendTestimonial(form);
-      toast(saved.status === 'approved'
-        ? { title: 'Témoignage publié', description: 'Il apparaît déjà sur la page « Témoignages ».' }
-        : { title: 'Merci pour votre témoignage', description: 'Le président ou un admin le valide avant qu’il apparaisse sur le site.' });
+      await sendTestimonial(form);
+      toast({ title: 'Merci pour votre témoignage', description: 'Il apparaîtra sur le site quand le président ou un admin l’aura validé.' });
       loadMine();
       setOpen(false);
       setForm({ name: memberName, role: '', quote: '', photo: null });
@@ -77,7 +77,8 @@ export const TestimonialForm = ({ memberName, startOpen = false }: { memberName:
           <Input id="tm-role" maxLength={160} value={form.role} placeholder="Étudiant en médecine, 3e année" onChange={(event) => setForm({ ...form, role: event.target.value })} />
         </Field>
         <Field id="tm-quote" label="Votre témoignage" wide>
-          <Textarea id="tm-quote" required minLength={30} maxLength={1200} rows={6} value={form.quote} onChange={(event) => setForm({ ...form, quote: event.target.value })} />
+          <Textarea id="tm-quote" required minLength={30} maxLength={LONGEST} rows={6} value={form.quote} onChange={(event) => setForm({ ...form, quote: event.target.value })} aria-describedby="tm-quote-help" />
+          <p id="tm-quote-help" className="mt-1.5 flex justify-between gap-4 text-xs text-muted-foreground"><span>Les premières lignes apparaissent sur la carte. Un clic montre tout le texte.</span><span className="shrink-0">{`${form.quote.length} / ${LONGEST}`}</span></p>
         </Field>
         <div className="sm:col-span-2">
           <PictureField id="tm-photo" file={form.photo} onPick={(photo) => setForm({ ...form, photo })} />

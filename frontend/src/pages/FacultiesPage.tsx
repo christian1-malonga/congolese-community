@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ContactBand, PageIntro } from '@/components/community/PageIntro';
 import { AREAS, AREA_TONES, FACULTY_ICONS, NEU_WEBSITE, plain, type Area } from '@/components/faculties/facultyMeta';
 import { cn } from '@/lib/utils';
+import { KeepNames } from '@/components/KeepNames';
 
 const FacultyCard = ({ faculty, matching }: { faculty: Faculty; matching: number }) => {
   const { t } = useTranslation();
@@ -25,8 +26,11 @@ const FacultyCard = ({ faculty, matching }: { faculty: Faculty; matching: number
           {t(`faculties_page.areas.${faculty.area}`)}
         </span>
       </div>
-      <h2 className="mt-5 text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-congo-blue">{faculty.name}</h2>
-      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{faculty.description}</p>
+      {/* The name and the text share the same lines: a long name does not make the card taller. */}
+      <div className="mt-5 line-clamp-4 break-words">
+        <h2 className="mb-2 text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-congo-blue">{faculty.name}</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{faculty.description}</p>
+      </div>
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-sm">
         <span className="font-semibold text-foreground">{t('faculties_page.departments_count', { count: faculty.departments.length })}</span>
         {faculty.congolese_students > 0 && (
@@ -84,9 +88,9 @@ export const FacultiesPage = () => {
         title={t('faculties_page.title')}
         description={t('faculties_page.description')}
         stats={faculties ? [
-          { value: list.length, label: t('faculties_page.stats.faculties') },
-          { value: totalDepartments, label: t('faculties_page.stats.departments') },
-          ...(totalStudents > 0 ? [{ value: totalStudents, label: t('faculties_page.stats.students') }] : []),
+          { value: list.length, label: t('faculties_page.stats.faculties', { count: list.length }) },
+          { value: totalDepartments, label: t('faculties_page.stats.departments', { count: totalDepartments }) },
+          ...(totalStudents > 0 ? [{ value: totalStudents, label: t('faculties_page.stats.students', { count: totalStudents }) }] : []),
         ] : undefined}
       />
 
@@ -161,8 +165,8 @@ export const FacultiesPage = () => {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-congo-blue" aria-hidden="true" />
           <span>
             {t('faculties_page.official_note')}{' '}
-            <a href={NEU_WEBSITE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-congo-blue hover:underline">
-              {t('faculties_page.official_site')}
+            <a href={NEU_WEBSITE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-2 font-semibold text-congo-blue hover:underline">
+              <span><KeepNames>{t('faculties_page.official_site')}</KeepNames></span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </span>

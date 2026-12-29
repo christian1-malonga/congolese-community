@@ -72,7 +72,7 @@ export const NotificationsList = ({ notifications, onChange, before, emptyText }
       <Panel className="overflow-hidden">
         {notifications.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3 md:px-6">
-            <p className="text-sm text-muted-foreground">{notifications.length} notification{notifications.length > 1 ? 's' : ''} · cliquez sur une notification pour la lire en entier</p>
+            <p className="text-sm text-muted-foreground">{`${notifications.length} notification${notifications.length > 1 ? 's' : ''} · cliquez sur une notification pour la lire en entier`}</p>
             <Button type="button" variant="ghost" size="sm" className="text-congo-red hover:text-congo-red" onClick={removeAll}>
               <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" />Tout supprimer
             </Button>

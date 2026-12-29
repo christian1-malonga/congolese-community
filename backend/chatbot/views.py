@@ -11,7 +11,7 @@ from content.views import ApprovedMemberPermission
 from . import llm
 from .documents import MAX_DOCUMENT_LENGTH, UnreadableDocument, read_document
 from .knowledge import site_knowledge
-from .prompts import FRENCH_RULE, LANGUAGE_RULE, PERSONALITY, STORY, UNDERSTAND
+from .prompts import FRENCH_RULE, LANGUAGE_RULE, PERSONALITY, UNDERSTAND
 
 
 MAX_MESSAGE_LENGTH = 2000
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 FRENCH_WORDS = set(
     'je tu il elle nous vous ils moi toi mon ton ma ta mes tes le la les un une des du de et ou où est es suis sont '
     'as ai qui que quoi quel quelle quels quelles comment pourquoi quand combien avec pour dans sur par pas plus '
-    'parle dis donne explique fais sois court merci bonjour salut bonsoir oui non ce cette ces au aux'.split()
+    'parle dis donne explique fais sois court merci bonjour salut bonsoir coucou yo slt bjr bsr cc oui non ce cette ces au aux'.split()
 )
 ENGLISH_WORDS = set(
     'i you he she we they my your his her our their the an and or is are was were am do does did can could who what '
@@ -50,7 +50,7 @@ BARE_URL = re.compile(r'(?<![(<\[\w])https?://[^\s<>()\[\]*]*[^\s<>()\[\]*.,;:!?
 UNIVERSITY = re.compile(r"(?:l[’'])?Université du Proche[-\s]Orient", re.IGNORECASE)
 BARE_PAGE = re.compile(
     r'(?<![\w/(\[<:.#-])/(?:census|login|portal|events|news|gallery|marketplace|documents|services|committee|faculties'
-    r'|rdc-timeline|alumni|partners|opportunities|faq|about|contact|guide|urgences|calendrier|temoignages|soutenir)(?:/\d+(?:/departments)?)?(?![\w/\]-])'
+    r'|rdc-timeline|alumni|partners|opportunities|faq|about|contact|guide|urgences|calendrier|temoignages|soutenir)(?:/\d+(?:/departments)?)?(?:#[\w-]+)?(?![\w/\]-])'
 )
 
 
@@ -103,16 +103,22 @@ def _clean_history(history, keep_document, limit):
     return messages[::-1]
 
 
-# Questions about Nika herself, when nothing better understood them.
-ABOUT_NIKA = re.compile(
-    r"\b(?:qui (?:es|êtes|est)[ -](?:tu|vous|nika)|t['’ ]\s?es qui|parle[ -]moi de toi|présente[ -]toi|who are you|about yourself"
-    r"|(?:t|vous)['’ ]\s?a (?:cré|fait|conç|développ|programm)\w*|(?:made|built|created|trained) (?:you|by)|ton créateur|chatgpt|openai|gemini|llama|gpt|from scratch|où vont mes)",
-    re.IGNORECASE,
-)
+# Models put the same smile at the end of every answer.
+EMOJI = re.compile('[ \u202f]?[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+')
+# With these words, a sentence in another language is what the person wants.
+OTHER_LANGUAGE = re.compile(r'anglais|english|tradu|translat|lingala|turc|turkish|swahili|espagnol|spanish', re.IGNORECASE)
+
+
+def _slips_into_english(reply, asked):
+    """True when a French answer holds a whole sentence in English that nobody asked for."""
+    if OTHER_LANGUAGE.search(asked) or '```' in reply:
+        return False
+    sentences = re.split(r'(?<=[.!?])\s+|\n+', re.sub(r'«[^»]*»|"[^"]*"|“[^”]*”', '', reply))
+    return any(len(sentence.split()) > 5 and _language(sentence) == 'English' for sentence in sentences)
 
 
 def _understand(message, history):
-    """What to look for on the site, whether the question is about Nika or needs thought, and its language: read by a small, quick model.
+    """What to look for on the site, whether the question needs thought, and its language: read by a small, quick model.
 
     None when it cannot tell in time: the words of the question are then used as they are.
     """
@@ -127,7 +133,6 @@ def _understand(message, history):
             return None
         return {
             'search': search[:300],
-            'about_nika': found.get('about_nika') is True,
             'think': found.get('think') is True,
             'language': language if isinstance(language, str) and re.fullmatch(r'[A-Za-z ()-]{3,30}', language) else None,
         }
@@ -136,24 +141,39 @@ def _understand(message, history):
         return None
 
 
+# « Are you sure? » asks nothing new: Nika needs again the passages that prove what he just said.
+DOUBT = re.compile(
+    r"\b(?:(?:es|est|êtes|etes|t|vous) s[uû]re?\b|sûre?\b|certaine? de|d[ée]lires?\b|hallucin|tu mens\b|menteur|mensonge|faux\b|n['’ ]?importe quoi|pas vrai\b"
+    r"|invent(?:é|es|ed)\b|prouve|ta (?:source|preuve)|are you sure|you sure|(?:is|are) wrong|lying|liar|not true|made (?:it|that) up)|^\W*(?:vraiment|really|s[uû]re?)\W*$",
+    re.IGNORECASE,
+)
+
+
+def _doubts(message, history):
+    return bool(history) and len(message) < 80 and bool(DOUBT.search(message))
+
+
 def _instructions(message, history, understood, member, limit):
     """Nika's character, the passages of the site for this question, and the language of the answer."""
     said = [item['content'] for item in history if item['role'] == 'user']
     previous = said[-1][:MAX_MESSAGE_LENGTH] if said else ''
-    knowledge = site_knowledge(message, previous, search=understood and understood['search'], member=member, limit=limit)
-    about_nika = (understood and understood['about_nika']) or ABOUT_NIKA.search(message)
+    search, question = understood and understood['search'], message
+    if _doubts(message, history):
+        search = next((text for text in reversed(said) if not DOUBT.search(text)), '')[:300]
+        question = next((item['content'] for item in reversed(history) if item['role'] == 'assistant'), '')[:800]
+    knowledge = site_knowledge(question, previous, search=search, member=member, limit=limit)
     language = _language(message, previous) or (understood and understood['language'])
     rule = LANGUAGE_RULE.format(language=f', which is {language}' if language else '')
     if language == 'French':
         # Between students « tu » is natural; someone who says « vous » is answered the same way.
         rule += FRENCH_RULE.format(address='vous' if re.search(r'\b(?:vous|votre|vos)\b', ' '.join([*said, message]), re.IGNORECASE) else 'tu')
     return '\n\n'.join([
-        PERSONALITY, *([STORY] if about_nika else []), f'# Site data\n{knowledge}', rule,
+        PERSONALITY, f'# Site data\n{knowledge}', rule,
     ])
 
 
 class ChatDocumentView(APIView):
-    """Reads a joined file and returns its text. The file itself is not kept."""
+    """Reads a joined file or photo and returns its text. The file itself is not kept."""
 
     permission_classes = [AllowAny]
     throttle_scope = 'chatbot'
@@ -163,15 +183,29 @@ class ChatDocumentView(APIView):
         if upload is None:
             return Response({'error': 'Aucun fichier reçu.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
-            text, truncated = read_document(upload)
+            text, truncated = read_document(upload, photos=True)
         except UnreadableDocument as error:
             return Response({'error': str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        except llm.Busy:
+            return Response({'error': 'The chatbot is receiving too many questions'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         return Response({'name': upload.name, 'text': text, 'truncated': truncated})
 
 
 class ChatbotView(APIView):
     permission_classes = [AllowAny]
     throttle_scope = 'chatbot'
+
+    def get_throttles(self):
+        if self.request.method == 'GET':
+            self.throttle_scope = 'chatbot_open'  # Opening the chat takes nothing from the questions.
+        return super().get_throttles()
+
+    def get(self, request):
+        """Called when the chat opens: what the first question needs is ready while the person writes it."""
+        if llm.is_ready():
+            llm.warm_up()
+        site_knowledge('NEUCA')
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def post(self, request):
         raw_message = request.data.get("message", "")
@@ -202,14 +236,21 @@ class ChatbotView(APIView):
 
         try:
             # With a joined document, the question is about the document: the site is searched with its words only.
-            understood = None if has_document else _understand(user_message, history)
+            # A doubt asks nothing new either: there is nothing to understand.
+            understood = None if has_document or _doubts(user_message, history) else _understand(user_message, history)
             think = bool(understood and understood['think'])
-            reply = llm.complete([
-                # The size of a request is limited: a joined document leaves less room for the site.
-                {'role': 'system', 'content': _instructions(user_message, history, understood, member, limit=1500 if has_document else 4500)},
-                *history,
-                {'role': 'user', 'content': _with_document(user_message, document)},
-            ], think=think, max_tokens=2000 if think else 1000)
+            # The size of a request is limited: a joined document leaves less room for the site.
+            instructions = _instructions(user_message, history, understood, member, limit=1500 if has_document else 4500)
+            messages = [{'role': 'system', 'content': instructions}, *history, {'role': 'user', 'content': _with_document(user_message, document)}]
+            options = {'think': think, 'max_tokens': 2500 if think else 1500}  # The thoughts are counted in it.
+            reply = llm.complete(messages, **options)
+            asked = ' '.join([*(item['content'] for item in history if item['role'] == 'user'), user_message])
+            if not has_document and _language(user_message, asked) == 'French' and _slips_into_english(reply, asked):
+                reply = llm.complete([
+                    *messages, {'role': 'assistant', 'content': reply}, {'role': 'user', 'content': 'Redis exactement cela, entièrement en français, sans rien ajouter.'},
+                ], **options)
+            if not has_document and not EMOJI.search(asked):  # An emoji only answers another one.
+                reply = EMOJI.sub('', reply).strip() or reply
             return Response({"reply": _with_links(reply)}, status=status.HTTP_200_OK)
         except llm.Busy:
             logger.warning('Every model of the chatbot is at its limit')

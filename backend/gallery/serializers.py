@@ -8,7 +8,7 @@ class GalleryImageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = GalleryImage
-        fields = ['id', 'highlight', 'image', 'caption', 'likes_count', 'saves_count', 'uploaded_at', 'image_url', 'media_type', 'poster_url']
+        fields = ['id', 'highlight', 'image', 'caption', 'uploaded_at', 'image_url', 'media_type', 'poster_url']
 
     def get_image_url(self, obj):
         if obj.image:

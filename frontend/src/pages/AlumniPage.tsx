@@ -5,6 +5,8 @@ import { GraduationCap, Images, Search, Users } from 'lucide-react';
 import { getAlumni, getMediaUrl, type AlumniMember } from '@/api/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ShowMore } from '@/components/ShowMore';
+import { useShowMore } from '@/hooks/useShowMore';
 import { ContactBand, PageIntro } from '@/components/community/PageIntro';
 import { initials } from '@/components/marketplace/shared';
 import { cn } from '@/lib/utils';
@@ -35,7 +37,9 @@ export const AlumniPage = () => {
   // A diploma reads "Licence en Architecture": the field is what follows « en ».
   const fields = useMemo(() => new Set(list.map((item) => item.role.replace(/^.*?\ben\s+/i, '').replace(/\s*\(.*\)$/, ''))), [list]);
   const query = search.trim().toLowerCase();
-  const shown = list.filter((item) => (year === 'all' || promotionOf(item) === year) && `${item.name} ${item.role}`.toLowerCase().includes(query));
+  const matching = list.filter((item) => (year === 'all' || promotionOf(item) === year) && `${item.name} ${item.role}`.toLowerCase().includes(query));
+  const inOrder = years.flatMap((value) => matching.filter((item) => promotionOf(item) === value));
+  const { shown, left, more } = useShowMore(inOrder, 12, 'alumni');
 
   return (
     <div className="min-h-screen bg-background">
@@ -44,9 +48,9 @@ export const AlumniPage = () => {
         title={t('community_pages.alumni.title')}
         description={t('community_pages.alumni.description')}
         stats={list.length ? [
-          { value: list.length, label: t('community_pages.alumni.stat_graduates') },
-          { value: years.length, label: t('community_pages.alumni.stat_years') },
-          { value: fields.size, label: t('community_pages.alumni.stat_fields') },
+          { value: list.length, label: t('community_pages.alumni.stat_graduates', { count: list.length }) },
+          { value: years.length, label: t('community_pages.alumni.stat_years', { count: years.length }) },
+          { value: fields.size, label: t('community_pages.alumni.stat_fields', { count: fields.size }) },
         ] : undefined}
       />
 
@@ -90,7 +94,7 @@ export const AlumniPage = () => {
                 <div key={value} className="mt-10">
                   <div className="flex items-baseline gap-3">
                     <h2 className="text-2xl md:text-3xl">{t('community_pages.alumni.class_of', { year: promotionName(value) })}</h2>
-                    <span className="text-sm font-semibold text-muted-foreground">{t('community_pages.alumni.count', { count: group.length })}</span>
+                    <span className="text-sm font-semibold text-muted-foreground">{t('community_pages.alumni.count', { count: inOrder.filter((item) => promotionOf(item) === value).length })}</span>
                   </div>
                   <ul className="mt-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                     {group.map((item) => {
@@ -106,9 +110,9 @@ export const AlumniPage = () => {
                             <span className="flex aspect-[4/5] items-center justify-center bg-hero font-heading text-4xl font-bold text-white/80" aria-hidden="true">{initials(item.name)}</span>
                           )}
                           <div className="flex flex-1 flex-col p-4">
-                            <p className="break-words font-heading text-base font-bold leading-tight sm:text-lg">{item.name}</p>
-                            <p className="mt-1 text-xs leading-snug text-muted-foreground sm:text-sm">{item.role}</p>
-                            {item.bio && <p className="mt-3 w-fit rounded-lg bg-congo-yellow/90 px-2 py-1 text-[11px] font-bold leading-snug text-black">{item.bio}</p>}
+                            <p className="line-clamp-2 break-words font-heading text-base font-bold leading-tight sm:text-lg">{item.name}</p>
+                            <p className="mt-1 line-clamp-2 break-words text-xs leading-snug text-muted-foreground sm:text-sm">{item.role}</p>
+                            {item.bio && <p title={item.bio} className="mt-3 w-fit max-w-full truncate rounded-lg bg-congo-yellow/90 px-2 py-1 text-xs font-bold leading-snug text-black">{item.bio}</p>}
                           </div>
                         </li>
                       );
@@ -117,6 +121,7 @@ export const AlumniPage = () => {
                 </div>
               );
             })}
+            <ShowMore left={left} onMore={more} />
             {shown.length === 0 && <p className="mt-10 text-center text-muted-foreground">{t('community_pages.alumni.no_match')}</p>}
           </>
         )}

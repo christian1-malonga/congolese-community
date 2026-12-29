@@ -1,5 +1,5 @@
 from django.db import IntegrityError, transaction
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch
 from rest_framework import generics, permissions, serializers as drf_serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -73,7 +73,8 @@ class HiddenFromPublicMixin:
 
 
 class EventViewSet(HiddenFromPublicMixin, viewsets.ModelViewSet):
-    queryset = Event.objects.all()
+    # Counted by the database in one go, not event by event.
+    queryset = Event.objects.annotate(registered=Count('registrations'))
     serializer_class = EventSerializer
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ['title', 'description', 'location', 'category']
@@ -196,7 +197,7 @@ class DocumentViewSet(viewsets.ModelViewSet):
 
 
 class MemberViewSet(viewsets.ModelViewSet):
-    queryset = Member.objects.filter(is_active=True)
+    queryset = Member.objects.filter(is_active=True).select_related('mandate')
     serializer_class = MemberSerializer
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ['name', 'role', 'bio']

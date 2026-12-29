@@ -125,7 +125,7 @@ class TestimonialsView(APIView):
         return Response([_testimonial_data(request, t) for t in Testimonial.objects.filter(status='approved')])
 
     def post(self, request):
-        quote = _text(request.data, 'quote', 1200)
+        quote = _text(request.data, 'quote', 3000)
         if len(quote) < 30:
             return Response({'error': 'Écrivez au moins quelques phrases (30 caractères).'}, status=status.HTTP_400_BAD_REQUEST)
         insult = respect_error(quote, _text(request.data, 'name', 160), _text(request.data, 'role', 160))
@@ -136,18 +136,15 @@ class TestimonialsView(APIView):
             problem = _check_image(photo)
             if problem:
                 return Response({'error': problem}, status=status.HTTP_400_BAD_REQUEST)
-        manager = is_community_manager(request.user)
+        # Pending for everybody, the bureau included: nothing reaches the site before it is approved.
         testimonial = Testimonial.objects.create(
-            status='approved' if manager else 'pending',
-            reviewed_by=request.user if manager else None, reviewed_at=timezone.now() if manager else None,
             user=request.user,
             name=_text(request.data, 'name', 160) or person_name(request.user),
             role=_text(request.data, 'role', 160),
             quote=quote,
             photo=photo,
         )
-        if not manager:
-            _notify_managers('Témoignage à valider', f'{testimonial.name} a envoyé un témoignage. Validez-le ou refusez-le depuis l’espace président, onglet « Témoignages ».')
+        _notify_managers('Témoignage à valider', f'{testimonial.name} a envoyé un témoignage. Validez-le ou refusez-le depuis l’espace président, onglet « Témoignages ».')
         return Response(_testimonial_data(request, testimonial, review=True), status=status.HTTP_201_CREATED)
 
 

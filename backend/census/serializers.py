@@ -1,8 +1,11 @@
+import re
 from datetime import date
 
 from rest_framework import serializers
 from .models import CensusData
 from .passport import check_passport
+
+PASSPORT_NUMBER = re.compile(r'[A-Z]{0,3}\d{5,10}')
 
 class CensusDataSerializer(serializers.ModelSerializer):
     # Never sent back: the file is only read through /api/census-admin/<id>/passport/.
@@ -72,6 +75,13 @@ class CensusDataSerializer(serializers.ModelSerializer):
         birth_date = attrs.get('date_of_birth')
         if birth_date and birth_date > date.today():
             raise serializers.ValidationError({'date_of_birth': 'La date de naissance ne peut pas être dans le futur.'})
+
+        number = attrs.get('passport_number')
+        if number and number != getattr(self.instance, 'passport_number', None):
+            number = re.sub(r'[\s-]', '', number).upper()
+            if not PASSPORT_NUMBER.fullmatch(number):
+                raise serializers.ValidationError({'passport_number': 'Ce numéro n’est pas complet. Exemple : OB1234567.'})
+            attrs['passport_number'] = number
 
         city = attrs.get('city_of_residence', getattr(self.instance, 'city_of_residence', None))
         if city and city not in dict(CensusData.CITY_CHOICES):

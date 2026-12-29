@@ -6,16 +6,21 @@
     "services": "Services",
     "marketplace": "Marketplace",
     "rdc_timeline": "Chronologie RDC",
-    "faculties": "Facultés",
     "about": "À propos",
     "contact": "Contact",
     "census": "Recensement",
-    "join": "Rejoindre",
-    "near_east_congolese_community": "COMMUNAUTÉ CONGOLAISE DU MOYEN-ORIENT",
-    "neu_short": "NEUCA",
     "menu": "Menu",
     "community_name": "Communauté congolaise",
-    "logo_alt": "Logo NEUCA"
+    "logo_alt": "Logo NEUCA",
+    "newcomers": "Nouveaux étudiants",
+    "more": "Plus",
+    "events": "Événements",
+    "news": "Actualités",
+    "faq": "Questions fréquentes",
+    "emergency": "Numéros d’urgence",
+    "documents": "Documents",
+    "portal": "Mon espace",
+    "menu_close": "Fermer le menu"
   },
   "footer": {
     "quick_links": "Liens rapides",
@@ -26,7 +31,6 @@
     "marketplace": "Marketplace",
     "rdc_timeline": "Chronologie de la RDC",
     "resources": "Ressources",
-    "visa": "Visa",
     "faculties": "Facultés",
     "about": "À propos",
     "contact": "Contact",
@@ -40,59 +44,13 @@
     "faq": "FAQ",
     "more_links": "Autres liens",
     "contact_title": "Nous contacter",
-    "address_line_1": "Université du Proche-Orient",
-    "address_line_2": "Nicosie",
     "brand_community_name": "Communauté Congolaise de Near East University",
     "brand_tagline": "Connecter, informer et servir la communauté congolaise.",
-    "president_panel": "Panneau d'administration",
-    "messages": "Messages",
-    "census_records": "Données du recensement",
-    "login_history": "Historique de connexion",
     "copyright": "© {{year}} Communauté Congolaise de Near East University. Tous droits réservés.",
     "privacy_policy": "Politique de confidentialité",
     "logo_alt": "Logo NEUCA",
     "university_name": "Near East University",
     "rdc_heart": "La RDC, cœur de l’Afrique"
-  },
-  "login_page": {
-    "community_name": "Communauté Congolaise de l'Université du Proche-Orient",
-    "connect_you": "Connectez-vous avec nous",
-    "forgot_password": "Mot de passe oublié ?",
-    "create_account_prompt": "Pas encore de compte ?",
-    "create_account": "Créer un compte",
-    "login_button": "Se connecter"
-  },
-  "president_auth_page": {
-    "community_name": "Communauté Congolaise de l'Université du Proche-Orient",
-    "connect_you": "Connectez-vous avec nous",
-    "create_president_account": "Créer un compte Président",
-    "username": "Nom d'utilisateur",
-    "email": "Email",
-    "password": "Mot de passe",
-    "confirm_password": "Confirmer le mot de passe",
-    "no_president_account_prompt": "Pas encore de compte Président ?",
-    "already_president_account_prompt": "Vous avez déjà un compte Président ?",
-    "create_account_button": "Créer un compte",
-    "login_button": "Se connecter en tant que Président"
-  },
-  "signup_page": {
-    "community_name": "Communauté Congolaise de l'Université du Proche-Orient",
-    "create_account": "Créer un compte",
-    "username": "Nom d'utilisateur",
-    "email": "Email",
-    "password": "Mot de passe",
-    "confirm_password": "Confirmer le mot de passe",
-    "already_account_prompt": "Vous avez déjà un compte ?",
-    "login_link": "Se connecter",
-    "signup_button": "S'inscrire"
-  },
-  "common": {
-    "loading": "Chargement...",
-    "try_again": "Réessayer",
-    "go_back": "Retour",
-    "contact": "Contact",
-    "description": "Description",
-    "error_generic": "Impossible de charger pour le moment."
   },
   "home": {
     "hero": {
@@ -107,15 +65,15 @@
       "description": "Explorez les sections clés du site de notre communauté.",
       "committee": {
         "title": "Notre Comité",
-        "description": "Découvrez l'équipe dévouée qui dirige notre communauté."
+        "description": "Découvrez l’équipe dévouée qui dirige notre communauté."
       },
       "gallery": {
         "title": "Galerie photos",
         "description": "Parcourez les moments mémorables de nos événements."
       },
       "faculties": {
-        "title": "Domaines professionnels et académiques",
-        "description": "Découvrez les parcours professionnels et académiques diversifiés de nos membres."
+        "title": "Facultés et filières",
+        "description": "Les facultés de Near East University et leurs départements, pour trouver votre filière."
       },
       "student_services": {
         "title": "Services communautaires",
@@ -123,7 +81,7 @@
       },
       "drc_timeline": {
         "title": "Chronologie de la RDC",
-        "description": "Découvrez la riche histoire de la République Démocratique du Congo."
+        "description": "Découvrez la riche histoire de la République démocratique du Congo."
       },
       "about": {
         "title": "À propos de nous",
@@ -133,11 +91,11 @@
     },
     "flag_section": {
       "title": "Notre identité, notre fierté",
-      "description": "Le drapeau de la République Démocratique du Congo symbolise notre unité, notre sacrifice et notre espoir d'un avenir meilleur.",
+      "description": "Le drapeau de la République démocratique du Congo symbolise notre unité, notre sacrifice et notre espoir d’un avenir meilleur.",
       "alt_text": "Drapeau de la RDC"
     },
     "committee_members": {
-      "title": "Membres du comité à l'honneur",
+      "title": "Membres du comité à l’honneur",
       "description": "Rencontrez quelques-unes des personnes passionnées dévouées à notre communauté.",
       "view_all": "Voir tous les membres du comité"
     },
@@ -146,15 +104,15 @@
       "description": "Un aperçu de nos événements et rassemblements communautaires dynamiques.",
       "event_alt": "Événement communautaire",
       "celebration_alt": "Célébration culturelle",
-      "student_meeting_alt": "Réunion d'étudiants",
+      "student_meeting_alt": "Réunion d’étudiants",
       "workshop_alt": "Atelier",
       "view_full_gallery": "Voir toute la galerie",
-      "no_activities": "Aucune activité récente pour le moment. Revenez bientôt !"
+      "no_activities": "Aucune activité récente pour le moment. Revenez bientôt !"
     },
     "cta": {
       "title": "Faites partie de notre grande famille",
       "description": "Connectez-vous avec les membres de la communauté congolaise, partagez des expériences et créez des souvenirs durables.",
-      "register_now": "S'inscrire maintenant",
+      "register_now": "S’inscrire maintenant",
       "contact_us": "Contactez-nous"
     },
     "events_section": {
@@ -235,12 +193,12 @@
   "opportunities": {
     "hero": {
       "title": "Opportunités",
-      "description": "Découvrez des offres d'emploi, des stages et des projets pour booster votre carrière."
+      "description": "Découvrez des offres d’emploi, des stages et des projets pour booster votre carrière."
     },
-    "loading": "Chargement des opportunités...",
+    "loading": "Chargement des opportunités…",
     "error": "Impossible de charger les opportunités.",
     "empty": "Aucune opportunité disponible pour le moment.",
-    "deadline": "Date limite : {{date}}",
+    "deadline": "Date limite : {{date}}",
     "apply": "Postuler / En savoir plus",
     "types": {
       "job": "Emploi",
@@ -250,8 +208,8 @@
       "other": "Autre"
     },
     "cta": {
-      "title": "Une opportunité à partager ?",
-      "description": "Aidez les membres de la communauté en partageant vos offres d'emploi ou vos projets.",
+      "title": "Une opportunité à partager ?",
+      "description": "Aidez les membres de la communauté en partageant vos offres d’emploi ou vos projets.",
       "share": "Partager une offre"
     },
     "contact_us": "Contactez-nous"
@@ -259,17 +217,17 @@
   "contact": {
     "hero": {
       "title": "Contactez-nous",
-      "description": "Une question, une suggestion, ou envie de rejoindre notre communauté ? N'hésitez pas à nous écrire !"
+      "description": "Une question, une suggestion, ou envie de rejoindre notre communauté ? N’hésitez pas à nous écrire !"
     },
     "info": {
       "address": "Adresse",
       "email": "Email",
       "phone": "Téléphone",
-      "availability": "Disponibilité",
-      "address_value": "Université du Proche-Orient, Nicosie, Chypre du Nord",
+      "availability": "Réponse",
+      "address_value": "Near East University, Nicosie, Chypre du Nord",
       "email_value": "neucongoleseassociation@gmail.com",
       "phone_value": "+90 533 862 8497",
-      "availability_value": "24/7"
+      "availability_value": "Dès que possible, le plus vite sur WhatsApp"
     },
     "form": {
       "title": "Envoyez-nous un message",
@@ -283,14 +241,14 @@
       "email_placeholder": "votre@email.com",
       "phone_placeholder": "Votre numéro de téléphone",
       "whatsapp_placeholder": "Votre numéro WhatsApp",
-      "subject_placeholder": "De quoi s'agit-il ?",
-      "message_placeholder": "Votre message...",
+      "subject_placeholder": "De quoi s’agit-il ?",
+      "message_placeholder": "Votre message…",
       "send": "Envoyer le message",
-      "sending": "Envoi en cours...",
-      "success_title": "Message envoyé !",
+      "sending": "Envoi en cours…",
+      "success_title": "Message envoyé !",
       "success_desc": "Nous vous répondrons dès que possible.",
-      "error_title": "Erreur lors de l'envoi",
-      "error_desc": "Une erreur s'est produite lors de l'envoi de votre message. Veuillez réessayer.",
+      "error_title": "Erreur lors de l’envoi",
+      "error_desc": "Une erreur s’est produite lors de l’envoi de votre message. Veuillez réessayer.",
       "error_too_many": "Trop de messages envoyés en peu de temps. Réessayez dans une heure ou écrivez-nous sur WhatsApp."
     },
     "social_title": "Suivez-nous sur les réseaux sociaux",
@@ -305,18 +263,13 @@
     "error": "Impossible de charger la galerie. Veuillez réessayer plus tard."
   },
   "highlight": {
-    "loading": "Chargement...",
+    "loading": "Chargement…",
     "not_found": "Introuvable.",
     "back": "Retour à la galerie",
-    "share_text": "Découvrez ce souvenir de la Communauté Congolaise !",
-    "copy_title": "Instagram",
-    "copy_desc": "Lien copié dans le presse-papiers !",
-    "video_alt": "Vidéo de l'album",
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
     "videos_one": "{{count}} vidéo",
-    "videos_other": "{{count}} vidéos",
-    "photo_alt": "Photo à la une"
+    "videos_other": "{{count}} vidéos"
   },
   "faq": {
     "hero": {
@@ -328,11 +281,11 @@
   },
   "rdc_timeline": {
     "hero": {
-      "title": "Chronologie de la RDC : figures historiques et emblématiques",
-      "description": "Découvrez les personnalités qui ont marqué l'histoire de la République Démocratique du Congo"
+      "title": "Chronologie de la RDC : figures historiques et emblématiques",
+      "description": "Découvrez les personnalités qui ont marqué l’histoire de la République démocratique du Congo"
     },
     "presidents_title": "Présidents de la RDC",
-    "presidents_desc": "Les chefs d'État qui ont dirigé la République Démocratique du Congo depuis son indépendance.",
+    "presidents_desc": "Les chefs d’État qui ont dirigé la République démocratique du Congo depuis son indépendance.",
     "figures_title": "Figures emblématiques",
     "figures_desc": "Des personnalités influentes qui ont marqué la culture et la société congolaises.",
     "people": {
@@ -354,17 +307,17 @@
       "mobutu_sese_seko": {
         "name": "Mobutu Sese Seko",
         "title": "Président de la République du Zaïre (1965 – 1997)",
-        "description": "<p>Né en 1930, Mobutu Sese Seko est arrivé au pouvoir le 24 novembre 1965 à la suite d’un <strong class=\"font-semibold\">coup d’État</strong>. Il a instauré un régime présidentiel fort et gouverné le pays pendant <strong class=\"font-semibold\">32 ans</strong>, ce qui en fait l’un des dirigeants africains ayant exercé le plus longtemps.</p><p>En 1971, il a rebaptisé le pays <strong class=\"font-semibold\">République du Zaïre</strong> et lancé la politique de l’<strong class=\"font-semibold\">« authenticité »</strong>, encourageant l’abandon des noms occidentaux au profit de noms africains. Il a centralisé le pouvoir, instauré un <strong class=\"font-semibold\">parti unique, le MPR</strong>, et est devenu la figure dominante de la vie politique zaïroise.</p><p>Son régime a été marqué par une stabilité institutionnelle relative, mais aussi par un <strong class=\"font-semibold\">autoritarisme prononcé</strong>, des violations des droits humains, une <strong class=\"font-semibold\">corruption systémique</strong> et une grave détérioration de l’économie nationale. Malgré le soutien de certaines puissances occidentales pendant la guerre froide, son pouvoir s’est affaibli dans les années 1990.</p><p>En 1997, affaibli politiquement et militairement, Mobutu a été renversé par l’Alliance des forces démocratiques pour la libération du Congo (AFDL). Il est mort la même année en exil. Son règne a profondément marqué l’histoire politique et sociale du pays.</p>"
+        "description": "<p>Né en 1930, Mobutu Sese Seko est arrivé au pouvoir le 24 novembre 1965 à la suite d’un <strong class=\"font-semibold\">coup d’État</strong>. Il a instauré un régime présidentiel fort et gouverné le pays pendant <strong class=\"font-semibold\">32 ans</strong>, ce qui en fait l’un des dirigeants africains ayant exercé le plus longtemps.</p><p>En 1971, il a rebaptisé le pays <strong class=\"font-semibold\">République du Zaïre</strong> et lancé la politique de l’<strong class=\"font-semibold\">« authenticité »</strong>, encourageant l’abandon des noms occidentaux au profit de noms africains. Il a centralisé le pouvoir, instauré un <strong class=\"font-semibold\">parti unique, le MPR</strong>, et est devenu la figure dominante de la vie politique zaïroise.</p><p>Son régime a été marqué par une stabilité institutionnelle relative, mais aussi par un <strong class=\"font-semibold\">autoritarisme prononcé</strong>, des violations des droits humains, une <strong class=\"font-semibold\">corruption systémique</strong> et une grave détérioration de l’économie nationale. Malgré le soutien de certaines puissances occidentales pendant la guerre froide, son pouvoir s’est affaibli dans les années 1990.</p><p>En 1997, affaibli politiquement et militairement, Mobutu a été renversé par l’Alliance des forces démocratiques pour la libération du Congo (AFDL). Il est mort la même année en exil. Son règne a profondément marqué l’histoire politique et sociale du pays.</p>"
       },
       "joseph_kasavubu": {
         "name": "Joseph Kasavubu",
         "title": "Premier président de la République (1960 – 1965)",
-        "description": "<p>Joseph Kasa-Vubu est le <strong class=\"font-semibold\">premier président</strong> de la République du Congo, l’actuelle République démocratique du Congo, après l’accession du pays à l’<strong class=\"font-semibold\">indépendance le 30 juin 1960</strong>. Né en 1917, il est une figure majeure du mouvement nationaliste congolais et l’un des fondateurs de l’<strong class=\"font-semibold\">ABAKO</strong>, l’Alliance des Bakongo, un parti politique influent dans la lutte pour l’indépendance.</p><p>Son accession à la présidence a marqué la naissance de l’État congolais souverain. Toutefois, son mandat s’est déroulé dans un contexte extrêmement instable : <strong class=\"font-semibold\">crise institutionnelle</strong> entre le président et le Premier ministre Patrice Lumumba, sécessions du Katanga et du Sud-Kasaï, mutineries militaires et fortes pressions internationales liées à la guerre froide.</p><p>Joseph Kasa-Vubu a tenté d’incarner l’autorité morale et constitutionnelle d’un pays en construction. Malgré ses efforts, l’instabilité politique persistante a affaibli son pouvoir. En 1965, il a été renversé par un <strong class=\"font-semibold\">coup d’État militaire</strong> dirigé par le général Mobutu. Il demeure dans l’histoire comme le premier chef de l’État congolais indépendant.</p>"
+        "description": "<p>Joseph Kasa-Vubu est le <strong class=\"font-semibold\">premier président</strong> de la République du Congo, l’actuelle République démocratique du Congo, après l’accession du pays à l’<strong class=\"font-semibold\">indépendance le 30 juin 1960</strong>. Né en 1917, il est une figure majeure du mouvement nationaliste congolais et l’un des fondateurs de l’<strong class=\"font-semibold\">ABAKO</strong>, l’Alliance des Bakongo, un parti politique influent dans la lutte pour l’indépendance.</p><p>Son accession à la présidence a marqué la naissance de l’État congolais souverain. Toutefois, son mandat s’est déroulé dans un contexte extrêmement instable : <strong class=\"font-semibold\">crise institutionnelle</strong> entre le président et le Premier ministre Patrice Lumumba, sécessions du Katanga et du Sud-Kasaï, mutineries militaires et fortes pressions internationales liées à la guerre froide.</p><p>Joseph Kasa-Vubu a tenté d’incarner l’autorité morale et constitutionnelle d’un pays en construction. Malgré ses efforts, l’instabilité politique persistante a affaibli son pouvoir. En 1965, il a été renversé par un <strong class=\"font-semibold\">coup d’État militaire</strong> dirigé par le général Mobutu. Il demeure dans l’histoire comme le premier chef de l’État congolais indépendant.</p>"
       },
       "therese_kayikwamba": {
         "name": "Thérèse Kayikwamba Wagner",
         "title": "Ministre des Affaires étrangères",
-        "description": "<p>Thérèse Kayikwamba Wagner est une diplomate et femme politique congolaise reconnue pour son <strong class=\"font-semibold\">engagement en faveur de la paix</strong>, de la gouvernance et de la coopération internationale. Elle est née en 1982 à Bukavu, dans l’Est de la République démocratique du Congo, une région profondément marquée par les conflits armés.</p><p>Elle a effectué une grande partie de ses études à l’étranger, notamment en Europe et aux États-Unis, où elle s’est spécialisée dans les relations internationales et les politiques publiques. Cette formation internationale lui a permis d’acquérir une vision globale des défis politiques, sécuritaires et diplomatiques auxquels la RDC est confrontée.</p><p>Avant d’occuper des fonctions gouvernementales, Thérèse Wagner a travaillé au sein d’organisations internationales, notamment des Nations unies, où elle a contribué à des missions liées à la prévention des conflits et à la consolidation de la paix. En 2023, elle a été nommée <strong class=\"font-semibold\">ministre des Affaires étrangères</strong> de la RDC, devenant ainsi l’une des figures centrales de la diplomatie congolaise.</p><p>Son action se concentre sur le renforcement de la position de la RDC sur la scène internationale, la défense de l’intégrité territoriale du pays et la recherche de solutions diplomatiques aux conflits dans l’Est du Congo. Elle incarne une <strong class=\"font-semibold\">nouvelle génération de dirigeants congolais</strong>, technocrates et ouverts sur le monde.</p>"
+        "description": "<p>Thérèse Kayikwamba Wagner est une diplomate et femme politique congolaise reconnue pour son <strong class=\"font-semibold\">engagement en faveur de la paix</strong>, de la gouvernance et de la coopération internationale. Elle est née en 1983.</p><p>Elle a effectué une grande partie de ses études à l’étranger, notamment en Europe et aux États-Unis, où elle s’est spécialisée dans les relations internationales et les politiques publiques. Cette formation internationale lui a permis d’acquérir une vision globale des défis politiques, sécuritaires et diplomatiques auxquels la RDC est confrontée.</p><p>Avant d’occuper des fonctions gouvernementales, Thérèse Wagner a travaillé au sein d’organisations internationales, notamment des Nations unies, où elle a contribué à des missions liées à la prévention des conflits et à la consolidation de la paix. Le 29 mai 2024, elle a été nommée <strong class=\"font-semibold\">ministre des Affaires étrangères</strong> de la RDC, devenant ainsi l’une des figures centrales de la diplomatie congolaise.</p><p>Son action se concentre sur le renforcement de la position de la RDC sur la scène internationale, la défense de l’intégrité territoriale du pays et la recherche de solutions diplomatiques aux conflits dans l’Est du Congo. Elle incarne une <strong class=\"font-semibold\">nouvelle génération de dirigeants congolais</strong>, technocrates et ouverts sur le monde.</p>"
       },
       "denis_mukwege": {
         "name": "Dr Denis Mukwege",
@@ -381,11 +334,11 @@
   "census": {
     "hero": {
       "title": "Portail de recensement communautaire",
-      "description": "Aidez-nous à constituer une base de données sécurisée et complète pour mieux servir et représenter la communauté congolaise à l'étranger."
+      "description": "Aidez-nous à constituer une base de données sécurisée et complète pour mieux servir et représenter la communauté congolaise à l’étranger."
     },
     "steps": {
       "personal": "Personnel",
-      "personal_desc": "Détails d'identité",
+      "personal_desc": "Détails d’identité",
       "residence": "Résidence",
       "residence_desc": "Contact et localisation",
       "occupation": "Profession",
@@ -410,28 +363,28 @@
       "female": "Féminin",
       "current_status": "Statut actuel",
       "specify_status": "Veuillez préciser le statut",
-      "student_number": "Numéro d'étudiant",
-      "address_drc": "Adresse en RDC (pays d'origine)",
-      "current_residence": "Résidence actuelle (à l'étranger)",
+      "student_number": "Numéro d’étudiant",
+      "address_drc": "Adresse en RDC (pays d’origine)",
+      "current_residence": "Résidence actuelle (à l’étranger)",
       "street_name": "Nom de la rue",
       "city": "Ville",
       "building": "Nom/n° du bâtiment",
-      "apartment": "N° d'appartement/porte",
+      "apartment": "N° d’appartement/porte",
       "direct_contact": "Contact direct",
       "email": "Adresse email",
       "phone": "Numéro de téléphone",
       "whatsapp": "Numéro WhatsApp",
       "current_activity": "Activité actuelle",
-      "field_of_study": "Domaine d'études",
-      "level_of_study": "Niveau d'études",
+      "field_of_study": "Domaine d’études",
+      "level_of_study": "Niveau d’études",
       "profession": "Profession / Occupation",
       "company": "Entreprise / Organisation",
-      "arrival_date": "Date d'arrivée dans le pays d'accueil",
+      "arrival_date": "Date d’arrivée dans le pays d’accueil",
       "passport_id": "Identification du passeport",
       "passport_number": "Numéro de passeport",
-      "passport_expiration": "Date d'expiration du passeport",
+      "passport_expiration": "Date d’expiration du passeport",
       "health_monitoring": "Suivi des conditions de santé",
-      "health_question": "Êtes-vous actuellement malade ou suivi(e) pour une maladie chronique ? Cela nous aide à mieux soutenir la communauté.",
+      "health_question": "Êtes-vous actuellement malade ou suivi(e) pour une maladie chronique ? Cela nous aide à mieux soutenir la communauté.",
       "yes_managing": "Oui, je suis suivi pour une condition médicale",
       "no": "Non",
       "condition_category": "Catégorie de la condition",
@@ -444,12 +397,12 @@
     },
     "placeholders": {
       "student_number": "ex. 20241234",
-      "address_drc": "Commune, Quartier, Avenue...",
-      "phone_90": "+90 ...",
-      "phone_243": "+243 ...",
+      "address_drc": "Commune, Quartier, Avenue…",
+      "phone_90": "+90 …",
+      "phone_243": "+243 …",
       "field_of_study": "ex. Génie civil",
       "level_of_study": "ex. Licence (2e année)",
-      "profession": "ex. Ingénieur logiciel, Chef d'entreprise...",
+      "profession": "ex. Ingénieur logiciel, Chef d’entreprise…",
       "optional": "Facultatif",
       "passport_number": "ex. OP001234",
       "date": "Sélectionner une date",
@@ -468,22 +421,22 @@
     "buttons": {
       "previous": "Précédent",
       "next": "Étape suivante",
-      "complete": "Terminer l'inscription",
-      "submitting": "Envoi en cours...",
-      "return_home": "Retour à l'accueil"
+      "complete": "Terminer l’inscription",
+      "submitting": "Envoi en cours…",
+      "return_home": "Retour à l’accueil"
     },
     "success": {
-      "title": "Inscription terminée !",
-      "description": "Merci d'avoir contribué à la base de données officielle de la Communauté Congolaise. Vos informations ont été enregistrées en toute sécurité."
+      "title": "Inscription terminée !",
+      "description": "Merci d’avoir contribué à la base de données officielle de la Communauté Congolaise. Vos informations ont été enregistrées en toute sécurité."
     },
     "errors": {
       "incomplete_title": "Détails incomplets",
       "incomplete_step": "Veuillez compléter tous les champs obligatoires de cette étape avant de continuer.",
       "incomplete": "Veuillez compléter tous les champs obligatoires.",
-      "submission_failed": "Échec de l'envoi",
+      "submission_failed": "Échec de l’envoi",
       "submission_desc": "Veuillez vérifier vos informations et réessayer."
     },
-    "security": "Vos données sont protégées par un chiffrement conforme aux normes de l'industrie et resteront confidentielles.",
+    "security": "Vos données sont protégées par un chiffrement conforme aux normes de l’industrie et resteront confidentielles.",
     "intros": {
       "personal": "Veuillez fournir vos noms légaux et votre situation de base.",
       "residence": "Comment vous joindre et où vous résidez.",
@@ -492,7 +445,8 @@
     }
   },
   "marketplace": {
-    "loading_brands": "Chargement des marques...",
+    "no_article_yet": "Pas encore d’article en ligne.",
+    "loading_brands": "Chargement des marques…",
     "error_loading_brands": "Échec du chargement des marques. Veuillez réessayer plus tard.",
     "error_title": "Erreur",
     "retry": "Réessayer",
@@ -503,7 +457,7 @@
     "section_title": "Nos marques congolaises",
     "section_description": "Une sélection de produits et services authentiques issus de notre communauté.",
     "all_brands": "Toutes les marques",
-    "search": "Rechercher par nom ou description...",
+    "search": "Rechercher par nom ou description…",
     "default_photos_section": {
       "title": "À la une de nos talents entrepreneuriaux",
       "photos": {
@@ -517,7 +471,7 @@
         "african_clothing_description": "Une mode éclatante inspirée du Congo."
       }
     },
-    "no_brands_found": "Aucune marque trouvée. Revenez plus tard !",
+    "no_brands_found": "Aucune marque trouvée. Revenez plus tard !",
     "empty_description": "Essayez d’ajuster vos filtres ou vos termes de recherche.",
     "visit_website": "Visiter le site",
     "email_us": "Envoyer un email",
@@ -557,13 +511,13 @@
       "stats_brands_other": "{{count}} business",
       "stats_categories_one": "{{count}} catégorie",
       "stats_categories_other": "{{count}} catégories",
-      "how_title": "Comment ça marche ?",
+      "how_title": "Comment ça marche ?",
       "step1_title": "Choisissez un business",
       "step1_text": "Parcourez les business par catégorie ou cherchez un produit.",
       "step2_title": "Regardez les articles",
       "step2_text": "Chaque article a sa photo, son prix et sa description.",
       "step3_title": "Écrivez au vendeur",
-      "step3_text": "Un clic ouvre WhatsApp avec un message déjà prêt. Vous vous mettez d'accord directement avec le vendeur.",
+      "step3_text": "Un clic ouvre WhatsApp avec un message déjà prêt. Vous vous mettez d’accord directement avec le vendeur.",
       "list_title": "Tous les business",
       "search": "Chercher un business ou un article…",
       "filter_label": "Filtrer par catégorie",
@@ -574,17 +528,17 @@
       "none_text": "Les premiers business de la communauté arrivent bientôt.",
       "no_match": "Aucun business ne correspond à votre recherche.",
       "clear": "Tout afficher",
-      "cta_title": "Vous avez un business ?",
-      "cta_text": "Vous êtes membre de la communauté congolaise de Near East University et vous vendez un produit ou un service ? Contactez le comité pour l'ajouter à cette page.",
+      "cta_title": "Vous avez un business ?",
+      "cta_text": "Vous êtes membre de la communauté congolaise de Near East University et vous vendez un produit ou un service ? Contactez le comité pour l’ajouter à cette page.",
       "cta_button": "Contacter le comité",
       "visit": "Voir"
     },
     "detail": {
-      "direct_note": "Vous parlez directement au vendeur : la communauté n'intervient ni dans la vente ni dans le paiement.",
-      "message": "Bonjour, j'ai vu votre business « {{name}} » sur le site de la communauté congolaise de Near East University.",
-      "article_message": "Bonjour, je suis intéressé(e) par « {{article}} » ({{price}}), vu sur le site de la communauté congolaise de Near East University.",
-      "see_article": "Voir l'article",
-      "no_articles": "Ce business n'a pas encore ajouté d'articles. Écrivez-lui sur WhatsApp pour connaître ses offres.",
+      "direct_note": "Vous parlez directement au vendeur : la communauté n’intervient ni dans la vente ni dans le paiement.",
+      "message": "Bonjour, j’ai vu votre business « {{name}} » sur le site de la communauté congolaise de Near East University.",
+      "article_message": "Bonjour, je suis intéressé(e) par « {{article}} » ({{price}}), vu sur le site de la communauté congolaise de Near East University.",
+      "see_article": "Voir l’article",
+      "no_articles": "Ce business n’a pas encore ajouté d’articles. Écrivez-lui sur WhatsApp pour connaître ses offres.",
       "no_description": "Écrivez au vendeur pour en savoir plus sur cet article.",
       "read_more": "Lire la suite",
       "read_less": "Réduire",
@@ -605,7 +559,7 @@
   "partners": {
     "hero": {
       "title": "Nos partenaires",
-      "description": "Les institutions et organisations qui soutiennent la communauté congolaise à l'Université du Proche-Orient."
+      "description": "Les institutions et organisations qui soutiennent la communauté congolaise à Near East University."
     },
     "no_partners": "Aucun partenaire disponible pour le moment.",
     "error": "Impossible de charger les partenaires pour le moment.",
@@ -614,25 +568,17 @@
   "alumni": {
     "hero": {
       "title": "Nos anciens membres",
-      "description": "Rencontrez nos anciens membres qui continuent d'inspirer la communauté à travers le monde."
+      "description": "Rencontrez nos anciens membres qui continuent d’inspirer la communauté à travers le monde."
     },
     "no_alumni": "Aucun ancien membre enregistré pour le moment.",
     "error": "Impossible de charger les anciens membres pour le moment.",
-    "search": "Rechercher un ancien membre...",
+    "search": "Rechercher un ancien membre…",
     "class_of": "Promotion {{year}}"
   },
   "not_found": {
     "title": "Page introuvable",
     "description": "La page que vous recherchez n’existe pas ou a été déplacée.",
     "back_home": "Retour à l’accueil"
-  },
-  "terms": {
-    "title": "Conditions générales",
-    "placeholder": "Ceci est un espace réservé pour les conditions générales."
-  },
-  "privacy": {
-    "title": "Politique de confidentialité",
-    "placeholder": "Ceci est un espace réservé pour la politique de confidentialité."
   },
   "chatbot": {
     "open": "Ouvrir le chat Nika",
@@ -653,14 +599,14 @@
       "Je cherche les bons mots…"
     ],
     "suggestions": [
-      "Je viens d’arriver, je commence par quoi ?",
-      "Mon passeport expire bientôt, que faire ?",
+      "Je viens d’arriver, je commence par quoi ?",
+      "Mon passeport expire bientôt, que faire ?",
       "Explique-moi le permis de séjour simplement",
-      "C’est quoi le prochain événement ?",
-      "Où trouver de la cuisine congolaise ?",
-      "À quelle heure passe la navette ?",
-      "Comment marche la cotisation ?",
-      "Qui peut m’aider dans le comité ?"
+      "C’est quoi le prochain événement ?",
+      "Où trouver de la cuisine congolaise ?",
+      "À quelle heure passe la navette ?",
+      "Comment marche la cotisation ?",
+      "Qui peut m’aider dans le comité ?"
     ],
     "suggestions_life": [
       "Aide-moi à écrire un mail à mon professeur",
@@ -668,7 +614,7 @@
       "Corrige mon texte",
       "Fais-moi un plan de révision"
     ],
-    "notice": "Nika est une IA créée par Christian Malonga. N’écrivez et ne joignez jamais un mot de passe ou un passeport.",
+    "notice": "Nika est un assistant IA créé par Christian Malonga. N’écrivez et ne joignez jamais un mot de passe ou un passeport.",
     "notice_close": "Fermer cette notice",
     "disclaimer": "Nika est une IA et peut se tromper. Vérifiez les informations importantes.",
     "stop": "Arrêter la réponse",
@@ -684,12 +630,12 @@
       "Je cherche l’essentiel…",
       "Je prépare ma réponse…"
     ],
-    "default_question": "Peux-tu résumer ce document ?",
-    "file_add": "Joindre un document (PDF, Word ou texte)",
+    "default_question": "Peux-tu résumer ce document ?",
+    "file_add": "Joindre une photo ou un document (PDF, Word, texte)",
     "file_remove": "Retirer le document",
     "file_reading": "Lecture en cours…",
     "file_ready": "Prêt à envoyer",
-    "file_cut": "Document long : seul le début sera lu",
+    "file_cut": "Document long : seul le début sera lu",
     "file_error": "Le document n’a pas pu être envoyé. Vérifiez votre connexion puis réessayez.",
     "voice_start": "Dicter un message",
     "voice_stop": "Arrêter la dictée",
@@ -698,39 +644,39 @@
     "theme_dark": "Passer en noir",
     "theme_light": "Passer en blanc",
     "daily": [
-      "Pensée du jour : ensemble, on va plus loin",
-      "Par quoi commence-t-on aujourd’hui ?",
-      "Pensée du jour : chaque petit pas compte",
-      "Une question ? Je suis tout ouïe",
-      "Pensée du jour : demander, c’est déjà avancer",
-      "Défi du jour : une démarche de moins !",
-      "Pensée du jour : loin du pays, proches les uns des autres",
-      "Mbote ! On avance sur quoi ?",
-      "Pensée du jour : l’entraide rend tout plus simple",
-      "Besoin d’un coup de main ?",
-      "Pensée du jour : le savoir grandit quand on le partage",
-      "Une idée, un doute, un projet ?",
-      "Pensée du jour : mieux vaut demander deux fois",
-      "Quoi de neuf aujourd’hui ?"
+      "Pensée du jour : ensemble, on va plus loin",
+      "Par quoi commence-t-on aujourd’hui ?",
+      "Pensée du jour : chaque petit pas compte",
+      "Une question ? Je suis tout ouïe",
+      "Pensée du jour : demander, c’est déjà avancer",
+      "Défi du jour : une démarche de moins !",
+      "Pensée du jour : loin du pays, proches les uns des autres",
+      "Mbote ! On avance sur quoi ?",
+      "Pensée du jour : l’entraide rend tout plus simple",
+      "Besoin d’un coup de main ?",
+      "Pensée du jour : le savoir grandit quand on le partage",
+      "Une idée, un doute, un projet ?",
+      "Pensée du jour : mieux vaut demander deux fois",
+      "Quoi de neuf aujourd’hui ?"
     ],
     "hints": [
-      "Comment puis-je vous aider aujourd’hui ?",
+      "Comment puis-je vous aider aujourd’hui ?",
       "Posez votre question à Nika",
-      "Un doute sur votre passeport ?",
-      "Que voulez-vous savoir ?",
-      "Un document à résumer ?",
+      "Un doute sur votre passeport ?",
+      "Que voulez-vous savoir ?",
+      "Un document à résumer ?",
       "Écrivez-moi, je vous réponds"
     ],
     "hints_reply": [
       "Répondre à Nika",
-      "Une autre question ?",
-      "Voulez-vous plus de détails ?",
-      "Que puis-je faire d’autre ?"
+      "Une autre question ?",
+      "Voulez-vous plus de détails ?",
+      "Que puis-je faire d’autre ?"
     ]
   },
   "content_detail": {
     "not_found": "Cette page est introuvable.",
-    "no_description": "Aucune description détaillée n'est disponible pour le moment.",
+    "no_description": "Aucune description détaillée n’est disponible pour le moment.",
     "back_news": "Toutes les actualités",
     "back_events": "Tous les événements",
     "news": "Actualité",
@@ -739,7 +685,7 @@
     "date": "Date",
     "time": "Heure",
     "place": "Lieu",
-    "enlarge": "Agrandir l'image",
+    "enlarge": "Agrandir l’image",
     "in_pictures": "En images",
     "in_video": "En vidéo",
     "open_photo": "Agrandir la photo",
@@ -755,7 +701,7 @@
     "share": "Partager",
     "copy_link": "Copier le lien",
     "copied": "Lien copié",
-    "see_album": "Voir l'album complet",
+    "see_album": "Voir l’album complet",
     "other_news": "À lire aussi",
     "other_events": "Autres événements",
     "take_part": "Je participe",
@@ -766,14 +712,14 @@
     "registration_cancelled": "Votre inscription a été annulée.",
     "sign_in_to_cancel": "Connectez-vous pour annuler votre inscription.",
     "full": "Cet événement est complet.",
-    "register": "S'inscrire à l'événement",
+    "register": "S’inscrire à l’événement",
     "full_name": "Nom complet",
     "email": "Adresse e-mail",
     "phone": "Téléphone (facultatif)",
     "saving": "Enregistrement…",
     "confirm": "Confirmer ma participation",
-    "registered_thanks": "Votre inscription est enregistrée. Merci !",
-    "registration_failed": "L'inscription n'a pas pu être enregistrée."
+    "registered_thanks": "Votre inscription est enregistrée. Merci !",
+    "registration_failed": "L’inscription n’a pas pu être enregistrée."
   },
   "community_pages": {
     "load_error": "Impossible de charger cette page. Réessayez plus tard.",
@@ -781,10 +727,13 @@
     "alumni": {
       "eyebrow": "Diplômés NEUCA",
       "title": "Les diplômés de la NEUCA",
-      "description": "Ils ont étudié à Near East University, ils ont fait vivre la communauté, et aujourd'hui ils portent haut les couleurs du Congo. Voici les diplômés congolais célébrés par NEUCA.",
-      "stat_graduates": "diplômés",
-      "stat_years": "promotions",
-      "stat_fields": "filières",
+      "description": "Ils ont étudié à Near East University, ils ont fait vivre la communauté, et aujourd’hui ils portent haut les couleurs du Congo. Voici les diplômés congolais célébrés par NEUCA.",
+      "stat_graduates_one": "diplômé",
+      "stat_graduates_other": "diplômés",
+      "stat_years_one": "promotion",
+      "stat_years_other": "promotions",
+      "stat_fields_one": "filière",
+      "stat_fields_other": "filières",
       "filter_label": "Choisir une promotion",
       "all_years": "Toutes les promotions",
       "class_of": "Promotion de {{year}}",
@@ -795,43 +744,42 @@
       "empty": "Les premiers diplômés seront bientôt ajoutés.",
       "ceremony_title": "Congolese Excellence",
       "ceremony_text": "Chaque année, NEUCA célèbre ses diplômés lors de la cérémonie Congolese Excellence. Revivez la dernière édition en photos.",
-      "ceremony_button": "Voir l'album",
-      "cta_title": "Vous êtes diplômé(e) ?",
-      "cta_text": "Vous avez étudié à Near East University et vous n'êtes pas sur cette page ? Écrivez au comité : nous vous ajoutons avec votre filière et votre promotion.",
+      "ceremony_button": "Voir l’album",
+      "cta_title": "Vous êtes diplômé(e) ?",
+      "cta_text": "Vous avez étudié à Near East University et vous n’êtes pas sur cette page ? Écrivez au comité : nous vous ajoutons avec votre filière et votre promotion.",
       "open_poster": "Ouvrir l’affiche de {{name}} en grand",
       "poster_alt": "Affiche de félicitations de {{name}}"
     },
     "partners": {
       "eyebrow": "Ensemble, plus forts",
       "title": "Nos partenaires",
-      "description": "Les institutions et les communautés avec qui NEUCA travaille pour les étudiants congolais : passeports, événements, entraide.",
+      "description": "Les institutions et les communautés avec qui NEUCA travaille pour les étudiants congolais : passeports, événements, entraide.",
       "empty": "Les partenaires seront bientôt présentés ici.",
       "website": "Visiter le site",
       "instagram": "Voir sur Instagram",
       "cta_title": "Devenir partenaire",
-      "cta_text": "Entreprise, association ou institution : vous voulez soutenir les étudiants congolais de Near East University ou organiser un projet avec nous ? Parlons-en."
+      "cta_text": "Entreprise, association ou institution : vous voulez soutenir les étudiants congolais de Near East University ou organiser un projet avec nous ? Parlons-en."
     },
     "faq": {
       "eyebrow": "Questions fréquentes",
-      "title": "Vous avez une question ?",
+      "title": "Vous avez une question ?",
       "description": "Les réponses aux questions que les étudiants congolais nous posent le plus souvent.",
       "search": "Chercher une question…",
       "no_match": "Aucune question ne correspond à votre recherche.",
       "empty": "Les questions fréquentes seront bientôt ajoutées.",
-      "help_title": "Pas trouvé votre réponse ?",
-      "help_text": "Le comité vous répond. Vous pouvez aussi demander à Nika, l'assistante du site, avec la bulle orange en bas de l'écran.",
+      "help_title": "Pas trouvé votre réponse ?",
+      "help_text": "Le comité vous répond. Vous pouvez aussi demander à Nika, l’assistant du site, avec la bulle orange en bas de l’écran.",
       "contact_page": "Ou utilisez la page Contact"
     },
     "opportunities": {
       "eyebrow": "Réservé aux étudiants congolais de NEU",
       "title": "Opportunités",
-      "description": "Bourses, stages, emplois et projets : les occasions de grandir que le comité partage uniquement avec les étudiants congolais de Near East University.",
+      "description": "Bourses, stages, emplois et projets : les occasions de grandir que le comité partage uniquement avec les étudiants congolais de Near East University.",
       "members_title": "Réservé aux étudiants congolais de NEU",
-      "members_text": "Cette page est privée. Elle est ouverte seulement aux étudiants congolais de Near East University : faites votre recensement, créez votre compte et attendez l'approbation du président.",
-      "what_title": "Ce que vous trouverez ici :",
+      "members_text": "Cette page est privée. Elle est ouverte seulement aux étudiants congolais de Near East University : faites votre recensement, créez votre compte et attendez l’approbation du président.",
+      "what_title": "Ce que vous trouverez ici :",
       "login": "Se connecter",
       "census": "Faire le recensement",
-      "empty": "Aucune opportunité pour le moment. Revenez bientôt !",
       "filter_label": "Filtrer par type",
       "all": "Toutes",
       "kinds": {
@@ -843,92 +791,98 @@
       },
       "kinds_long": {
         "scholarship": "Des bourses pour continuer vos études",
-        "internship": "Des stages pour gagner de l'expérience",
-        "job": "Des offres d'emploi",
+        "internship": "Des stages pour gagner de l’expérience",
+        "job": "Des offres d’emploi",
         "project": "Des projets pour vous engager"
       },
-      "deadline": "Date limite : {{date}}",
+      "deadline": "Date limite : {{date}}",
       "closed": "Clôturé le {{date}}",
       "check_dates": "Dates sur le site officiel",
-      "apply": "Voir l'offre",
-      "more": "Lire plus",
-      "less": "Réduire",
-      "cta_title": "Vous connaissez une opportunité ?",
-      "cta_text": "Une bourse, un stage ou une offre d'emploi qui peut aider les étudiants congolais ? Envoyez-la au comité, nous la partagerons ici.",
-      "portal_text": "Vous êtes connecté. Les opportunités sont dans votre espace membre, à l'abri des visiteurs.",
+      "apply": "Voir l’offre",
+      "details": "Voir les détails",
+      "no_place": "Lieu non précisé",
+      "cta_title": "Vous connaissez une opportunité ?",
+      "cta_text": "Une bourse, un stage ou une offre d’emploi qui peut aider les étudiants congolais ? Envoyez-la au comité, nous la partagerons ici.",
+      "portal_text": "Vous êtes connecté. Les opportunités sont dans votre espace membre, à l’abri des visiteurs.",
       "open_portal": "Voir dans mon espace membre"
     }
   },
   "services_page": {
     "eyebrow": "Guides pratiques",
     "title": "Services aux étudiants",
-    "description": "Passeport, permis de séjour, carte Adakart, navettes : les démarches expliquées pas à pas par la communauté congolaise de Near East University.",
+    "description": "Passeport, permis de séjour, carte Adakart, navettes : les démarches expliquées pas à pas par la communauté congolaise de Near East University.",
     "stat_guides": "guides",
     "stat_lines": "lignes de navette",
-    "pick_title": "De quoi avez-vous besoin ?",
+    "pick_title": "De quoi avez-vous besoin ?",
+    "pick_hint": "Choisissez un guide ci-dessus : il s’ouvre ici, étape par étape.",
     "steps_count_one": "{{count}} étape",
     "steps_count_other": "{{count}} étapes",
     "lines_count_one": "{{count}} ligne",
     "lines_count_other": "{{count}} lignes",
     "updated": "Mis à jour le {{date}}",
-    "progress": "{{done}} étape(s) faite(s) sur {{total}}",
+    "progress_one": "{{count}} étape faite sur {{total}}",
+    "progress_other": "{{count}} étapes faites sur {{total}}",
     "progress_label": "Votre avancement",
     "restart": "Recommencer",
-    "mark_done": "J'ai fait cette étape",
+    "mark_done": "J’ai fait cette étape",
     "done": "Étape faite",
     "documents": "Documents à préparer",
     "notes": "À savoir",
     "print": "Imprimer ce guide",
     "shuttle_title": "Navettes de Near East University",
     "shuttle_card": "Arrêts, horaires et prochain départ de chaque ligne entre le campus et la ville.",
-    "shuttle_intro": "Choisissez une ligne : vous voyez ses arrêts, ses horaires et le prochain bus de la journée.",
+    "shuttle_intro": "Choisissez une ligne : vous voyez ses arrêts, ses horaires et le prochain bus de la journée.",
     "choose_line": "Choisir une ligne",
     "choose_day": "Choisir le jour",
     "stops_one": "{{count}} arrêt",
     "stops_other": "{{count}} arrêts",
-    "kind_loop": "Ligne en boucle : le bus part du campus et y revient.",
+    "kind_loop": "Ligne en boucle : le bus part du campus et y revient.",
     "kind_city": "Ligne directe entre le campus et la ville, dans les deux sens.",
     "loop": "Départs du campus",
     "campus_to_city": "Campus → ville",
     "city_to_campus": "Ville → campus",
     "next_departure": "Prochain départ",
+    "now": "maintenant",
+    "in_hours": "dans {{hours}} h",
+    "in_hours_minutes": "dans {{hours}} h {{minutes}}",
     "in_minutes_one": "dans {{count}} min",
     "in_minutes_other": "dans {{count}} min",
-    "no_more_today": "Plus de bus aujourd'hui",
+    "no_more_today": "Plus de bus aujourd’hui",
+    "no_bus_today": "Pas de bus aujourd’hui",
     "days": {
       "weekday": "Lundi – vendredi",
       "saturday": "Samedi",
       "sunday": "Dimanche"
     },
-    "today": "aujourd'hui",
+    "today": "aujourd’hui",
     "no_bus": "Pas de bus ce jour-là.",
-    "shuttle_note": "Horaires donnés par l'université ; ils peuvent changer pendant les vacances et les examens. Suivez les bus en temps réel dans l'application Adakart.",
-    "cta_title": "Bloqué dans une démarche ?",
+    "shuttle_note": "Heure de Chypre. Horaires donnés par l’université ; ils peuvent changer pendant les vacances et les examens. Suivez les bus en temps réel dans l’application Adakart.",
+    "cta_title": "Bloqué dans une démarche ?",
     "cta_text": "Le comité a déjà fait ces démarches. Écrivez-nous, nous vous aidons."
   },
   "privacy_page": {
     "eyebrow": "Vos données",
     "title": "Politique de confidentialité",
     "description": "Ce que le site de la communauté congolaise de Near East University collecte, pourquoi, qui peut le voir et comment le faire effacer.",
-    "updated": "Dernière mise à jour : 26 décembre 2026",
+    "updated": "Dernière mise à jour : 27 décembre 2026",
     "summary_title": "En bref",
     "summary": [
-      "Nous ne vendons ni ne partageons vos données.",
+      "Nous ne vendons vos données à personne.",
       "Seul le comité (président et administrateurs) voit les fiches du recensement.",
       "Vous pouvez demander à voir, corriger ou effacer vos données à tout moment."
     ],
     "sections": [
       {
-        "title": "Qui est responsable ?",
+        "title": "Qui est responsable ?",
         "text": "La Communauté congolaise de Near East University (NEUCA), représentée par son président. Pour toute question sur vos données, écrivez à neucongoleseassociation@gmail.com."
       },
       {
         "title": "Ce que nous collectons",
         "items": [
-          "Le recensement : identité, date et lieu de naissance, statut et parcours d'études, adresse à Chypre du Nord et au pays, e-mail, téléphone et WhatsApp, numéro, date d'expiration et copie du passeport, contacts des parents, et, si vous choisissez de le dire, une maladie à signaler.",
-          "Le compte membre : adresse e-mail, mot de passe chiffré (nous ne le voyons jamais), statut d'approbation, cotisations enregistrées par le président et notifications.",
-          "Le formulaire de contact : nom, e-mail, téléphone éventuel et votre message.",
-          "Les inscriptions aux événements : nom, e-mail et téléphone."
+          "Le recensement : identité, date et lieu de naissance, statut et parcours d’études, adresse à Chypre du Nord et au pays, e-mail, téléphone et WhatsApp, numéro, date d’expiration et copie du passeport, contacts des parents, et, si vous choisissez de le dire, une maladie à signaler.",
+          "Le compte membre : adresse e-mail, mot de passe chiffré (nous ne le voyons jamais), statut d’approbation, cotisations enregistrées par le président et notifications.",
+          "Le formulaire de contact : nom, e-mail, téléphone éventuel et votre message.",
+          "Les inscriptions aux événements : nom, e-mail et téléphone."
         ]
       },
       {
@@ -936,40 +890,49 @@
         "items": [
           "Connaître et accompagner les étudiants congolais de Near East University.",
           "Vérifier votre identité avec la copie de votre passeport, et vous rappeler à temps son expiration, par e-mail ou WhatsApp.",
-          "Suivre les cotisations et ouvrir l'espace membre (opportunités, documents).",
-          "Vous contacter en cas d'urgence ; c'est la seule raison pour laquelle nous demandons les contacts des parents et les informations de santé."
+          "Suivre les cotisations et ouvrir l’espace membre (opportunités, documents).",
+          "Vous contacter en cas d’urgence ; c’est la seule raison pour laquelle nous demandons les contacts des parents et les informations de santé."
         ]
       },
       {
         "title": "Qui peut voir vos données",
-        "text": "Seuls le président et les administrateurs du comité voient les fiches du recensement, les comptes et les messages. La copie de votre passeport est gardée dans un dossier privé : vous seul et ces responsables pouvez l'ouvrir, après connexion. Les autres membres et les visiteurs ne les voient jamais. Nous ne transmettons vos données à personne, sauf si la loi l'exige ou si vous le demandez (par exemple pour une démarche auprès de l'Ambassade)."
+        "text": "Seuls le président et les administrateurs du comité voient les fiches du recensement, les comptes et les messages. La copie de votre passeport est gardée dans un dossier privé : vous seul et ces responsables pouvez l’ouvrir, après connexion. Les autres membres et les visiteurs ne les voient jamais. Nous ne transmettons vos données à personne, sauf si la loi l’exige ou si vous le demandez (par exemple pour une démarche auprès de l’Ambassade)."
       },
       {
-        "title": "Nika, l'assistante",
-        "text": "Nika est une assistante conçue par Christian Malonga pour la communauté. Pour préparer la réponse, vos questions et les documents que vous joignez sont traités par un service informatique extérieur au site. Nika n'a pas accès à vos données personnelles. N'y écrivez pas votre numéro de passeport ni d'informations privées."
+        "title": "Nika, l’assistant",
+        "text": "Nika est un assistant conçu par Christian Malonga pour la communauté. Pour préparer la réponse, vos questions, les documents et les photos que vous joignez sont traités par un service informatique extérieur au site. Nika n’a pas accès à vos données personnelles. N’y écrivez pas votre numéro de passeport ni d’informations privées, et n’y joignez pas la photo d’un passeport ou d’une carte."
+      },
+      {
+        "title": "Les services de Google",
+        "items": [
+          "La connexion avec Google : le bouton de la page de connexion vient de Google. Quand cette page s’ouvre, Google reçoit l’adresse internet de votre appareil (adresse IP). Si vous l’utilisez, Google nous donne votre nom et votre adresse e-mail, et sait que vous vous êtes connecté à ce site. Vous pouvez aussi créer un compte avec un mot de passe.",
+          "La carte de la page Contact vient de Google Maps. Quand la carte s’affiche, Google reçoit l’adresse internet de votre appareil (adresse IP), comme sur son propre site."
+        ]
       },
       {
         "title": "Ce que garde votre navigateur",
-        "text": "Un cookie de session pour rester connecté, et quelques préférences sur votre appareil : la langue, le thème de Nika et les étapes cochées dans les guides des services. Aucun cookie publicitaire ni de suivi."
+        "text": "Un cookie de session pour rester connecté, et quelques préférences sur votre appareil : l’apparence de Nika et les étapes que vous cochez dans les guides. Aucun cookie publicitaire ni de suivi."
       },
       {
         "title": "Combien de temps",
-        "text": "Votre fiche reste tant que vous êtes étudiant à Near East University. Quand vous partez, ou sur simple demande, nous l'effaçons, avec la copie du passeport. Les anciens diplômés peuvent demander à garder seulement leur nom et leur diplôme sur la page des anciens."
+        "text": "Votre fiche reste tant que vous êtes étudiant à Near East University. Quand vous partez, ou sur simple demande, nous l’effaçons, avec la copie du passeport. Les anciens diplômés peuvent demander à garder seulement leur nom et leur diplôme sur la page des anciens."
       },
       {
         "title": "Vos droits",
         "text": "Vous pouvez voir et corriger votre fiche dans votre espace membre. Pour obtenir une copie, faire effacer vos données ou retirer une photo du site, écrivez à neucongoleseassociation@gmail.com ou sur WhatsApp au +90 533 862 8497. Nous répondons sous 30 jours."
       }
     ],
-    "contact_title": "Une question sur vos données ?",
+    "contact_title": "Une question sur vos données ?",
     "contact_text": "Le comité vous répond et efface vos données sur simple demande."
   },
   "documents_page": {
     "eyebrow": "Documents officiels",
     "title": "Documents de la communauté",
     "description": "Statuts, règlements, procès-verbaux et communiqués de la communauté congolaise de Near East University, à lire en ligne ou à télécharger.",
-    "stat_docs": "documents",
-    "stat_categories": "catégories",
+    "stat_docs_one": "document",
+    "stat_docs_other": "documents",
+    "stat_categories_one": "catégorie",
+    "stat_categories_other": "catégories",
     "search": "Rechercher un document…",
     "all": "Tous",
     "featured": "Texte fondateur",
@@ -981,15 +944,15 @@
     "no_matches": "Aucun document ne correspond à votre recherche.",
     "clear": "Effacer la recherche",
     "empty_title": "Les documents officiels arrivent bientôt",
-    "empty_text": "Le comité prépare la publication des textes de la communauté. Vous trouverez ici :",
+    "empty_text": "Le comité prépare la publication des textes de la communauté. Vous trouverez ici :",
     "empty_items": [
       "Les statuts et le règlement intérieur de NEUCA",
       "Les procès-verbaux des assemblées et des réunions",
       "Les lettres et communiqués officiels du comité",
       "Les avis importants pour les étudiants"
     ],
-    "cta_title": "Vous cherchez un document ?",
-    "cta_text": "Attestation, lettre de la communauté ou ancien procès-verbal : demandez-le au comité.",
+    "cta_title": "Vous cherchez un document ?",
+    "cta_text": "Attestation, lettre de la communauté ou ancien procès-verbal : demandez-le au comité.",
     "categories": {
       "constitution": "Statuts",
       "regulations": "Règlements",
@@ -1001,13 +964,16 @@
     "error": "Impossible de charger les documents pour le moment."
   },
   "faculties_page": {
-    "eyebrow": "Université du Proche-Orient",
+    "eyebrow": "Near East University",
     "title": "Les facultés de NEU",
-    "description": "Toutes les facultés et leurs départements, pour choisir ta filière ou retrouver celle d’un ami de la communauté.",
+    "description": "Toutes les facultés et leurs départements, pour choisir votre filière ou retrouver celle d’un ami de la communauté.",
     "stats": {
-      "faculties": "Facultés",
-      "departments": "Départements",
-      "students": "Étudiants congolais recensés"
+      "faculties_one": "Faculté",
+      "faculties_other": "Facultés",
+      "departments_one": "Département",
+      "departments_other": "Départements",
+      "students_one": "Étudiant congolais recensé",
+      "students_other": "Étudiants congolais recensés"
     },
     "search": "Chercher une faculté ou un département…",
     "clear": "Effacer",
@@ -1028,13 +994,13 @@
     "matching_one": "{{count}} département correspond",
     "matching_other": "{{count}} départements correspondent",
     "empty_title": "Aucun résultat",
-    "empty_text": "Essaie un autre mot, ou en anglais : les noms officiels sont en anglais.",
+    "empty_text": "Essayez un autre mot, ou en anglais : les noms officiels sont en anglais.",
     "loading": "Chargement des facultés…",
     "error": "Impossible de charger les facultés pour le moment.",
     "official_note": "Les noms sont ceux de l’université. Pour les doyens, les programmes de cours et les frais, la référence reste le site officiel.",
     "official_site": "Site officiel de NEU",
-    "census_title": "Tu étudies à NEU ?",
-    "census_text": "Inscris-toi au recensement avec ta faculté : la communauté saura combien nous sommes dans chaque filière, sans jamais afficher ton nom.",
+    "census_title": "Vous étudiez à NEU ?",
+    "census_text": "Inscrivez-vous au recensement avec votre faculté : la communauté saura combien nous sommes dans chaque filière, sans jamais afficher votre nom.",
     "census_action": "Faire le recensement",
     "back": "Toutes les facultés",
     "not_found": "Cette faculté n’existe pas ou n’est plus affichée.",
@@ -1058,7 +1024,7 @@
   "rdc_page": {
     "eyebrow": "République démocratique du Congo",
     "title": "La RDC, le cœur de l’Afrique",
-    "lead": "Un pays-continent au centre de l’Afrique : un fleuve géant, la deuxième forêt tropicale du monde, des volcans, des lacs immenses, des animaux qu’on ne voit nulle part ailleurs, plus de 250 peuples, des royaumes millénaires et un sous-sol parmi les plus riches de la planète.",
+    "lead": "Un pays-continent au centre de l’Afrique : un fleuve géant, la deuxième forêt tropicale du monde, des volcans, des lacs immenses, des animaux qu’on ne voit nulle part ailleurs, plus de 250 peuples, des royaumes millénaires et un sous-sol parmi les plus riches de la planète.",
     "figures": {
       "area": {
         "value": "2 345 409 km²",
@@ -1094,21 +1060,21 @@
       "land": "Terres fertiles",
       "wonders": "Merveilles",
       "kingdoms": "Royaumes et masques",
-      "stories": "Le saviez-vous ?",
+      "stories": "Le saviez-vous ?",
       "people": "Peuples et culture"
     },
     "giant": {
       "title": "Un géant au centre du continent",
-      "text": "Avec 2 345 409 km², la RDC est le deuxième plus grand pays d’Afrique après l’Algérie : plus de quatre fois la France, plus de 75 fois la Belgique. Elle touche neuf pays et s’ouvre sur l’océan Atlantique par une étroite côte d’environ 40 km, à Moanda. L’équateur la traverse : au nord et au sud, les saisons sont inversées.",
+      "text": "Avec 2 345 409 km², la RDC est le deuxième plus grand pays d’Afrique après l’Algérie : plus de quatre fois la France, plus de 75 fois la Belgique. Elle touche neuf pays et s’ouvre sur l’océan Atlantique par une étroite côte d’environ 40 km, à Moanda. L’équateur la traverse : au nord et au sud, les saisons sont inversées.",
       "points": [
-        "Capitale : Kinshasa, l’une des plus grandes villes d’Afrique",
-        "Voisins : Congo-Brazzaville, Centrafrique, Soudan du Sud, Ouganda, Rwanda, Burundi, Tanzanie, Zambie et Angola",
-        "Devise : Justice – Paix – Travail"
+        "Capitale : Kinshasa, l’une des plus grandes villes d’Afrique",
+        "Voisins : Congo-Brazzaville, Centrafrique, Soudan du Sud, Ouganda, Rwanda, Burundi, Tanzanie, Zambie et Angola",
+        "Devise : Justice – Paix – Travail"
       ]
     },
     "river": {
       "title": "Le fleuve Congo, une force de la nature",
-      "text": "Long d’environ 4 700 km, le fleuve Congo est le deuxième plus long d’Afrique après le Nil et le deuxième du monde par son débit, après l’Amazone : plus de 40 000 m³ d’eau par seconde en moyenne. C’est aussi le fleuve le plus profond connu, avec plus de 200 mètres par endroits. Il traverse l’équateur deux fois, ce qui lui donne de l’eau toute l’année.",
+      "text": "Long d’environ 4 700 km, le fleuve Congo est le deuxième plus long d’Afrique après le Nil et le deuxième du monde par son débit, après l’Amazone : plus de 40 000 m³ d’eau par seconde en moyenne. C’est aussi le fleuve le plus profond connu, avec plus de 200 mètres par endroits. Il traverse l’équateur deux fois, ce qui lui donne de l’eau toute l’année.",
       "facts": [
         {
           "value": "≈ 41 000 m³/s",
@@ -1137,7 +1103,7 @@
       "list": [
         {
           "name": "Lac Tanganyika",
-          "text": "Environ 670 km de long et près de 1 470 m de profondeur : le plus long lac d’eau douce du monde et le deuxième plus profond. Il contient à lui seul près d’un sixième de l’eau douce liquide de la planète."
+          "text": "Environ 670 km de long et près de 1 470 m de profondeur : le plus long lac d’eau douce du monde et le deuxième plus profond. Il contient à lui seul près d’un sixième de l’eau douce liquide de la planète."
         },
         {
           "name": "Lac Kivu",
@@ -1149,11 +1115,11 @@
         },
         {
           "name": "Lac Albert",
-          "text": "Sur la frontière avec l’Ouganda, au pied des montagnes bleues de l’Ituri : un lac poissonneux et riche en pétrole."
+          "text": "Sur la frontière avec l’Ouganda, au pied des montagnes bleues de l’Ituri : un lac poissonneux et riche en pétrole."
         },
         {
           "name": "Lac Mai-Ndombe",
-          "text": "Un grand lac aux « eaux noires » au milieu de la forêt, dans l’ouest du pays."
+          "text": "Un grand lac aux « eaux noires » au milieu de la forêt, dans l’ouest du pays."
         },
         {
           "name": "Lac Moero",
@@ -1161,7 +1127,7 @@
         }
       ],
       "falls_title": "Des chutes spectaculaires",
-      "falls_more": "Les chutes de la Lofoi, dans le parc de Kundelungu, plongent d’environ 340 mètres : parmi les plus hautes d’Afrique. Près de Kinshasa, les chutes de la Zongo et les rapides de Livingstone sont des merveilles faciles à visiter.",
+      "falls_more": "Les chutes de la Lofoi, dans le parc de Kundelungu, plongent d’environ 340 mètres : parmi les plus hautes d’Afrique. Près de Kinshasa, les chutes de la Zongo et les rapides de Livingstone sont des merveilles faciles à visiter.",
       "caption_tanganyika": "Une pirogue à voile sur le lac Tanganyika",
       "caption_edward": "Les pêcheurs au bord du lac Édouard, Nord-Kivu",
       "caption_zongo": "Les chutes de la Zongo, Kongo-Central"
@@ -1169,12 +1135,12 @@
     "forest": {
       "title": "Le deuxième poumon de la planète",
       "text": "Le bassin du Congo est la deuxième plus grande forêt tropicale du monde, après l’Amazonie, et la RDC en abrite plus de la moitié. Cette forêt stocke d’énormes quantités de carbone et protège des milliers d’espèces de plantes et d’animaux.",
-      "parks": "Cinq sites naturels de la RDC sont inscrits au patrimoine mondial de l’UNESCO : les parcs nationaux des Virunga, de la Garamba, de Kahuzi-Biega et de la Salonga, et la Réserve de faune à okapis. Créé en 1925, le parc des Virunga est le plus ancien parc national d’Afrique.",
+      "parks": "Cinq sites naturels de la RDC sont inscrits au patrimoine mondial de l’UNESCO : les parcs nationaux des Virunga, de la Garamba, de Kahuzi-Biega et de la Salonga, et la Réserve de faune à okapis. Créé en 1925, le parc des Virunga est le plus ancien parc national d’Afrique.",
       "caption_kahuzi": "La forêt du parc de Kahuzi-Biega, vue du mont Kahuzi"
     },
     "wildlife": {
       "title": "Une faune d’une densité rare",
-      "text": "Des grands singes aux oiseaux les plus rares, la RDC abrite des animaux qu’on ne voit nulle part ailleurs : l’okapi, le bonobo, le paon du Congo et le gorille de Grauer ne vivent à l’état sauvage qu’ici.",
+      "text": "Des grands singes aux oiseaux les plus rares, la RDC abrite des animaux qu’on ne voit nulle part ailleurs : l’okapi, le bonobo, le paon du Congo et le gorille de Grauer ne vivent à l’état sauvage qu’ici.",
       "only_here": "Unique à la RDC",
       "items": {
         "gorilla": {
@@ -1247,7 +1213,7 @@
     "volcanoes": {
       "title": "Volcans de feu et montagnes de glace",
       "text": "Au-dessus de Goma, le Nyiragongo abrite l’un des plus grands lacs de lave du monde. Son voisin, le Nyamulagira, est l’un des volcans les plus actifs d’Afrique.",
-      "mountains": "Plus au nord, le massif du Ruwenzori, les « montagnes de la Lune », culmine à 5 109 m au pic Marguerite, sur la frontière avec l’Ouganda : le troisième sommet d’Afrique, avec des glaciers presque sur l’équateur.",
+      "mountains": "Plus au nord, le massif du Ruwenzori, les « montagnes de la Lune », culmine à 5 109 m au pic Marguerite, sur la frontière avec l’Ouganda : le troisième sommet d’Afrique, avec des glaciers presque sur l’équateur.",
       "caption_nyiragongo": "Le lac de lave du Nyiragongo",
       "caption_ruwenzori": "Le Ruwenzori, dans le parc des Virunga",
       "caption_peak": "Les sommets enneigés du Ruwenzori"
@@ -1255,20 +1221,20 @@
     "energy": {
       "title": "Une puissance électrique pour tout un continent",
       "text": "Grâce à ses fleuves, la RDC a l’un des plus grands potentiels hydroélectriques du monde, estimé à environ 100 000 mégawatts. Le site d’Inga, sur le fleuve Congo près de Matadi, accueille déjà les barrages Inga I (1972) et Inga II (1982).",
-      "grand_inga": "Le projet Grand Inga pourrait produire près de 40 000 mégawatts : ce serait la plus grande centrale hydroélectrique du monde, assez pour éclairer une grande partie de l’Afrique.",
+      "grand_inga": "Le projet Grand Inga pourrait produire près de 40 000 mégawatts : ce serait la plus grande centrale hydroélectrique du monde, assez pour éclairer une grande partie de l’Afrique.",
       "caption": "Le barrage d’Inga sur le fleuve Congo"
     },
     "minerals": {
-      "title": "Un « scandale géologique »",
-      "text": "Le sous-sol de la RDC est si riche qu’on le surnomme le « scandale géologique ». On y trouve plus de 1 100 substances minérales différentes. Ses minerais sont au cœur des téléphones, des ordinateurs et des voitures électriques du monde entier : sans la RDC, la transition énergétique de la planète est presque impossible.",
+      "title": "Un « scandale géologique »",
+      "text": "Le sous-sol de la RDC est si riche qu’on le surnomme le « scandale géologique ». On y trouve plus de 1 100 substances minérales différentes. Ses minerais sont au cœur des téléphones, des ordinateurs et des voitures électriques du monde entier : sans la RDC, la transition énergétique de la planète est presque impossible.",
       "items": [
         {
           "name": "Cobalt",
-          "text": "Premier producteur mondial, environ 70 % de la production de la planète, surtout au Lualaba et au Haut-Katanga. Il est indispensable aux batteries."
+          "text": "Premier producteur mondial, environ 70 % de la production de la planète, surtout au Lualaba et au Haut-Katanga. Il est indispensable aux batteries."
         },
         {
           "name": "Cuivre",
-          "text": "Deuxième producteur mondial, grâce à la « ceinture de cuivre » du Katanga, de Kolwezi à Lubumbashi."
+          "text": "Deuxième producteur mondial, grâce à la « ceinture de cuivre » du Katanga, de Kolwezi à Lubumbashi."
         },
         {
           "name": "Coltan (tantale)",
@@ -1288,7 +1254,7 @@
         },
         {
           "name": "Lithium",
-          "text": "Le gisement de Manono, au Tanganyika, est l’un des plus grands du monde : de l’or blanc pour les batteries."
+          "text": "Le gisement de Manono, au Tanganyika, est l’un des plus grands du monde : de l’or blanc pour les batteries."
         },
         {
           "name": "Uranium",
@@ -1308,7 +1274,7 @@
         },
         {
           "name": "Pierres et métaux rares",
-          "text": "Tourmalines, améthystes, terres rares, niobium : la liste des trésors du sous-sol semble ne jamais finir."
+          "text": "Tourmalines, améthystes, terres rares, niobium : la liste des trésors du sous-sol semble ne jamais finir."
         }
       ],
       "caption": "Malachite (minerai de cuivre) de Kolwezi, Katanga",
@@ -1331,11 +1297,11 @@
         },
         {
           "name": "Soukous et ndombolo",
-          "text": "Les enfants de la rumba : des rythmes rapides et des danses que l’on retrouve dans toutes les fêtes du continent."
+          "text": "Les enfants de la rumba : des rythmes rapides et des danses que l’on retrouve dans toutes les fêtes du continent."
         },
         {
           "name": "La sape",
-          "text": "L’élégance comme art de vivre : les sapeurs de Kinshasa sont célèbres dans le monde entier."
+          "text": "L’élégance comme art de vivre : les sapeurs de Kinshasa sont célèbres dans le monde entier."
         },
         {
           "name": "La peinture",
@@ -1343,7 +1309,7 @@
         },
         {
           "name": "La cuisine",
-          "text": "Poulet à la moambe, pondu, fufu, chikwangue, liboke de poisson, makayabu, mikate : une cuisine généreuse, au goût de l’huile de palme et des épices."
+          "text": "Poulet à la moambe, pondu, fufu, chikwangue, liboke de poisson, makayabu, mikate : une cuisine généreuse, au goût de l’huile de palme et des épices."
         },
         {
           "name": "Le sport",
@@ -1380,15 +1346,14 @@
         "Twa",
         "Ngombe",
         "Bangala",
-        "Lulua",
-        "Bashi"
+        "Lulua"
       ],
       "peoples_title": "Plus de 250 peuples, une seule nation",
       "text_peoples": "La RDC rassemble plus de 250 groupes ethniques, chacun avec sa langue, ses danses, ses croyances et ses arts. Les peuples bantous (Luba, Mongo, Kongo, Lunda, Tetela, Nande, Shi…) sont les plus nombreux. Au nord vivent des peuples soudanais comme les Zande, les Ngbandi et les Mangbetu, et au nord-est des peuples nilotiques comme les Alur. Les Mbuti, les Twa et d’autres peuples autochtones de la forêt sont les premiers habitants du pays."
     },
     "timeline": {
-      "title": "Et son histoire ?",
-      "text": "Découvre les grandes figures qui ont marqué la RDC, de Patrice Lumumba à aujourd’hui.",
+      "title": "Et son histoire ?",
+      "text": "Découvrez les grandes figures qui ont marqué la RDC, de Patrice Lumumba à aujourd’hui.",
       "action": "Voir la chronologie de la RDC"
     },
     "credits": {
@@ -1401,7 +1366,7 @@
       "items": {
         "goliath": {
           "name": "Le poisson-tigre goliath",
-          "text": "Le « mbenga » : le poisson le plus redouté du fleuve Congo, avec des dents de requin. Il peut dépasser 1,5 m et 50 kg."
+          "text": "Le « mbenga » : le poisson le plus redouté du fleuve Congo, avec des dents de requin. Il peut dépasser 1,5 m et 50 kg."
         },
         "capitaine": {
           "name": "Le capitaine",
@@ -1413,15 +1378,15 @@
         },
         "ndakala": {
           "name": "Le ndakala (sambaza)",
-          "text": "De petits poissons pêchés la nuit à la lumière des lampes, puis séchés au soleil : un plat populaire dans tout le pays."
+          "text": "De petits poissons pêchés la nuit à la lumière des lampes, puis séchés au soleil : un plat populaire dans tout le pays."
         },
         "elephantfish": {
           "name": "Le poisson-éléphant",
-          "text": "Avec son « nez » en trompe, il se repère dans les eaux troubles grâce à de petites décharges électriques."
+          "text": "Avec son « nez » en trompe, il se repère dans les eaux troubles grâce à de petites décharges électriques."
         },
         "lungfish": {
           "name": "Le protoptère",
-          "text": "Un poisson très ancien qui respire de l’air : quand l’eau se retire, il s’enferme dans la boue et attend la pluie."
+          "text": "Un poisson très ancien qui respire de l’air : quand l’eau se retire, il s’enferme dans la boue et attend la pluie."
         }
       }
     },
@@ -1439,15 +1404,15 @@
         },
         "afrormosia": {
           "name": "L’afrormosia",
-          "text": "Le « teck d’Afrique » : un bois dur et doré, si recherché qu’il est protégé par une convention internationale."
+          "text": "Le « teck d’Afrique » : un bois dur et doré, si recherché qu’il est protégé par une convention internationale."
         },
         "lobelia": {
           "name": "Les lobélies géantes",
-          "text": "Sur le Ruwenzori, elles dépassent la taille d’un homme, à côté des séneçons géants : un paysage unique au monde."
+          "text": "Sur le Ruwenzori, elles dépassent la taille d’un homme, à côté des séneçons géants : un paysage unique au monde."
         },
         "palm": {
           "name": "Le palmier à huile",
-          "text": "Originaire des forêts d’Afrique centrale : il donne l’huile de palme rouge, le vin de palme et les noix de palme du « moambe »."
+          "text": "Originaire des forêts d’Afrique centrale : il donne l’huile de palme rouge, le vin de palme et les noix de palme du « moambe »."
         },
         "papyrus": {
           "name": "Le papyrus",
@@ -1490,7 +1455,7 @@
       "items": [
         {
           "name": "Manioc",
-          "text": "La base du repas congolais : fufu, chikwangue, et ses feuilles pour le pondu."
+          "text": "La base du repas congolais : fufu, chikwangue, et ses feuilles pour le pondu."
         },
         {
           "name": "Café et cacao",
@@ -1506,7 +1471,7 @@
         },
         {
           "name": "Fruits et légumes",
-          "text": "Bananes, plantains, ananas, mangues, avocats, safous : la terre donne presque tout, toute l’année."
+          "text": "Bananes, plantains, ananas, mangues, avocats, safous : la terre donne presque tout, toute l’année."
         },
         {
           "name": "Élevage et pêche",
@@ -1559,15 +1524,15 @@
         },
         "kubaMukyeem": {
           "name": "Mukyeem – Kuba",
-          "text": "Un masque royal couvert de perles, de cauris et de plumes : il représente le roi et la puissance de son lignage."
+          "text": "Un masque royal couvert de perles, de cauris et de plumes : il représente le roi et la puissance de son lignage."
         },
         "songye": {
           "name": "Kifwebe – Songye",
-          "text": "Reconnaissable à ses stries profondes, il incarne des forces surnaturelles. Les masques à crête sont « masculins », les plus arrondis « féminins »."
+          "text": "Reconnaissable à ses stries profondes, il incarne des forces surnaturelles. Les masques à crête sont « masculins », les plus arrondis « féminins »."
         },
         "pende": {
           "name": "Mbuya – Pende",
-          "text": "Les Pende du Kwilu et du Kasaï ont plus de vingt personnages masqués : le chef, la femme du chef (gambanda), le devin, le bouffon… comme une pièce de théâtre."
+          "text": "Les Pende du Kwilu et du Kasaï ont plus de vingt personnages masqués : le chef, la femme du chef (gambanda), le devin, le bouffon… comme une pièce de théâtre."
         },
         "lega": {
           "name": "Lukungu – Lega",
@@ -1576,16 +1541,16 @@
       },
       "objects_title": "Des chefs-d’œuvre de sculpture",
       "objects": {
-        "lubaHeadrest": "Appui-tête luba : la coiffure en cascade était protégée pendant le sommeil",
+        "lubaHeadrest": "Appui-tête luba : la coiffure en cascade était protégée pendant le sommeil",
         "tekeFigure": "Statue d’ancêtre teke",
         "chokweChief": "Chef chokwe jouant de la sanza"
       }
     },
     "modern": {
       "title": "Une RDC moderne, qui avance",
-      "text": "La RDC, ce n’est pas seulement la nature : ce sont aussi de grandes villes vivantes dans toutes les provinces, des avenues illuminées, des tours de verre, des universités, des stades pleins et une jeunesse créative qui fait bouger tout le continent.",
+      "text": "La RDC, ce n’est pas seulement la nature : ce sont aussi de grandes villes vivantes dans toutes les provinces, des avenues illuminées, des tours de verre, des universités, des stades pleins et une jeunesse créative qui fait bouger tout le continent.",
       "kinshasa_title": "Kinshasa, la géante francophone",
-      "kinshasa_text": "Avec plus de 17 millions d’habitants, Kinshasa est la plus grande ville francophone du monde, plus peuplée que Paris. La Gombe, son quartier des affaires, aligne ses immeubles au bord du fleuve, le boulevard du 30 Juin la traverse de part en part, et la tour de l’Échangeur, à Limete, veille sur la ville du haut de ses 210 mètres. La nuit, Kinshasa ne dort jamais : c’est la capitale de la musique et de la fête.",
+      "kinshasa_text": "Avec plus de 17 millions d’habitants, Kinshasa est la plus grande ville francophone du monde, plus peuplée que Paris. La Gombe, son quartier des affaires, aligne ses immeubles au bord du fleuve, le boulevard du 30 Juin la traverse de part en part, et la tour de l’Échangeur, à Limete, veille sur la ville du haut de ses 210 mètres. La nuit, Kinshasa ne dort jamais : c’est la capitale de la musique et de la fête.",
       "captions": {
         "kinshasaNight": "Kinshasa la nuit, vue du centre-ville",
         "boulevard": "Le boulevard du 30 Juin, au cœur de Kinshasa",
@@ -1617,7 +1582,7 @@
         },
         {
           "name": "Bukavu",
-          "text": "Construite sur des presqu’îles au bord du lac Kivu, avec ses collines vertes, ses villas et la place Mulaba et sa fontaine : l’une des plus belles villes d’Afrique.",
+          "text": "Construite sur des presqu’îles au bord du lac Kivu, avec ses collines vertes, ses villas et la place Mulaba et sa fontaine : l’une des plus belles villes d’Afrique.",
           "photo": "bukavuSquare"
         },
         {
@@ -1643,7 +1608,7 @@
         }
       ],
       "lubumbashi_title": "Lubumbashi, la belle capitale du cuivre",
-      "lubumbashi_text": "Fondée en 1910 sous le nom d’Élisabethville, Lubumbashi est la deuxième ville du pays et le cœur du Haut-Katanga. On la dit propre, verte et bien tracée : de larges avenues bordées d’arbres, des places fleuries, des immeubles neufs et des tours de verre qui poussent chaque année. C’est la capitale du cuivre, une grande ville universitaire et la ville du TP Mazembe.",
+      "lubumbashi_text": "Fondée en 1910 sous le nom d’Élisabethville, Lubumbashi est la deuxième ville du pays et le cœur du Haut-Katanga. On la dit propre, verte et bien tracée : de larges avenues bordées d’arbres, des places fleuries, des immeubles neufs et des tours de verre qui poussent chaque année. C’est la capitale du cuivre, une grande ville universitaire et la ville du TP Mazembe.",
       "lubumbashi_more": [
         {
           "name": "La ville du cuivre",
@@ -1655,7 +1620,7 @@
         },
         {
           "name": "Des eaux et des chutes",
-          "text": "Autour de la ville : le lac Kipopo, le grand lac Tshangalele, les chutes de Kiubo et, dans le parc de la Kundelungu, les spectaculaires chutes de la Lofoi."
+          "text": "Autour de la ville : le lac Kipopo, le grand lac Tshangalele, les chutes de Kiubo et, dans le parc de la Kundelungu, les spectaculaires chutes de la Lofoi."
         },
         {
           "name": "Savoir et culture",
@@ -1667,13 +1632,13 @@
         },
         {
           "name": "Une ville tournée vers l’avenir",
-          "text": "Le nouveau Gouvernorat tout en verre, des hôtels modernes, le parc de loisirs Garden Lubumbashi, des routes vers la Zambie et le port de Lobito : Lubumbashi est l’un des grands carrefours de l’Afrique centrale et australe."
+          "text": "Le nouveau Gouvernorat tout en verre, des hôtels modernes, le parc de loisirs Garden Lubumbashi, des routes vers la Zambie et le port de Lobito : Lubumbashi est l’un des grands carrefours de l’Afrique centrale et australe."
         }
       ]
     },
     "wonders": {
       "title": "Des merveilles à couper le souffle",
-      "text": "Lacs bleus, volcans, montagnes, cascades, ponts géants, sanctuaires d’animaux : la RDC est une destination de rêve qui reste encore à découvrir.",
+      "text": "Lacs bleus, volcans, montagnes, cascades, ponts géants, sanctuaires d’animaux : la RDC est une destination de rêve qui reste encore à découvrir.",
       "items": {
         "idjwi": {
           "name": "Le lac Kivu et l’île d’Idjwi",
@@ -1681,7 +1646,7 @@
         },
         "matadiBridge": {
           "name": "Le pont Maréchal à Matadi",
-          "text": "Inauguré en 1983, long de 722 mètres : l’un des plus grands ponts suspendus d’Afrique, au-dessus du fleuve Congo."
+          "text": "Inauguré en 1983, long de 722 mètres : l’un des plus grands ponts suspendus d’Afrique, au-dessus du fleuve Congo."
         },
         "kahuziTop": {
           "name": "Le mont Kahuzi",
@@ -1693,7 +1658,7 @@
         },
         "lola": {
           "name": "Lola ya Bonobo",
-          "text": "Près de Kinshasa, le seul sanctuaire au monde dédié aux bonobos : on peut les voir vivre en semi-liberté dans la forêt."
+          "text": "Près de Kinshasa, le seul sanctuaire au monde dédié aux bonobos : on peut les voir vivre en semi-liberté dans la forêt."
         },
         "kivuAganze": {
           "name": "Croisière sur le lac Kivu",
@@ -1701,7 +1666,7 @@
         },
         "lofoi": {
           "name": "Les chutes de la Lofoi",
-          "text": "Dans le parc de la Kundelungu, près de Lubumbashi, l’eau tombe d’environ 340 mètres : l’une des plus hautes chutes d’Afrique."
+          "text": "Dans le parc de la Kundelungu, près de Lubumbashi, l’eau tombe d’environ 340 mètres : l’une des plus hautes chutes d’Afrique."
         },
         "bukavu": {
           "name": "Bukavu, perle du Kivu",
@@ -1723,7 +1688,7 @@
           "text": "Créé en 1900, l’un des plus beaux jardins botaniques d’Afrique, avec des milliers d’espèces."
         },
         {
-          "name": "Les plages de Muanda",
+          "name": "Les plages de Moanda",
           "text": "Le seul accès de la RDC à l’océan Atlantique, avec ses plages et ses mangroves."
         },
         {
@@ -1733,7 +1698,7 @@
       ]
     },
     "stories": {
-      "title": "Le saviez-vous ?",
+      "title": "Le saviez-vous ?",
       "text": "Des histoires vraies qui montrent la place de la RDC dans l’histoire et dans le monde d’aujourd’hui.",
       "captions": {
         "ishango": "L’os d’Ishango, au Muséum des sciences naturelles de Bruxelles",
@@ -1770,11 +1735,11 @@
         },
         {
           "name": "Deux capitales face à face",
-          "text": "Kinshasa et Brazzaville se font face de part et d’autre du fleuve : ce sont les deux capitales les plus proches du monde, après Rome et le Vatican."
+          "text": "Kinshasa et Brazzaville se font face de part et d’autre du fleuve : ce sont les deux capitales les plus proches du monde, après Rome et le Vatican."
         },
         {
           "name": "Une ligne électrique géante",
-          "text": "La ligne Inga–Shaba transporte l’électricité du fleuve sur environ 1 700 km jusqu’au Katanga : l’une des plus longues lignes à courant continu du monde."
+          "text": "La ligne Inga–Shaba transporte l’électricité du fleuve sur environ 1 700 km jusqu’au Katanga : l’une des plus longues lignes à courant continu du monde."
         },
         {
           "name": "Des Congolais qui brillent",
@@ -1786,10 +1751,12 @@
   "committee_page": {
     "eyebrow": "NEUCA",
     "title": "Notre comité",
-    "description": "Les étudiants élus qui font vivre la communauté congolaise de Near East University : accueil, entraide, culture, sport et communication.",
+    "description": "Les étudiants élus qui font vivre la communauté congolaise de Near East University : accueil, entraide, culture, sport et communication.",
     "stats": {
-      "members": "Membres",
-      "departments": "Ministères",
+      "members_one": "Membre",
+      "members_other": "Membres",
+      "departments_one": "Ministère",
+      "departments_other": "Ministères",
       "mandate": "Mandat en cours"
     },
     "current": "Comité en cours",
@@ -1817,7 +1784,6 @@
     },
     "write": "Écrire à {{name}}",
     "read_more": "Lire son parcours",
-    "close": "Fermer",
     "history_title": "Les comités précédents",
     "history_text": "Ceux qui ont porté la communauté avant nous.",
     "members_count_one": "{{count}} membre",
@@ -1825,8 +1791,8 @@
     "error": "Impossible de charger le comité pour le moment.",
     "retry": "Réessayer",
     "empty": "Le comité n’est pas encore publié.",
-    "join_title": "Envie de t’engager ?",
-    "join_text": "Les élections ont lieu à chaque nouveau mandat. Tu peux aussi aider un ministère dès maintenant : écris-nous.",
+    "join_title": "Envie de vous engager ?",
+    "join_text": "Les élections ont lieu à chaque nouveau mandat. Vous pouvez aussi aider un ministère dès maintenant : écrivez-nous.",
     "join_action": "Nous contacter"
   }
 }

@@ -6,6 +6,7 @@ import { fetchCurrentUser } from '@/api/api';
 import { Button } from '@/components/ui/button';
 import { ContactBand, PageIntro } from '@/components/community/PageIntro';
 import { OPPORTUNITY_KINDS } from '@/components/community/opportunityKinds';
+import { KeepNames } from '@/components/KeepNames';
 
 /**
  * The public page never lists the opportunities: they are private to the
@@ -30,7 +31,7 @@ const OpportunitiesPage = () => {
           <div className="grid md:grid-cols-[1fr_1.2fr]">
             <div className="flex flex-col justify-center bg-hero p-8 text-primary-foreground">
               <Lock className="h-10 w-10 text-congo-yellow" aria-hidden="true" />
-              <h2 className="mt-4 text-2xl text-primary-foreground">{t('community_pages.opportunities.members_title')}</h2>
+              <h2 className="mt-4 text-2xl text-primary-foreground"><KeepNames>{t('community_pages.opportunities.members_title')}</KeepNames></h2>
               <p className="mt-2 leading-relaxed text-primary-foreground/80">{t(member ? 'community_pages.opportunities.portal_text' : 'community_pages.opportunities.members_text')}</p>
             </div>
             <div className="p-8">

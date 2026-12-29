@@ -9,8 +9,9 @@ import os
 import time
 from functools import lru_cache
 
+import httpx
 from django.core.cache import cache
-from groq import APIConnectionError, APIStatusError, APITimeoutError, Groq, RateLimitError
+from groq import APIConnectionError, APIStatusError, APITimeoutError, DefaultHttpxClient, Groq, RateLimitError
 
 logger = logging.getLogger(__name__)
 
@@ -18,11 +19,13 @@ logger = logging.getLogger(__name__)
 # the second one reasons better. GROQ_MODEL, when it is set, goes before them.
 MODELS = ('qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b')
 THINKING_MODELS = ('openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b')  # For an exercise, a calculation, code.
+PHOTO_MODELS = ('qwen/qwen3.8-27b',)  # The only one that sees.
 SMALL_MODELS = ('openai/gpt-oss-20b',)  # Quick, to understand a question; its limit is its own.
 # Used by the first chatbot; a stale deployment variable must not break every question.
 LEGACY_MODELS = {'llama-3.3-70b-versatile', 'llama-3.1-70b-versatile'}
 LONGEST_WAIT = 15  # Seconds: beyond that, it is better to say that Nika is busy.
 SLOW_PAUSE = 60  # Seconds without a model that did not answer in time.
+KEEP_OPEN = 120  # Seconds: the time to read an answer and write the next question.
 
 
 class Busy(Exception):
@@ -36,7 +39,16 @@ def is_ready():
 @lru_cache(maxsize=1)
 def _client(key):
     """One client for all the questions: the connection stays open, which saves up to a second each time."""
-    return Groq(api_key=key, max_retries=0)
+    limits = httpx.Limits(max_connections=20, max_keepalive_connections=10, keepalive_expiry=KEEP_OPEN)
+    return Groq(api_key=key, max_retries=0, http_client=DefaultHttpxClient(limits=limits))
+
+
+def warm_up():
+    """Opens the connection before the first question. Asking for the list of the models uses no question of the day."""
+    try:
+        _client(os.environ['GROQ_API_KEY']).models.list(timeout=5)
+    except Exception as error:  # noqa: BLE001 - only a help: the question itself will tell what is wrong
+        logger.info('The connection was not opened in advance: %s', error)
 
 
 def answer_models(think=False):
@@ -57,13 +69,15 @@ def _seconds_to_wait(error):
 
 
 def _thinking(model, think):
-    """These models can think before they answer. A little is enough for a chat, and keeps the answer quick."""
+    """These models can think before they answer: a little for a chat, more for a problem to solve, not at all (None) to read a photo."""
     if 'gpt-oss' in model:
         return {'reasoning_effort': 'medium' if think else 'low'}
-    return {'reasoning_effort': 'none'} if 'qwen3' in model else {}
+    if 'qwen3' in model:
+        return {'reasoning_effort': 'none'} if think is None else {'reasoning_effort': 'medium' if think else 'low', 'reasoning_format': 'hidden'}
+    return {}
 
 
-def complete(messages, models=None, think=False, max_tokens=1000, temperature=0.6, timeout=None, wait=True, **options):
+def complete(messages, models=None, think=None, max_tokens=1000, temperature=0.6, timeout=None, wait=True, **options):
     """The text written by the first model that can answer. Raises Busy when all of them are at their limit."""
     client = _client(os.environ['GROQ_API_KEY'])
     models = models or answer_models(think)

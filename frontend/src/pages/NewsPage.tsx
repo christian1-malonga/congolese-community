@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HiNewspaper } from 'react-icons/hi';
 import { getNews, type NewsArticle } from '@/api/api';
+import { ShowMore } from '@/components/ShowMore';
+import { useShowMore } from '@/hooks/useShowMore';
 import { PageHero, PostCard, PostSkeletons } from '@/components/PostCard';
 import { postDate } from '@/lib/utils';
 
@@ -15,6 +17,8 @@ export function NewsPage() {
     getNews().then((items) => setArticles(items.filter((item) => item.is_active !== false))).catch(() => setError(true)).finally(() => setLoading(false));
   }, []);
 
+  const { shown, left, more } = useShowMore(articles, 9, 'news');
+
   return (
     <div className="min-h-screen bg-background">
       <PageHero title={t('news.hero.title')} description={t('news.hero.description')} />
@@ -26,11 +30,14 @@ export function NewsPage() {
             <p className="mt-2 text-muted-foreground">{t('news.check_back')}</p>
           </div>
         ) : (
+          <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {articles.map((article) => (
+            {shown.map((article) => (
               <PostCard key={article.id} to={`/news/${article.id}`} title={article.title} text={article.excerpt || article.content} image={article.image_url || article.image} icon={HiNewspaper} date={postDate(article.date || article.created_at, i18n.language)} action={t('news.read')} />
             ))}
           </div>
+          <ShowMore left={left} onMore={more} />
+          </>
         )}
       </section>
     </div>

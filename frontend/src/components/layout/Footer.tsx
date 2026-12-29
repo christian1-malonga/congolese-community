@@ -58,14 +58,14 @@ export const Footer = () => {
       <div className="congo-stripe" />
       
       <div className="section-container py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5 lg:gap-12">
           {/* Brand */}
-          <div className="lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1">
             <div className="flex items-center gap-3 mb-4">
                 <img src={neuCaLogo} alt={t('footer.logo_alt')} className="h-14 object-contain bg-white rounded-full p-1" />
               <div>
                 <p className="font-heading font-bold">{t('footer.brand_community_name')}</p>
-                <p className="text-sm text-primary-foreground/70">{'NEU'}</p>
+                <p className="text-sm text-primary-foreground/70" translate="no">NEU</p>
               </div>
             </div>
             <p className="text-primary-foreground/80 text-sm leading-relaxed mb-6">
@@ -80,7 +80,7 @@ export const Footer = () => {
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-primary-foreground/10 flex items-center justify-center hover:bg-congo-blue transition-colors duration-300"
+                  className="h-11 w-11 rounded-full bg-primary-foreground/10 flex items-center justify-center hover:bg-congo-blue transition-colors duration-300"
                 >
                   <social.icon className="w-4 h-4" />
                 </a>
@@ -91,12 +91,12 @@ export const Footer = () => {
           {/* Quick Links */}
           <div>
             <h4 className="font-heading font-bold text-lg mb-4">{t('footer.quick_links')}</h4>
-            <ul className="space-y-2">
+            <ul>
               {quickLinks.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
-                    className="text-primary-foreground/70 hover:text-congo-yellow transition-colors duration-200 text-sm"
+                    className="flex min-h-10 items-center text-sm text-primary-foreground/80 transition-colors duration-200 hover:text-congo-yellow"
                   >
                     {link.name}
                   </Link>
@@ -108,12 +108,12 @@ export const Footer = () => {
           {/* Resources */}
           <div>
             <h4 className="font-heading font-bold text-lg mb-4">{t('footer.resources')}</h4>
-            <ul className="space-y-2">
+            <ul>
               {resourceLinks.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
-                    className="text-primary-foreground/70 hover:text-congo-yellow transition-colors duration-200 text-sm"
+                    className="flex min-h-10 items-center text-sm text-primary-foreground/80 transition-colors duration-200 hover:text-congo-yellow"
                   >
                     {link.name}
                   </Link>
@@ -125,12 +125,12 @@ export const Footer = () => {
           {/* More Links */}
           <div>
             <h4 className="font-heading font-bold text-lg mb-4">{t('footer.more_links')}</h4>
-            <ul className="space-y-2">
+            <ul>
               {moreLinks.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
-                    className="text-primary-foreground/70 hover:text-congo-yellow transition-colors duration-200 text-sm"
+                    className="flex min-h-10 items-center text-sm text-primary-foreground/80 transition-colors duration-200 hover:text-congo-yellow"
                   >
                     {link.name}
                   </Link>
@@ -140,12 +140,12 @@ export const Footer = () => {
           </div>
 
           {/* Contact */}
-          <div>
+          <div className="max-lg:col-span-2">
             <h4 className="font-heading font-bold text-lg mb-4">{t('footer.contact_title')}</h4>
-            <ul className="space-y-3">
+            <ul>
               {contactLinks.map((item, index) => (
-                <li key={index} className="flex items-start gap-3">
-                  <item.icon className="w-5 h-5 text-congo-yellow mt-0.5 flex-shrink-0" />
+                <li key={index} className="flex min-h-10 items-center gap-3">
+                  <item.icon className="h-5 w-5 flex-shrink-0 text-congo-yellow" />
                   {item.type === 'address' ? (
                     <span className="text-primary-foreground/70 text-sm">
                       {item.name}
@@ -153,7 +153,7 @@ export const Footer = () => {
                   ) : (
                     <a
                       href={item.href}
-                      className="text-primary-foreground/70 hover:text-congo-yellow transition-colors text-sm"
+                      className="inline-flex min-h-10 min-w-0 items-center break-all text-sm text-primary-foreground/80 transition-colors hover:text-congo-yellow"
                     >
                       {item.name}
                     </a>
@@ -169,11 +169,11 @@ export const Footer = () => {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-primary-foreground/10">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-primary-foreground/60 text-sm text-center md:text-left">
+            <p className="text-primary-foreground/70 text-sm text-center md:text-left">
               {t('footer.copyright', { year: new Date().getFullYear() })}
             </p>
             <div className="flex gap-6 text-sm">
-              <Link to="/confidentialite" className="text-primary-foreground/60 hover:text-congo-yellow transition-colors">
+              <Link to="/confidentialite" className="inline-flex min-h-11 items-center text-primary-foreground/80 transition-colors hover:text-congo-yellow">
                 {t('footer.privacy_policy')}
               </Link>
             </div>

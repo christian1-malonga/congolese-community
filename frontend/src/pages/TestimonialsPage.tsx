@@ -19,7 +19,7 @@ export const TestimonialsPage = () => {
       <PageIntro
         eyebrow="Ils racontent"
         title="Témoignages"
-        description="Des membres et des diplômés racontent leur parcours à l’Université du Proche-Orient et ce que la communauté leur a apporté."
+        description="Des membres et des diplômés racontent leur parcours à Near East University et ce que la communauté leur a apporté."
       />
 
       <section className="section-container py-12 md:py-16">
@@ -42,7 +42,7 @@ export const TestimonialsPage = () => {
       <ContactBand
         icon={<MessageSquareQuote className="h-8 w-8" />}
         title="Partagez votre histoire"
-        text="Vous êtes membre ? Écrivez votre témoignage depuis votre portail. Le bureau le relit avant de le publier."
+        text="Vous êtes membre ? Écrivez votre témoignage depuis votre portail. Le président ou un admin le valide avant de le publier."
         action={<Button asChild variant="hero" size="lg"><Link to="/portal#temoignage">Écrire mon témoignage</Link></Button>}
       />
     </div>

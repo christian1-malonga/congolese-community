@@ -23,6 +23,8 @@ module.exports = {
         body: ['"Optimistic Text"', '"Optimistic Display"', 'sans-serif'],
       },
       fontSize: {
+        // The page counts in 15 px on a phone: the smallest texts stay at 12 px.
+        xs: ['max(0.75rem, 12px)', { lineHeight: '1rem' }],
         '3xl': ['2.25rem', { lineHeight: '1.2' }],
         '4xl': ['2.75rem', { lineHeight: '1.15' }],
         '5xl': ['3.5rem', { lineHeight: '1.1' }],

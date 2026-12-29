@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { ArrowRight, Building2, Compass, Crown, Drama, Lightbulb, MapPin, Fish, Flower2, Gem, History, Languages, Leaf, Mountain, PawPrint, Sprout, Trees, Waves, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { MoreGrid } from '@/components/ShowMore';
 import { RDC_PHOTOS, type PhotoKey } from '@/components/rdc/photos';
 import { cn } from '@/lib/utils';
 
@@ -108,7 +109,7 @@ const Card = ({ photo, name, text, badge, light, contain, icon, index = 0 }: { p
       ) : (
         <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-emerald-800 via-teal-800 to-stone-900 text-white/80" aria-hidden="true">{icon}</div>
       )}
-      {badge && <span className="absolute left-3 top-3 rounded-full bg-congo-yellow px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-900 shadow">{badge}</span>}
+      {badge && <span className="absolute left-3 top-3 rounded-full bg-congo-yellow px-3 py-1 text-xs font-bold uppercase tracking-wider text-stone-900 shadow">{badge}</span>}
     </div>
     <div className="flex-1 p-5">
       <h4 className={cn('font-heading text-lg font-bold', !light && 'text-foreground')}>{name}</h4>
@@ -185,7 +186,7 @@ export const RdcPage = () => {
       <nav aria-label={t('rdc_page.title')} className="sticky top-16 z-30 border-b border-border bg-background/90 backdrop-blur md:top-20">
         <div className="section-container flex gap-2 overflow-x-auto py-3 [scrollbar-width:none]">
           {SECTIONS.map((key) => (
-            <a key={key} href={`#${key}`} className="shrink-0 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground transition-colors hover:border-congo-blue hover:text-congo-blue">
+            <a key={key} href={`#${key}`} className="shrink-0 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-congo-blue hover:text-congo-blue">
               {t(`rdc_page.nav.${key}`)}
             </a>
           ))}
@@ -193,7 +194,7 @@ export const RdcPage = () => {
       </nav>
 
       {/* The giant */}
-      <section id="giant" className="section-container scroll-mt-36 py-20 md:py-28">
+      <section id="giant" className="section-container scroll-mt-36 py-14 md:py-28">
         <motion.div {...reveal} className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <SectionTitle icon={<Mountain className="h-4 w-4" />} eyebrow={t('rdc_page.nav.giant')} title={t('rdc_page.giant.title')} />
@@ -212,7 +213,7 @@ export const RdcPage = () => {
       </section>
 
       {/* Modern DRC */}
-      <section id="modern" className="scroll-mt-36 bg-gradient-to-b from-slate-950 to-[#0b1f3a] py-20 text-white md:py-28">
+      <section id="modern" className="scroll-mt-36 bg-gradient-to-b from-slate-950 to-[#0b1f3a] py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
             <SectionTitle light icon={<Building2 className="h-4 w-4" />} eyebrow={t('rdc_page.nav.modern')} title={t('rdc_page.modern.title')} />
@@ -236,7 +237,7 @@ export const RdcPage = () => {
           <motion.div {...reveal}>
             <Photo photo="kinshasaSkyline" caption={modern('kinshasaSkyline')} className="mt-12 aspect-[16/9] md:aspect-[21/9]" />
           </motion.div>
-          <div className="mt-20 grid items-start gap-10 lg:grid-cols-2">
+          <div className="mt-12 md:mt-20 grid items-start gap-10 lg:grid-cols-2">
             <motion.div {...reveal}>
               <h3 className="font-heading text-2xl font-bold md:text-3xl">{t('rdc_page.modern.lubumbashi_title')}</h3>
               <p className="mt-4 text-lg leading-relaxed text-white/80">{t('rdc_page.modern.lubumbashi_text')}</p>
@@ -259,25 +260,25 @@ export const RdcPage = () => {
               <Photo photo="lubUnilu" caption={modern('lubUnilu')} className="aspect-[4/3]" />
             </motion.div>
           </div>
-          <h3 className="mt-20 font-heading text-2xl font-bold md:text-3xl">{t('rdc_page.modern.cities_title')}</h3>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <h3 className="mt-12 md:mt-20 font-heading text-2xl font-bold md:text-3xl">{t('rdc_page.modern.cities_title')}</h3>
+          <MoreGrid light first={8} className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {list<(Item & { photo?: PhotoKey })[]>('rdc_page.modern.cities').filter((city) => city.photo).map(({ name, text, photo }, index) => (
               <Card key={name} light photo={photo} name={name} text={text} index={index} />
             ))}
-          </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          </MoreGrid>
+          <MoreGrid light first={8} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {list<(Item & { photo?: PhotoKey })[]>('rdc_page.modern.cities').filter((city) => !city.photo).map(({ name, text }, index) => (
               <motion.div key={name} {...reveal} transition={{ duration: 0.5, delay: (index % 4) * 0.06 }} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
                 <p className="inline-flex items-center gap-2 font-heading text-lg font-bold text-congo-yellow"><MapPin className="h-4 w-4" aria-hidden="true" />{name}</p>
                 <p className="mt-2 text-sm leading-relaxed text-white/75">{text}</p>
               </motion.div>
             ))}
-          </div>
+          </MoreGrid>
         </div>
       </section>
 
       {/* River and lakes */}
-      <section id="river" className="scroll-mt-36 bg-[#06263f] py-20 text-white md:py-28">
+      <section id="river" className="scroll-mt-36 bg-[#06263f] py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
             <Photo photo="riverAerial" caption={t('rdc_page.river.caption_kisangani')} className="aspect-[4/3] lg:order-2" />
@@ -288,7 +289,7 @@ export const RdcPage = () => {
             </div>
           </motion.div>
 
-          <motion.div {...reveal} className="mt-24">
+          <motion.div {...reveal} className="mt-14 md:mt-24">
             <h3 className="max-w-3xl font-heading text-2xl font-bold md:text-3xl">{t('rdc_page.lakes.title')}</h3>
             <p className="mt-4 max-w-3xl leading-relaxed text-white/80">{t('rdc_page.lakes.text')}</p>
             <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -297,17 +298,17 @@ export const RdcPage = () => {
               <Photo photo="edward" caption={t('rdc_page.lakes.caption_edward')} className="aspect-[4/3]" />
             </div>
             <h4 className="mt-14 font-heading text-xl font-bold">{t('rdc_page.lakes.list_title')}</h4>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <MoreGrid light first={6} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {list<Item[]>('rdc_page.lakes.list').map(({ name, text }) => (
                 <div key={name} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
                   <p className="font-heading text-lg font-bold text-congo-yellow">{name}</p>
                   <p className="mt-2 text-sm leading-relaxed text-white/75">{text}</p>
                 </div>
               ))}
-            </div>
+            </MoreGrid>
           </motion.div>
 
-          <motion.div {...reveal} className="mt-24">
+          <motion.div {...reveal} className="mt-14 md:mt-24">
             <h3 className="max-w-3xl font-heading text-2xl font-bold md:text-3xl">{t('rdc_page.lakes.falls_title')}</h3>
             <div className="mt-4 max-w-3xl space-y-3 leading-relaxed text-white/80">
               <p>{t('rdc_page.lakes.falls')}</p>
@@ -323,22 +324,22 @@ export const RdcPage = () => {
       </section>
 
       {/* Fish */}
-      <section id="fish" className="scroll-mt-36 bg-gradient-to-b from-[#06263f] to-[#0b3b5c] py-20 text-white md:py-28">
+      <section id="fish" className="scroll-mt-36 bg-gradient-to-b from-[#06263f] to-[#0b3b5c] py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
             <SectionTitle light icon={<Fish className="h-4 w-4" />} eyebrow={t('rdc_page.nav.fish')} title={t('rdc_page.fish.title')} />
             <p className="text-lg leading-relaxed text-white/80">{t('rdc_page.fish.text')}</p>
           </motion.div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <MoreGrid light first={6} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FISH.map(({ key, photo }, index) => (
               <Card key={key} light photo={photo} name={fish[key].name} text={fish[key].text} index={index} />
             ))}
-          </div>
+          </MoreGrid>
         </div>
       </section>
 
       {/* Forest and flora */}
-      <section id="forest" className="scroll-mt-36 bg-gradient-to-b from-emerald-950 to-emerald-900 py-20 text-white md:py-28">
+      <section id="forest" className="scroll-mt-36 bg-gradient-to-b from-emerald-950 to-emerald-900 py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
             <SectionTitle light icon={<Trees className="h-4 w-4" />} eyebrow={t('rdc_page.nav.forest')} title={t('rdc_page.forest.title')} />
@@ -353,35 +354,35 @@ export const RdcPage = () => {
             <Facts light facts={list<Figure[]>('rdc_page.biodiversity.items')} />
           </motion.div>
 
-          <motion.div {...reveal} className="mt-20 max-w-3xl">
+          <motion.div {...reveal} className="mt-12 md:mt-20 max-w-3xl">
             <h3 className="inline-flex items-center gap-2 font-heading text-2xl font-bold md:text-3xl"><Flower2 className="h-6 w-6 text-congo-yellow" aria-hidden="true" />{t('rdc_page.flora.title')}</h3>
             <p className="mt-4 leading-relaxed text-white/80">{t('rdc_page.flora.text')}</p>
           </motion.div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <MoreGrid light first={8} className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {FLORA.map(({ key, photo }, index) => (
               <Card key={key} light photo={photo} name={flora[key].name} text={flora[key].text} index={index} icon={<Leaf className="h-16 w-16" />} />
             ))}
-          </div>
+          </MoreGrid>
         </div>
       </section>
 
       {/* Wildlife */}
-      <section id="wildlife" className="scroll-mt-36 bg-gradient-to-b from-emerald-900 to-stone-950 py-20 text-white md:py-28">
+      <section id="wildlife" className="scroll-mt-36 bg-gradient-to-b from-emerald-900 to-stone-950 py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
             <SectionTitle light icon={<PawPrint className="h-4 w-4" />} eyebrow={t('rdc_page.nav.wildlife')} title={t('rdc_page.wildlife.title')} />
             <p className="text-lg leading-relaxed text-white/80">{t('rdc_page.wildlife.text')}</p>
           </motion.div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+          <MoreGrid light first={6} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {WILDLIFE.map(({ key, photo, onlyHere }, index) => (
               <Card key={key} light photo={photo} name={wildlife[key].name} text={wildlife[key].text} badge={onlyHere ? t('rdc_page.wildlife.only_here') : undefined} index={index} />
             ))}
-          </div>
+          </MoreGrid>
         </div>
       </section>
 
       {/* Volcanoes */}
-      <section id="volcanoes" className="scroll-mt-36 bg-gradient-to-b from-stone-950 to-[#2a0d06] py-20 text-white md:py-28">
+      <section id="volcanoes" className="scroll-mt-36 bg-gradient-to-b from-stone-950 to-[#2a0d06] py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid items-center gap-12 lg:grid-cols-2">
             <Photo photo="nyiragongo" caption={t('rdc_page.volcanoes.caption_nyiragongo')} className="aspect-[4/3]" />
@@ -399,7 +400,7 @@ export const RdcPage = () => {
       </section>
 
       {/* Energy */}
-      <section id="energy" className="section-container scroll-mt-36 py-20 md:py-28">
+      <section id="energy" className="section-container scroll-mt-36 py-14 md:py-28">
         <motion.div {...reveal} className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <SectionTitle icon={<Zap className="h-4 w-4" />} eyebrow={t('rdc_page.nav.energy')} title={t('rdc_page.energy.title')} />
@@ -414,7 +415,7 @@ export const RdcPage = () => {
       </section>
 
       {/* Minerals */}
-      <section id="minerals" className="scroll-mt-36 bg-muted/50 py-20 md:py-28">
+      <section id="minerals" className="scroll-mt-36 bg-muted/50 py-14 md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
             <div>
@@ -423,16 +424,16 @@ export const RdcPage = () => {
             </div>
             <Photo photo="kolwezi" caption={t('rdc_page.minerals.caption_kolwezi')} className="aspect-[16/10]" />
           </motion.div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <MoreGrid first={6} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {minerals.map(({ name, text }, index) => (
               <Card key={name} photo={MINERAL_PHOTOS[index]} name={name} text={text} index={index} icon={<Gem className="h-16 w-16" />} />
             ))}
-          </div>
+          </MoreGrid>
         </div>
       </section>
 
       {/* Land and food */}
-      <section id="land" className="section-container scroll-mt-36 py-20 md:py-28">
+      <section id="land" className="section-container scroll-mt-36 py-14 md:py-28">
         <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
           <SectionTitle icon={<Sprout className="h-4 w-4" />} eyebrow={t('rdc_page.nav.land')} title={t('rdc_page.land.title')} />
           <p className="text-lg leading-relaxed text-muted-foreground">{t('rdc_page.land.text')}</p>
@@ -442,64 +443,64 @@ export const RdcPage = () => {
             <Photo key={photo} photo={photo} caption={t(`rdc_page.land.captions.${photo}`)} className="aspect-[4/3]" />
           ))}
         </motion.div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <MoreGrid first={6} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list<Item[]>('rdc_page.land.items').map(({ name, text }) => (
             <div key={name} className="rounded-2xl border border-border bg-card p-6 shadow-sm">
               <p className="font-heading text-lg font-bold text-foreground">{name}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
             </div>
           ))}
-        </div>
+        </MoreGrid>
       </section>
 
       {/* Wonders */}
-      <section id="wonders" className="scroll-mt-36 bg-gradient-to-b from-sky-950 to-[#06263f] py-20 text-white md:py-28">
+      <section id="wonders" className="scroll-mt-36 bg-gradient-to-b from-sky-950 to-[#06263f] py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
             <SectionTitle light icon={<Compass className="h-4 w-4" />} eyebrow={t('rdc_page.nav.wonders')} title={t('rdc_page.wonders.title')} />
             <p className="text-lg leading-relaxed text-white/80">{t('rdc_page.wonders.text')}</p>
           </motion.div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <MoreGrid light first={8} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {WONDERS.map((photo, index) => (
               <Card key={photo} light photo={photo} name={wonders[photo].name} text={wonders[photo].text} index={index} />
             ))}
-          </div>
+          </MoreGrid>
           <h3 className="mt-16 font-heading text-xl font-bold text-congo-yellow">{t('rdc_page.wonders.more_title')}</h3>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <MoreGrid light first={6} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list<Item[]>('rdc_page.wonders.more').map(({ name, text }) => (
               <div key={name} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
                 <p className="font-heading text-lg font-bold">{name}</p>
                 <p className="mt-2 text-sm leading-relaxed text-white/75">{text}</p>
               </div>
             ))}
-          </div>
+          </MoreGrid>
         </div>
       </section>
 
       {/* Kingdoms and masks */}
-      <section id="kingdoms" className="scroll-mt-36 bg-gradient-to-b from-[#2b1608] to-stone-950 py-20 text-white md:py-28">
+      <section id="kingdoms" className="scroll-mt-36 bg-gradient-to-b from-[#2b1608] to-stone-950 py-14 text-white md:py-28">
         <div className="section-container">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
             <SectionTitle light icon={<Crown className="h-4 w-4" />} eyebrow={t('rdc_page.nav.kingdoms')} title={t('rdc_page.kingdoms.title')} />
             <p className="text-lg leading-relaxed text-white/80">{t('rdc_page.kingdoms.text')}</p>
           </motion.div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <MoreGrid light first={8} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {KINGDOMS.map(({ key, photo }, index) => (
               <Card key={key} light contain photo={photo} name={kingdoms[key].name} text={kingdoms[key].text} index={index} />
             ))}
-          </div>
+          </MoreGrid>
 
-          <motion.div {...reveal} className="mt-24 grid gap-10 lg:grid-cols-2">
+          <motion.div {...reveal} className="mt-14 md:mt-24 grid gap-10 lg:grid-cols-2">
             <h3 className="inline-flex items-start gap-3 font-heading text-3xl font-bold leading-tight md:text-4xl"><Drama className="mt-1 h-8 w-8 shrink-0 text-congo-yellow" aria-hidden="true" />{t('rdc_page.masks.title')}</h3>
             <p className="text-lg leading-relaxed text-white/80">{t('rdc_page.masks.text')}</p>
           </motion.div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <MoreGrid light first={6} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {MASKS.map(({ key, photo }, index) => (
               <Card key={key} light contain photo={photo} name={masks[key].name} text={masks[key].text} index={index} />
             ))}
-          </div>
+          </MoreGrid>
 
-          <h4 className="mt-20 font-heading text-xl font-bold text-congo-yellow">{t('rdc_page.masks.objects_title')}</h4>
+          <h4 className="mt-12 md:mt-20 font-heading text-xl font-bold text-congo-yellow">{t('rdc_page.masks.objects_title')}</h4>
           <motion.div {...reveal} className="mt-6 grid gap-5 sm:grid-cols-3">
             {OBJECTS.map((photo) => (
               <Photo key={photo} photo={photo} contain caption={objects[photo]} className="aspect-[4/5]" />
@@ -509,28 +510,28 @@ export const RdcPage = () => {
       </section>
 
       {/* Did you know */}
-      <section id="stories" className="section-container scroll-mt-36 py-20 md:py-28">
+      <section id="stories" className="section-container scroll-mt-36 py-14 md:py-28">
         <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
           <SectionTitle icon={<Lightbulb className="h-4 w-4" />} eyebrow={t('rdc_page.nav.stories')} title={t('rdc_page.stories.title')} />
           <p className="text-lg leading-relaxed text-muted-foreground">{t('rdc_page.stories.text')}</p>
         </motion.div>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <MoreGrid first={6} className="mt-12 grid gap-5 md:grid-cols-3">
           {list<(Item & { photo?: PhotoKey })[]>('rdc_page.stories.items').filter((story) => story.photo).map(({ name, text, photo }, index) => (
             <Card key={name} photo={photo} name={name} text={text} index={index} />
           ))}
-        </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        </MoreGrid>
+        <MoreGrid first={6} className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list<(Item & { photo?: PhotoKey })[]>('rdc_page.stories.items').filter((story) => !story.photo).map(({ name, text }, index) => (
             <motion.div key={name} {...reveal} transition={{ duration: 0.5, delay: index * 0.06 }} className="rounded-3xl border-l-4 border-congo-blue bg-congo-blue/5 p-6">
               <p className="font-heading text-lg font-bold text-foreground">{name}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
             </motion.div>
           ))}
-        </div>
+        </MoreGrid>
       </section>
 
       {/* People and culture */}
-      <section id="people" className="relative scroll-mt-36 overflow-hidden bg-congo-blue py-20 text-white md:py-28">
+      <section id="people" className="relative scroll-mt-36 overflow-hidden bg-congo-blue py-14 text-white md:py-28">
         <div className="section-container relative">
           <motion.div {...reveal} className="grid gap-10 lg:grid-cols-2">
             <div>
@@ -561,7 +562,7 @@ export const RdcPage = () => {
             <Photo photo="rumba" caption={t('rdc_page.people.rumba_caption')} className="aspect-[16/9]" />
             <Photo photo="rumbaUnesco" contain className="aspect-[16/9] md:aspect-auto" />
           </motion.div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <MoreGrid light first={6} className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {culture.map(({ name, text }, index) => (
               <motion.div key={name} {...reveal} transition={{ duration: 0.5, delay: (index % 3) * 0.08 }} className="rounded-3xl bg-white/10 p-6 ring-1 ring-white/20 backdrop-blur">
                 <span className={cn('block h-1.5 w-12 rounded-full', ['bg-congo-yellow', 'bg-congo-red', 'bg-white'][index % 3])} aria-hidden="true" />
@@ -569,7 +570,7 @@ export const RdcPage = () => {
                 <p className="mt-2 leading-relaxed text-white/80">{text}</p>
               </motion.div>
             ))}
-          </div>
+          </MoreGrid>
         </div>
       </section>
 

@@ -1,10 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
+import { siteAddress } from "./site-address";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   server: {
     host: "localhost",
     // The address allowed for the Google sign-in: never move silently to another port.
@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => ({
       changeOrigin: false,
     }])),
   },
-  plugins: [react()].filter(Boolean),
+  plugins: [react(), siteAddress()],
   resolve: {
     alias: {
       "@": path.resolve(process.cwd(), "./src"),
@@ -47,4 +47,4 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-}));
+});

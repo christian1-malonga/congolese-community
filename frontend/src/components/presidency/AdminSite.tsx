@@ -159,6 +159,8 @@ const FieldWidget = ({ field, value, onChange, file, onFile, cleared, onClear, c
   const id = `${idPrefix}-${field.name}`;
   const isDisabled = disabled || field.disabled;
   const str = value === null || value === undefined ? '' : String(value);
+  // In a table the column title is not tied to the field: a screen reader needs its name here.
+  const name = compact ? field.label : undefined;
   switch (field.kind) {
     case 'readonly':
     case 'password_hash':
@@ -168,13 +170,13 @@ const FieldWidget = ({ field, value, onChange, file, onFile, cleared, onClear, c
     case 'checkbox':
       return (
         <label htmlFor={id} className={cn('inline-flex items-center gap-2', compact ? '' : 'h-10')}>
-          <input id={id} type="checkbox" className="h-4 w-4 accent-[hsl(var(--congo-blue))]" checked={Boolean(value)} disabled={isDisabled} onChange={(e) => onChange(e.target.checked)} />
+          <input id={id} type="checkbox" aria-label={name} className="h-4 w-4 accent-[hsl(var(--congo-blue))]" checked={Boolean(value)} disabled={isDisabled} onChange={(e) => onChange(e.target.checked)} />
           {!compact && <span className="text-sm">{field.label}</span>}
         </label>
       );
     case 'select':
       return (
-        <select id={id} className={selectClass} value={str} disabled={isDisabled} onChange={(e) => onChange(e.target.value)}>
+        <select id={id} aria-label={name} className={selectClass} value={str} disabled={isDisabled} onChange={(e) => onChange(e.target.value)}>
           {(field.choices || []).map((c) => <option key={`${c.value}-${c.label}`} value={c.value}>{c.label}</option>)}
         </select>
       );
@@ -182,7 +184,7 @@ const FieldWidget = ({ field, value, onChange, file, onFile, cleared, onClear, c
       return <MultiSelect field={field} value={Array.isArray(value) ? (value as string[]) : []} onChange={onChange} disabled={isDisabled} />;
     case 'textarea':
     case 'json':
-      return <Textarea id={id} rows={compact ? 2 : field.kind === 'json' ? 6 : 5} className={field.kind === 'json' ? 'font-mono text-xs' : ''} value={str} disabled={isDisabled} onChange={(e) => onChange(e.target.value)} />;
+      return <Textarea id={id} aria-label={name} rows={compact ? 2 : field.kind === 'json' ? 6 : 5} className={field.kind === 'json' ? 'font-mono text-xs' : ''} value={str} disabled={isDisabled} onChange={(e) => onChange(e.target.value)} />;
     case 'file':
     case 'image': {
       const current = value as { name: string; url: string | null } | null;
@@ -210,7 +212,7 @@ const FieldWidget = ({ field, value, onChange, file, onFile, cleared, onClear, c
     default: {
       const typeMap: Record<string, string> = { email: 'email', url: 'url', number: 'number', password: 'password', date: 'date', time: 'time', datetime: 'datetime-local' };
       return (
-        <Input id={id} type={typeMap[field.kind] || 'text'} step={field.kind === 'number' ? 'any' : field.kind === 'time' ? 1 : undefined}
+        <Input id={id} aria-label={name} type={typeMap[field.kind] || 'text'} step={field.kind === 'number' ? 'any' : field.kind === 'time' ? 1 : undefined}
           maxLength={field.max_length || undefined} value={str} disabled={isDisabled} onChange={(e) => onChange(e.target.value)} className={compact ? 'h-9 min-w-[7rem]' : ''} />
       );
     }
@@ -297,13 +299,13 @@ const DeletionDetails = ({ summary }: { summary: AdminDeletionSummary }) => (
   <div className="space-y-4">
     {summary.perms_lacking.length > 0 && (
       <div className="rounded-xl border border-congo-red/30 bg-congo-red/5 p-4 text-sm">
-        <p className="font-semibold text-congo-red">Votre compte n'a pas la permission de supprimer les types d'objets suivants :</p>
+        <p className="font-semibold text-congo-red">Votre compte n’a pas le droit de supprimer ces éléments&nbsp;:</p>
         <ul className="mt-2 list-disc pl-5">{summary.perms_lacking.map((p) => <li key={p}>{p}</li>)}</ul>
       </div>
     )}
     {summary.protected.length > 0 && (
       <div className="rounded-xl border border-congo-red/30 bg-congo-red/5 p-4 text-sm">
-        <p className="font-semibold text-congo-red">La suppression nécessiterait la suppression des objets protégés suivants :</p>
+        <p className="font-semibold text-congo-red">Ces éléments sont protégés et ne peuvent pas être supprimés&nbsp;:</p>
         <NestedList items={summary.protected} />
       </div>
     )}
@@ -420,9 +422,10 @@ const ChangeListScreen = ({ app, model, qs, nav, appName }: { app: string; model
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <Breadcrumbs items={[{ label: 'Accueil', onClick: () => nav({ type: 'index' }) }, { label: appName }, { label: data.verbose_name_plural }]} />
-          <h2 className="font-heading text-2xl font-bold text-primary">Sélectionnez l’objet {data.verbose_name.toLowerCase()} à {data.perms.change ? 'changer' : 'afficher'}</h2>
+          <h2 className="font-heading text-2xl font-bold text-primary">{data.verbose_name_plural}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Touchez une ligne pour {data.perms.change ? 'la modifier' : 'la voir'}.</p>
         </div>
-        {data.perms.add && <Button variant="hero" className="gap-2 self-start" onClick={() => nav({ type: 'form', app, model, pk: null })}><Plus className="h-4 w-4" /> Ajouter {data.verbose_name.toLowerCase()}</Button>}
+        {data.perms.add && <Button variant="hero" className="gap-2 self-start" onClick={() => nav({ type: 'form', app, model, pk: null })}><Plus className="h-4 w-4" /> Ajouter</Button>}
       </div>
 
       {data.date_hierarchy && (
@@ -496,7 +499,7 @@ const ChangeListScreen = ({ app, model, qs, nav, appName }: { app: string; model
                               {col.label}
                               {col.sorted && (col.ascending ? <ArrowUp className="h-3.5 w-3.5 text-congo-yellow" /> : <ArrowDown className="h-3.5 w-3.5 text-congo-yellow" />)}
                             </button>
-                            {col.sorted && col.sort_priority > 0 && <span className="text-[10px] text-white/70">{col.sort_priority}</span>}
+                            {col.sorted && col.sort_priority > 0 && <span className="text-xs text-white/70">{col.sort_priority}</span>}
                             {col.sorted && col.url_remove && <button type="button" title="Retirer du tri" className="text-white/70 hover:text-congo-red" onClick={() => go(col.url_remove!)}><X className="h-3 w-3" /></button>}
                           </span>
                         ) : col.label}
@@ -590,9 +593,9 @@ const ChangeListScreen = ({ app, model, qs, nav, appName }: { app: string; model
             <div className="space-y-4 p-6">
               <h3 className="flex items-center gap-2 font-heading text-xl font-bold text-primary"><AlertTriangle className="h-5 w-5 text-congo-red" /> Êtes-vous sûr ?</h3>
               {confirmDelete.perms_lacking.length || confirmDelete.protected.length ? (
-                <p className="text-sm">La suppression des {data.verbose_name_plural.toLowerCase()} sélectionné(e)s entraînerait la suppression d’objets liés, mais votre compte n’a pas la permission de les supprimer ou ils sont protégés.</p>
+                <p className="text-sm">Cette suppression toucherait d’autres éléments liés, que votre compte n’a pas le droit de supprimer ou qui sont protégés.</p>
               ) : (
-                <p className="text-sm">Voulez-vous vraiment supprimer les {confirmDelete.count} objet(s) {data.verbose_name_plural.toLowerCase()} sélectionné(s) ? Tous les objets suivants et leurs éléments liés seront supprimés :</p>
+                <p className="text-sm">{confirmDelete.count > 1 ? `Vous allez supprimer ${confirmDelete.count} éléments` : 'Vous allez supprimer 1 élément'} ({data.verbose_name_plural.toLowerCase()}). Voici tout ce qui sera supprimé&nbsp;:</p>
               )}
               <DeletionDetails summary={confirmDelete} />
               <div className="flex flex-wrap justify-end gap-2 pt-2">
@@ -688,7 +691,7 @@ const ChangeFormScreen = ({ app, model, pk, nav, appName }: { app: string; model
   if (error) return <Panel className="p-8 text-center text-sm text-congo-red">{error}</Panel>;
   if (!form) return <Spinner />;
 
-  const title = form.pk ? (readOnly ? `Afficher ${form.verbose_name.toLowerCase()}` : `Modification de ${form.verbose_name.toLowerCase()}`) : `Ajout de ${form.verbose_name.toLowerCase()}`;
+  const title = form.pk ? (readOnly ? form.verbose_name : `Modifier : ${form.verbose_name.toLowerCase()}`) : `Ajouter : ${form.verbose_name.toLowerCase()}`;
   const nonFieldErrors = errors?.fields?.__all__;
   const errorCount = errors ? Object.keys(errors.fields).length + Object.keys(errors.inlines).length : 0;
 
@@ -700,7 +703,7 @@ const ChangeFormScreen = ({ app, model, pk, nav, appName }: { app: string; model
             { label: 'Accueil', onClick: () => nav({ type: 'index' }) },
             { label: appName },
             { label: form.verbose_name_plural, onClick: () => nav({ type: 'changelist', app, model, qs: '' }) },
-            { label: form.pk ? (form.repr || form.pk) : `Ajouter ${form.verbose_name.toLowerCase()}` },
+            { label: form.pk ? (form.repr || form.pk) : 'Ajouter' },
           ]} />
           <h2 className="font-heading text-2xl font-bold text-primary">{title}</h2>
           {form.repr && <p className="text-sm text-muted-foreground">{form.repr}</p>}
@@ -823,7 +826,7 @@ const ChangeFormScreen = ({ app, model, pk, nav, appName }: { app: string; model
               <div className="border-t border-border/60 px-5 py-3">
                 <button type="button" className="inline-flex items-center gap-1.5 text-sm font-semibold text-congo-blue hover:underline"
                   onClick={() => setInlines((cur) => ({ ...cur, [inline.prefix]: [...(cur[inline.prefix] || []), { key: newKey(), values: { ...inline.defaults }, delete: false, clear: [], files: {} }] }))}>
-                  <Plus className="h-4 w-4" /> Ajouter un objet {inline.verbose_name} supplémentaire
+                  <Plus className="h-4 w-4" /> Ajouter une ligne ({inline.verbose_name.toLowerCase()})
                 </button>
               </div>
             )}
@@ -876,8 +879,8 @@ const DeleteScreen = ({ app, model, pk, nav, appName }: { app: string; model: st
           <h2 className="flex items-center gap-2 font-heading text-2xl font-bold text-primary"><AlertTriangle className="h-6 w-6 text-congo-red" /> Êtes-vous sûr ?</h2>
           <p className="text-sm">
             {blocked
-              ? `Supprimer l’objet ${summary.verbose_name} « ${summary.repr} » provoquerait la suppression d’objets liés, mais votre compte n’a pas la permission de supprimer certains de ces objets, ou ils sont protégés.`
-              : `Voulez-vous vraiment supprimer l’objet ${summary.verbose_name} « ${summary.repr} » ? Les éléments suivants sont liés à celui-ci et seront aussi supprimés :`}
+              ? `Supprimer « ${summary.repr} » toucherait d’autres éléments liés, que votre compte n’a pas le droit de supprimer ou qui sont protégés.`
+              : `Voulez-vous vraiment supprimer « ${summary.repr} » ? Voici tout ce qui sera supprimé avec :`}
           </p>
           <DeletionDetails summary={summary} />
           <div className="flex flex-wrap justify-end gap-2">
@@ -918,7 +921,7 @@ const HistoryScreen = ({ app, model, pk, nav, appName }: { app: string; model: s
               <tr><th className="px-4 py-3">Date/heure</th><th className="px-4 py-3">Utilisateur</th><th className="px-4 py-3">Action</th></tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {data.entries.length === 0 && <tr><td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">Cet objet n’a pas d’historique de modification. Il n’a probablement pas été ajouté au moyen de ce site d’administration.</td></tr>}
+              {data.entries.length === 0 && <tr><td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">Aucune modification notée pour cet élément.</td></tr>}
               {data.entries.map((e) => (
                 <tr key={e.id}>
                   <td className="whitespace-nowrap px-4 py-3"><Clock className="mr-1.5 inline h-3.5 w-3.5 text-muted-foreground" />{new Date(e.action_time).toLocaleString('fr-FR')}</td>

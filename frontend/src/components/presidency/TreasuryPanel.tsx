@@ -48,7 +48,7 @@ export const TreasuryPanel = ({ refreshKey = 0 }: { refreshKey?: number }) => {
             {treasury.months.map((item) => (
               <div key={item.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
                 <div className="w-full rounded-t-md bg-congo-blue/80 transition-all" style={{ height: `${Math.max(2, (Number(item.amount) / highest) * 100)}%` }} title={`${formatMonth(item.month)} : ${formatAmount(item.amount)} ${treasury.currency}`} />
-                <span className="text-[10px] text-muted-foreground">{shortMonth(item.month)}</span>
+                <span className="text-xs text-muted-foreground">{shortMonth(item.month)}</span>
               </div>
             ))}
           </div>

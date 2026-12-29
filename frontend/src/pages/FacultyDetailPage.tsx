@@ -8,6 +8,7 @@ import { ContactBand } from '@/components/community/PageIntro';
 import { AREA_TONES, FACULTY_ICONS, NEU_WEBSITE, plain } from '@/components/faculties/facultyMeta';
 import { cn } from '@/lib/utils';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { KeepNames } from '@/components/KeepNames';
 
 const useFaculties = () => {
   const [faculties, setFaculties] = useState<Faculty[] | null>(null);
@@ -189,7 +190,7 @@ export const FacultyDetailPage = () => {
           </div>
           <Button asChild variant="outline" className="w-full">
             <a href={faculty.official_url || NEU_WEBSITE} target="_blank" rel="noopener noreferrer">
-              {faculty.official_url ? t('faculties_page.official_page') : t('faculties_page.official_site')}
+              <span><KeepNames>{faculty.official_url ? t('faculties_page.official_page') : t('faculties_page.official_site')}</KeepNames></span>
               <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
             </a>
           </Button>

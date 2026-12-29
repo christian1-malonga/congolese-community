@@ -4,6 +4,7 @@ import { ArrowRight, Check, ExternalLink, Plane, RotateCcw } from 'lucide-react'
 import { fetchGuide, type GuideStep } from '@/api/community';
 import { Button } from '@/components/ui/button';
 import { ContactBand, PageIntro } from '@/components/community/PageIntro';
+import { frenchSpaces } from '@/lib/typography';
 import { cn } from '@/lib/utils';
 
 const PHASES: { key: GuideStep['phase']; title: string; text: string }[] = [
@@ -27,7 +28,7 @@ const readDone = (): number[] => {
 const StepLink = ({ step }: { step: GuideStep }) => {
   if (!step.link_url) return null;
   const label = step.link_label || 'En savoir plus';
-  const className = 'mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-congo-blue hover:underline';
+  const className = 'mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-congo-blue hover:underline';
   return step.link_url.startsWith('/')
     ? <Link to={step.link_url} className={className}>{label}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
     : <a href={step.link_url} target="_blank" rel="noopener noreferrer" className={className}>{label}<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>;
@@ -69,9 +70,9 @@ export const GuidePage = () => {
           <>
             <div className="sticky top-20 z-10 mx-auto mb-10 max-w-3xl rounded-2xl border border-border bg-card/95 p-4 shadow-[var(--shadow-card)] backdrop-blur lg:top-24">
               <div className="flex items-center justify-between gap-4 text-sm font-semibold">
-                <span>{doneCount} étape{doneCount > 1 ? 's' : ''} sur {total} terminée{doneCount > 1 ? 's' : ''}</span>
+                <span>{`${doneCount} étape${doneCount > 1 ? 's' : ''} terminée${doneCount > 1 ? 's' : ''} sur ${total}`}</span>
                 <span className="flex items-center gap-3">
-                  <span className="text-congo-blue">{percent} %</span>
+                  <span className="text-congo-blue">{`${percent}\u00a0%`}</span>
                   {doneCount > 0 && (
                     <button type="button" onClick={() => setDone([])} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Recommencer
@@ -109,13 +110,13 @@ export const GuidePage = () => {
                                 onClick={() => toggle(step.id)}
                                 aria-pressed={checked}
                                 aria-label={checked ? `Marquer « ${step.title} » comme à faire` : `Marquer « ${step.title} » comme fait`}
-                                className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 transition-colors', checked ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-muted-foreground/40 hover:border-congo-blue')}
+                                className={cn('relative mt-0.5 flex h-7 w-7 shrink-0 after:absolute after:-inset-2 after:content-[""] items-center justify-center rounded-lg border-2 transition-colors', checked ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-muted-foreground/40 hover:border-congo-blue')}
                               >
                                 {checked && <Check className="h-4 w-4" aria-hidden="true" />}
                               </button>
                               <div className="min-w-0">
                                 <h3 className={cn('font-heading text-lg font-bold leading-snug', checked && 'text-muted-foreground line-through decoration-emerald-500/60')}>{step.title}</h3>
-                                <p className="mt-1.5 leading-relaxed text-muted-foreground">{step.description}</p>
+                                <p className="mt-1.5 leading-relaxed text-muted-foreground">{frenchSpaces(step.description)}</p>
                                 <StepLink step={step} />
                               </div>
                             </div>

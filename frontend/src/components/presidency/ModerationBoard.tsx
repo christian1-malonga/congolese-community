@@ -77,10 +77,10 @@ export function ModerationBoard<T extends Item>({ noun, icon, filters, reasons, 
       ) : (
         <ul className="grid gap-4 lg:grid-cols-2">
           {items.map((item) => (
-            <li key={item.id} className="flex flex-col rounded-xl bg-card p-5 shadow-[var(--shadow-card)]">
-              <div className="min-w-0 flex-1">{render(item)}</div>
-              {item.status === 'rejected' && item.reason && <p className="mt-3 rounded-lg bg-congo-red/5 p-3 text-sm text-congo-red">Refusé : {item.reason}</p>}
-              <div className="mt-4 flex flex-wrap gap-2">
+            <li key={item.id} className="relative flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-[var(--shadow-card)]">
+              <div className="min-w-0">{render(item)}</div>
+              {item.status === 'rejected' && item.reason && <div className="mt-3 rounded-lg bg-congo-red/5 p-3"><p className="line-clamp-2 break-words text-sm text-congo-red" title={item.reason}>{`Refusé : ${item.reason}`}</p></div>}
+              <div className="relative z-10 mt-auto flex w-fit flex-wrap gap-2 pt-4">
                 {item.status !== 'approved' && (
                   <Button size="sm" variant="hero" disabled={busy === item.id} onClick={() => act(item, 'approve')}><Check className="mr-1 h-4 w-4" aria-hidden="true" />Valider</Button>
                 )}

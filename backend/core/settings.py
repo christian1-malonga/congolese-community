@@ -284,6 +284,7 @@ REST_FRAMEWORK = {
         'auth': os.environ.get('THROTTLE_AUTH', '20/hour'),
         'password_reset': os.environ.get('THROTTLE_PASSWORD_RESET', '5/hour'),
         'chatbot': os.environ.get('THROTTLE_CHATBOT', '40/hour'),
+        'chatbot_open': '60/hour',
         'census': os.environ.get('THROTTLE_CENSUS', '20/hour'),
         'event_registration': os.environ.get('THROTTLE_EVENT_REGISTRATION', '30/hour'),
         'community_post': os.environ.get('THROTTLE_COMMUNITY_POST', '20/hour'),

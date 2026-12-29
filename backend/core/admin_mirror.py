@@ -621,7 +621,7 @@ class AdminChangeListView(MirrorView):
             if errors:
                 transaction.set_rollback(True)
                 return Response({'errors': errors}, status=status.HTTP_400_BAD_REQUEST)
-        return Response({'saved': saved, 'messages': [{'level': 'success', 'message': f'{saved} {model._meta.verbose_name if saved == 1 else model._meta.verbose_name_plural} ont été modifié(e)s avec succès.'}]})
+        return Response({'saved': saved, 'messages': [{'level': 'success', 'message': '1 ligne modifiée.' if saved == 1 else f'{saved} lignes modifiées.'}]})
 
 
 class AdminActionView(MirrorView):
@@ -654,8 +654,7 @@ class AdminActionView(MirrorView):
             if count:
                 model_admin.log_deletions(dj, queryset)
                 model_admin.delete_queryset(dj, queryset)
-                name = model._meta.verbose_name if count == 1 else model._meta.verbose_name_plural
-                return Response({'messages': [{'level': 'success', 'message': f'{count} {name} supprimé(e)s avec succès.'}]})
+                return Response({'messages': [{'level': 'success', 'message': '1 élément supprimé.' if count == 1 else f'{count} éléments supprimés.'}]})
             return Response({'messages': []})
         dj.POST = QueryDict(mutable=True)
         dj.POST.setlist(ACTION_CHECKBOX_NAME, [str(pk) for pk in queryset.values_list('pk', flat=True)])
@@ -731,11 +730,11 @@ class AdminChangeFormView(MirrorView):
                     model_admin.log_change(dj, new_object, message)
                 else:
                     model_admin.log_addition(dj, new_object, message)
-            verb = 'modifié(e)' if change else 'ajouté(e)'
+            done = 'Modification enregistrée' if change else 'Ajout enregistré'
             return Response({
                 'pk': str(new_object.pk),
                 'repr': str(new_object),
-                'messages': [{'level': 'success', 'message': f'L’objet {model._meta.verbose_name} « {new_object} » a été {verb} avec succès.'}],
+                'messages': [{'level': 'success', 'message': f'{done} : « {new_object} ».'}],
             }, status=status.HTTP_200_OK if change else status.HTTP_201_CREATED)
         return Response({'errors': _form_errors(form, formsets)}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -763,7 +762,7 @@ class AdminDeleteView(MirrorView):
         obj_display = str(obj)
         model_admin.log_deletions(dj, [obj])
         model_admin.delete_model(dj, obj)
-        return Response({'messages': [{'level': 'success', 'message': f'L’objet {model._meta.verbose_name} « {obj_display} » a été supprimé avec succès.'}]})
+        return Response({'messages': [{'level': 'success', 'message': f'« {obj_display} » est supprimé.'}]})
 
 
 class AdminHistoryView(MirrorView):

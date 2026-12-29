@@ -164,7 +164,7 @@ class FAQAdmin(admin.ModelAdmin):
 class ServiceStepInline(admin.StackedInline):
     model = ServiceStep
     extra = 0
-    fields = ('order', 'title', 'points')
+    fields = ('order', 'kind', 'title', 'points')
 
 
 @admin.register(Service)

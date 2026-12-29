@@ -2,12 +2,13 @@ import datetime
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from content.models import ContentMedia, Event, EventRegistration, FAQ, NewsArticle
+from content.models import ContentMedia, Event, EventRegistration, FAQ, Mandate, Member, NewsArticle
 from core.models import UserProfile
 from gallery.models import GalleryHighlight
 
@@ -96,6 +97,35 @@ class ContentPageTests(TestCase):
     def test_media_needs_exactly_one_page(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             ContentMedia.objects.create(file='content/media/a.jpg')
+
+
+class ListSpeedTests(TestCase):
+    def queries(self, address):
+        cache.clear()
+        with CaptureQueriesContext(connection) as asked:
+            answer = self.client.get(address)
+        self.assertEqual(answer.status_code, 200)
+        return len(asked), answer.json()
+
+    def test_more_events_do_not_ask_the_database_more_often(self):
+        def add(count):
+            for number in range(count):
+                event = Event.objects.create(title=f'Fête {number}', description='x', date='2030-01-10', capacity=1)
+                EventRegistration.objects.create(event=event, name='Ana', email=f'ana{number}@example.com')
+        add(2)
+        before, _ = self.queries('/api/events/')
+        add(6)
+        after, answer = self.queries('/api/events/')
+        self.assertEqual(after, before)
+        events = answer if isinstance(answer, list) else answer['results']
+        self.assertEqual({(event['registrations_count'], event['is_full']) for event in events}, {(1, True)})
+
+    def test_more_committee_members_do_not_ask_the_database_more_often(self):
+        mandate = Mandate.objects.create(academic_year='2026-2027', start_date=datetime.date(2026, 9, 1), end_date=datetime.date(2027, 8, 31))
+        Member.objects.bulk_create(Member(name=f'Membre {number}', role='Membre', mandate=mandate) for number in range(2))
+        before, _ = self.queries('/api/members/')
+        Member.objects.bulk_create(Member(name=f'Autre {number}', role='Membre', mandate=mandate) for number in range(6))
+        self.assertEqual(self.queries('/api/members/')[0], before)
 
 
 class PaginationTests(TestCase):

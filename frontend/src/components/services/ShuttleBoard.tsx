@@ -8,29 +8,40 @@ type Day = 'weekday' | 'saturday' | 'sunday';
 
 const times = (value: string) => value.split(/[,;\s]+/).map((item) => item.trim()).filter((item) => /^\d{1,2}:\d{2}$/.test(item));
 const minutes = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
-const todayKind = (date: Date): Day => (date.getDay() === 0 ? 'sunday' : date.getDay() === 6 ? 'saturday' : 'weekday');
+
+/** The day and the time in Cyprus, wherever the visitor is and whatever their phone says. */
+const cyprusNow = (): { day: Day; minutes: number } => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Nicosia', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map(({ type, value }) => [type, value]));
+  return { day: parts.weekday === 'Sun' ? 'sunday' : parts.weekday === 'Sat' ? 'saturday' : 'weekday', minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+};
 
 /** Lines, stops and timetables of the NEU shuttles, with the next departure of the day. */
 export const ShuttleBoard = ({ lines }: { lines: ShuttleLine[] }) => {
   const { t } = useTranslation();
   const [lineId, setLineId] = useState(lines[0]?.id);
-  const [now, setNow] = useState(() => new Date());
-  const [day, setDay] = useState<Day>(() => todayKind(new Date()));
+  const [now, setNow] = useState(cyprusNow);
+  const [day, setDay] = useState<Day>(now.day);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    const timer = window.setInterval(() => setNow(cyprusNow()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
 
   const line = lines.find((item) => item.id === lineId) ?? lines[0];
-  const today = todayKind(now);
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const today = now.day;
+  const nowMinutes = now.minutes;
+  const wait = (count: number) => {
+    if (count < 1) return t('services_page.now');
+    if (count < 60) return t('services_page.in_minutes', { count });
+    return t(count % 60 ? 'services_page.in_hours_minutes' : 'services_page.in_hours', { hours: Math.floor(count / 60), minutes: String(count % 60).padStart(2, '0') });
+  };
 
   // Each line can have one or two directions: from the campus, and back from the city.
   const directions = useMemo(() => {
     if (!line) return [];
     const list = [{ key: 'out', label: line.kind === 'city' ? t('services_page.campus_to_city') : t('services_page.loop'), value: line[day] }];
-    if (line.kind === 'city' && day === 'weekday' && line.city_to_campus) list.push({ key: 'back', label: t('services_page.city_to_campus'), value: line.city_to_campus });
+    if (line.kind === 'city') list.push({ key: 'back', label: t('services_page.city_to_campus'), value: day === 'weekday' ? line.city_to_campus : '' });
     return list.map((item) => ({ ...item, times: times(item.value) }));
   }, [line, day, t]);
 
@@ -44,7 +55,7 @@ export const ShuttleBoard = ({ lines }: { lines: ShuttleLine[] }) => {
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label={t('services_page.choose_line')}>
           {lines.map((item) => (
             <button key={item.id} type="button" role="tab" aria-selected={item.id === line.id} onClick={() => setLineId(item.id)}
-              className={cn('inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-2',
+              className={cn('inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-2',
                 item.id === line.id ? 'border-congo-blue bg-congo-blue text-white' : 'border-border bg-background hover:border-congo-blue/50')}>
               {item.kind === 'city' ? <ArrowRightLeft className="h-4 w-4" aria-hidden="true" /> : <RefreshCcw className="h-4 w-4" aria-hidden="true" />}{item.name}
             </button>
@@ -77,9 +88,9 @@ export const ShuttleBoard = ({ lines }: { lines: ShuttleLine[] }) => {
                 <div key={direction.key} className="rounded-2xl bg-hero p-5 text-primary-foreground">
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-foreground/70"><Bus className="h-4 w-4" aria-hidden="true" />{t('services_page.next_departure')} · {direction.label}</p>
                   {direction.next ? (
-                    <p className="mt-2 font-heading text-4xl font-bold">{direction.next}<span className="ml-2 text-base font-semibold text-congo-yellow">{t('services_page.in_minutes', { count: minutes(direction.next) - nowMinutes })}</span></p>
+                    <p className="mt-2 font-heading text-4xl font-bold">{direction.next}<span className="ml-2 text-base font-semibold text-congo-yellow">{wait(minutes(direction.next) - nowMinutes)}</span></p>
                   ) : (
-                    <p className="mt-2 text-lg font-semibold">{t('services_page.no_more_today')}</p>
+                    <p className="mt-2 text-lg font-semibold">{t(direction.times.length ? 'services_page.no_more_today' : 'services_page.no_bus_today')}</p>
                   )}
                 </div>
               ))}
@@ -89,7 +100,7 @@ export const ShuttleBoard = ({ lines }: { lines: ShuttleLine[] }) => {
           <div className={cn('flex flex-wrap gap-2', next.length > 0 && 'mt-6')} role="tablist" aria-label={t('services_page.choose_day')}>
             {days.map((item) => (
               <button key={item} type="button" role="tab" aria-selected={day === item} onClick={() => setDay(item)}
-                className={cn('min-h-9 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-2',
+                className={cn('min-h-11 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-congo-blue focus-visible:ring-offset-2',
                   day === item ? 'bg-foreground text-background' : 'bg-muted text-foreground hover:bg-muted/70')}>
                 {t(`services_page.days.${item}`)}{item === today && <span className="ml-1.5 text-xs opacity-70">({t('services_page.today')})</span>}
               </button>

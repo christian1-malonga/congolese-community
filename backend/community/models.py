@@ -71,12 +71,12 @@ REVIEW_CHOICES = [
 
 
 class Testimonial(models.Model):
-    """A short story of a member or graduate.  Members send it, the bureau publishes it."""
+    """The story of a member or graduate.  Whoever writes it, even the president, it waits until it is approved."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='testimonials', verbose_name='Compte')
     name = models.CharField('Nom', max_length=160)
     role = models.CharField('Qui est-ce ?', max_length=160, blank=True, help_text='Par exemple : Diplômé 2024, Génie civil.')
-    quote = models.TextField('Témoignage', max_length=1200)
+    quote = models.TextField('Témoignage', max_length=3000)
     photo = models.ImageField('Photo', upload_to='testimonials/', blank=True, null=True)
     status = models.CharField('Validation', max_length=10, choices=REVIEW_CHOICES, default='pending')
     reason = models.CharField('Raison du refus', max_length=255, blank=True)

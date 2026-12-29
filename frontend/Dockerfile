@@ -7,8 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 # The address of the site, for Google and for shared links.
 ARG SITE_DOMAIN=localhost
-RUN sed -i "s#https://neuca31.netlify.app#https://${SITE_DOMAIN}#g" index.html public/robots.txt public/sitemap.xml \
-    && NODE_OPTIONS=--max-old-space-size=1536 npm run build
+RUN SITE_DOMAIN=${SITE_DOMAIN} NODE_OPTIONS=--max-old-space-size=1536 npm run build
 
 FROM caddy:2-alpine
 COPY --from=build /app/dist /srv

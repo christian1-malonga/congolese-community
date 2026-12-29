@@ -131,6 +131,13 @@ class CensusDataApiTests(CensusTestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('post_name', response.data)
 
+    def test_passport_number_must_look_like_one(self):
+        for number, expected in (('P1', 400), ('bonjour', 400), ('ob 123-4567', 201)):
+            with self.subTest(number=number):
+                response = self.client.post(reverse('census-create'), self.valid_payload(passport_number=number), format='multipart')
+                self.assertEqual(response.status_code, expected)
+        self.assertEqual(CensusData.objects.get().passport_number, 'OB1234567')
+
     def test_future_birth_date_is_rejected(self):
         future_date = (date.today() + timedelta(days=1)).isoformat()
         response = self.client.post(

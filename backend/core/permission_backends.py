@@ -6,7 +6,7 @@ so both /admin/ (if staff) and the React admin mirror show them the same tables.
 Account models (auth.User / auth.Group) remain superuser-only.
 """
 
-PRESIDENCY_APP_LABELS = {'census', 'communications', 'content', 'gallery', 'marketplace', 'core'}
+PRESIDENCY_APP_LABELS = {'census', 'communications', 'community', 'content', 'gallery', 'marketplace', 'core'}
 
 
 def _is_presidency(user):

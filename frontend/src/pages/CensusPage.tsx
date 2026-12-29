@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../components/ui/button';
@@ -10,12 +10,13 @@ import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { User, Home, BookOpen, Heart, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, MapPin, Briefcase, Clock, FileDown, ClipboardList } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { KeepNames } from '@/components/KeepNames';
 import { Card } from '../components/ui/card';
 import { isAxiosError } from 'axios';
 import { createCensus, fetchCurrentUser } from '../api/api';
 import { CensusDetails } from '../components/portal/CensusDetails';
 import { CensusPdfButtons } from '../components/portal/CensusPdfButtons';
-import { censusSections } from '../components/portal/censusFields';
+import { censusSections, STUDY_LEVELS } from '../components/portal/censusFields';
 import { PassportCountdown } from '../components/portal/PassportCountdown';
 import { formatDate } from '../components/portal/labels';
 import { FacultyPicker } from '../components/census/FacultyPicker';
@@ -44,6 +45,13 @@ const HERO_POINTS = [
 ];
 
 const CITIES_CYPRUS = ['Lefkoşa', 'Girne', 'Lefke', 'Mağusa', 'Güzelyurt'];
+
+/** What is still missing in a step: the field it belongs to, its name, and what is wrong when it is not simply empty. */
+interface MissingField { id: string; label: string; hint?: string }
+
+const YOUNGEST = 15;
+const PASSPORT_NUMBER = /^[A-Z]{0,3}\d{5,10}$/;
+const cleanPassport = (value: string) => value.toUpperCase().replace(/[\s-]/g, '');
 
 const DateSelector = ({
   id,
@@ -127,6 +135,9 @@ const CensusPage = () => {
   const [account, setAccount] = useState<Account | null>(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [passportFile, setPassportFile] = useState<File | null>(null);
+  // The step whose missing answers are shown in red: only after the person tried to leave it.
+  const [checkedStep, setCheckedStep] = useState<number | null>(null);
+  const formTop = useRef<HTMLOListElement>(null);
   const { toast } = useToast();
   const { t } = useTranslation();
 
@@ -211,7 +222,7 @@ const CensusPage = () => {
   };
 
   /** Lists, in plain words, what still blocks the given step. Empty when the step is complete. */
-  const missingFields = (step: number): string[] => {
+  const missingFields = (step: number): MissingField[] => {
     const hasValue = (value: string) => value.trim().length > 0;
     const isCompleteDate = (value: string) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -220,54 +231,55 @@ const CensusPage = () => {
       return parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day;
     };
     const today = new Date().toISOString().slice(0, 10);
-    const missing: string[] = [];
-    const need = (ok: boolean, label: string) => { if (!ok) missing.push(label); };
-    const text = (value: string, label: string) => need(hasValue(value), label);
+    const missing: MissingField[] = [];
+    const need = (ok: boolean, id: string, label: string, hint?: string) => { if (!ok) missing.push({ id, label, hint }); };
+    const text = (id: keyof typeof formData, label: string) => need(hasValue(formData[id]), id, label);
+    const date = (id: keyof typeof formData, label: string) => need(isCompleteDate(formData[id]), id, label, 'Choisissez un jour, un mois et une année qui existent.');
     switch (step) {
       case 1:
-        text(formData.lastName, 'Nom');
-        text(formData.postName, 'Post-nom');
-        text(formData.firstName, 'Prénom');
-        text(formData.place_of_birth, 'Lieu de naissance');
-        if (!isCompleteDate(formData.date_of_birth)) missing.push('Date de naissance (jour, mois et année valides)');
-        else need(formData.date_of_birth <= today, 'Date de naissance (elle ne peut pas être dans le futur)');
-        text(formData.gender, 'Genre');
-        text(formData.status, 'Statut à Chypre du Nord');
-        if (formData.status === 'student') text(formData.student_number, 'Numéro étudiant');
+        text('lastName', 'Nom');
+        text('postName', 'Post-nom');
+        text('firstName', 'Prénom');
+        text('place_of_birth', 'Lieu de naissance');
+        date('date_of_birth', 'Date de naissance');
+        if (isCompleteDate(formData.date_of_birth)) need(formData.date_of_birth <= today, 'date_of_birth', 'Date de naissance', 'Cette date est dans le futur.');
+        text('gender', 'Genre');
+        text('status', 'Statut à Chypre du Nord');
+        if (formData.status === 'student') text('student_number', 'Numéro étudiant');
         break;
       case 2:
-        text(formData.home_country_residence, 'Adresse en RDC');
-        text(formData.street_name, 'Nom de l’avenue');
-        text(formData.city_of_residence, 'Ville');
-        text(formData.building_name, 'Nom du bâtiment');
-        text(formData.door_number, 'Numéro de porte');
-        need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()), 'Email (adresse valide)');
-        text(formData.phone_number, 'Téléphone (Chypre)');
-        text(formData.whatsapp_number, 'Numéro WhatsApp');
+        text('home_country_residence', 'Adresse en RDC');
+        text('street_name', 'Nom de l’avenue');
+        text('city_of_residence', 'Ville');
+        text('building_name', 'Nom du bâtiment');
+        text('door_number', 'Numéro de porte');
+        need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()), 'email', 'Email', hasValue(formData.email) ? 'Cette adresse n’est pas complète. Exemple : nom@gmail.com' : undefined);
+        text('phone_number', 'Téléphone (Chypre)');
+        text('whatsapp_number', 'Numéro WhatsApp');
         break;
       case 3:
         if (formData.status === 'student') {
-          text(formData.faculty, 'Faculté');
-          text(formData.department, 'Département');
-          text(formData.level_of_study, 'Niveau d’études');
+          text('faculty', 'Faculté');
+          text('department', 'Département');
+          text('level_of_study', 'Niveau d’études');
         } else {
-          text(formData.profession, 'Profession');
+          text('profession', 'Profession');
         }
-        need(isCompleteDate(formData.year_of_arrival), 'Date d’arrivée à Chypre du Nord (jour, mois et année valides)');
-        text(formData.passport_number, 'Numéro du passeport');
-        need(isCompleteDate(formData.passport_expiration_date), 'Date d’expiration du passeport (jour, mois et année valides)');
-        need(Boolean(passportFile), 'Copie du passeport');
+        date('year_of_arrival', 'Date d’arrivée à Chypre du Nord');
+        need(PASSPORT_NUMBER.test(cleanPassport(formData.passport_number)), 'passport_number', 'Numéro du passeport', hasValue(formData.passport_number) ? 'Ce numéro n’est pas complet. Exemple : OB1234567' : undefined);
+        date('passport_expiration_date', 'Date d’expiration du passeport');
+        need(Boolean(passportFile), 'passport_file', 'Copie du passeport');
         break;
       case 4:
-        text(formData.is_ill, 'Suivi de santé (Oui ou Non)');
+        text('is_ill', 'Suivi de santé (Oui ou Non)');
         if (formData.is_ill === 'yes') {
-          text(formData.illness_type, 'Catégorie de santé');
-          if (formData.illness_type === 'other') text(formData.other_illness, 'Précision sur la santé');
+          text('illness_type', 'Catégorie de santé');
+          if (formData.illness_type === 'other') text('other_illness', 'Précision sur la santé');
         }
-        text(formData.father_name, 'Nom du père');
-        text(formData.father_phone, 'Téléphone du père');
-        text(formData.mother_name, 'Nom de la mère');
-        text(formData.mother_phone, 'Téléphone de la mère');
+        text('father_name', 'Nom du père');
+        text('father_phone', 'Téléphone du père');
+        text('mother_name', 'Nom de la mère');
+        text('mother_phone', 'Téléphone de la mère');
         break;
       default:
         break;
@@ -278,12 +290,30 @@ const CensusPage = () => {
   const validateStep = (step: number): boolean => missingFields(step).length === 0;
 
   const warnMissing = (step: number) => {
-    const missing = missingFields(step);
+    setCheckedStep(step);
     toast({
       title: 'Formulaire incomplet',
-      description: `À compléter : ${missing.join(', ')}.`,
+      description: `À compléter : ${missingFields(step).map(({ label }) => label).join(', ')}.`,
       variant: 'destructive',
     });
+    // The page goes to the first answer to give, once it is shown in red.
+    window.setTimeout(() => {
+      const field = document.querySelector('[data-problem]')?.parentElement;
+      field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (window.matchMedia('(pointer: fine)').matches) field?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
+    }, currentStep === step ? 50 : 700);
+  };
+
+  /** Shows a step from its beginning, without the top of the page above it. */
+  const openStep = (step: number) => {
+    setCurrentStep(step);
+    window.setTimeout(() => formTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
+
+  const problems = checkedStep === currentStep ? missingFields(currentStep) : [];
+  const problem = (id: string) => {
+    const found = problems.find((item) => item.id === id);
+    return found ? <p data-problem role="alert" className="text-sm font-semibold text-congo-red">{found.hint ?? 'À compléter'}</p> : null;
   };
 
   const nextStep = () => {
@@ -292,14 +322,13 @@ const CensusPage = () => {
         title: 'Étape complétée',
         description: 'Les informations de cette étape ont été validées.',
       });
-      setCurrentStep(prev => Math.min(prev + 1, steps.length));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      openStep(Math.min(currentStep + 1, steps.length));
     } else {
       warnMissing(currentStep);
     }
   };
 
-  const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
+  const prevStep = () => openStep(Math.max(currentStep - 1, 1));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -335,7 +364,7 @@ const CensusPage = () => {
       email: formData.email,
       phone_number: formData.phone_number || null,
       whatsapp_number: formData.whatsapp_number || null,
-      passport_number: formData.passport_number || null,
+      passport_number: cleanPassport(formData.passport_number) || null,
       passport_expiration_date: formData.passport_expiration_date || null,
       date_of_birth: formData.date_of_birth,
       place_of_birth: formData.place_of_birth,
@@ -424,7 +453,7 @@ const CensusPage = () => {
         <div className="section-container relative py-14 md:py-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="max-w-3xl">
             <div className="congo-stripe mb-6 w-24 rounded-full" />
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary-foreground/70">Communauté congolaise de NEU</p>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary-foreground/70"><KeepNames>Communauté congolaise de NEU</KeepNames></p>
             <h1 className="mt-3 font-heading text-4xl font-bold leading-tight lg:text-5xl">Recensement de la communauté</h1>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
               Faites-vous connaître : la communauté pourra vous accueillir, vous rappeler l’expiration de votre passeport et vous joindre en cas d’urgence.
@@ -445,7 +474,7 @@ const CensusPage = () => {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0">
           {/* Stepper */}
-          <ol className="mb-6 grid grid-cols-4 gap-2" aria-label="Étapes du recensement">
+          <ol ref={formTop} className="mb-6 grid scroll-mt-28 grid-cols-4 gap-2" aria-label="Étapes du recensement">
             {steps.map((step) => {
               const done = currentStep > step.number;
               const active = currentStep === step.number;
@@ -455,7 +484,7 @@ const CensusPage = () => {
                   <button
                     type="button"
                     disabled={!done}
-                    onClick={() => setCurrentStep(step.number)}
+                    onClick={() => openStep(step.number)}
                     aria-current={active ? 'step' : undefined}
                     className={cn(
                       'flex w-full flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-colors md:flex-row md:text-left',
@@ -468,7 +497,7 @@ const CensusPage = () => {
                       {done ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <Icon className="h-5 w-5" aria-hidden="true" />}
                     </span>
                     <span className="min-w-0">
-                      <span className={cn('block text-[11px] font-semibold uppercase tracking-wider', active ? 'text-white/70' : 'opacity-70')}>Étape {step.number}</span>
+                      <span className={cn('block text-xs font-semibold uppercase tracking-wider', active ? 'text-white/70' : 'opacity-70')}>Étape {step.number}</span>
                       <span className="hidden text-sm font-bold leading-tight sm:block">{step.title}</span>
                     </span>
                   </button>
@@ -478,14 +507,14 @@ const CensusPage = () => {
           </ol>
 
           <Card className="overflow-hidden rounded-3xl border-border/60 shadow-xl">
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} noValidate className="census-form">
               <div className="flex items-center gap-4 border-b border-border bg-muted/40 px-6 py-4 md:px-10">
                 {(() => { const Icon = steps[currentStep - 1].icon; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-congo-blue/10 text-congo-blue"><Icon className="h-5 w-5" aria-hidden="true" /></span>; })()}
                 <div className="min-w-0 flex-1">
-                  <p className="font-heading text-base font-bold">Étape {currentStep} sur {steps.length}</p>
+                  <p className="font-heading text-base font-bold">{`Étape ${currentStep} sur ${steps.length}`}</p>
                   <p className="truncate text-sm text-muted-foreground">{currentStep < steps.length ? `Ensuite : ${steps[currentStep].title}` : 'Dernière étape'}</p>
                 </div>
-                <span className="hidden font-heading text-2xl font-bold text-congo-blue sm:block">{Math.round(((currentStep - 1) / steps.length) * 100)} %</span>
+                <span className="hidden font-heading text-2xl font-bold text-congo-blue sm:block">{`${Math.round(((currentStep - 1) / steps.length) * 100)}\u00a0%`}</span>
               </div>
               <div className="h-1 bg-muted"><div className="h-full bg-gradient-to-r from-congo-blue via-congo-yellow to-congo-red transition-all duration-500" style={{ width: `${((currentStep - 1) / steps.length) * 100}%` }} /></div>
               <AnimatePresence mode="wait">
@@ -508,6 +537,7 @@ const CensusPage = () => {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="space-y-2">
                           <Label htmlFor="lastName">Nom <span className="text-congo-red">*</span></Label>
+                          {problem('lastName')}
                           <Input
                             className="h-11"
                             id="lastName"
@@ -519,6 +549,7 @@ const CensusPage = () => {
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="postName">Post-Nom <span className="text-congo-red">*</span></Label>
+                          {problem('postName')}
                             <Input
                               className="h-11"
                               id="postName"
@@ -530,6 +561,7 @@ const CensusPage = () => {
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="firstName">Prénom <span className="text-congo-red">*</span></Label>
+                          {problem('firstName')}
                           <Input
                             className="h-11"
                             id="firstName"
@@ -541,6 +573,7 @@ const CensusPage = () => {
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="place_of_birth">Lieu de naissance <span className="text-congo-red">*</span></Label>
+                          {problem('place_of_birth')}
                           <Input
                             className="h-11"
                             id="place_of_birth"
@@ -554,18 +587,20 @@ const CensusPage = () => {
                         {/* Date of birth selector */}
                         <div className="space-y-2 md:col-span-2">
                           <Label htmlFor="date_of_birth">Date de naissance <span className="text-congo-red">*</span></Label>
+                          {problem('date_of_birth')}
                           <DateSelector
                             id="date_of_birth"
                             value={formData.date_of_birth}
                             onChange={(val) => updateForm({ date_of_birth: val })}
                             startYear={1950}
-                            endYear={new Date().getFullYear()}
+                            endYear={new Date().getFullYear() - YOUNGEST}
                           />
                         </div>
 
                         {/* Gender */}
                         <div className="space-y-4 pt-4 border-t border-border/50">
                           <Label className="text-base font-bold">Genre <span className="text-congo-red">*</span></Label>
+                          {problem('gender')}
                           <RadioGroup
                             value={formData.gender}
                             onValueChange={(val) => updateForm({ gender: val })}
@@ -585,7 +620,8 @@ const CensusPage = () => {
                         {/* Status (Student / Worker) */}
                         <div className="space-y-4 pt-4 border-t border-border/50">
                           <Label className="text-base font-bold">Statut à Chypre du Nord <span className="text-congo-red">*</span></Label>
-                          <div className="grid grid-cols-2 gap-4" role="radiogroup" aria-label="Statut à Chypre du Nord">
+                          {problem('status')}
+                          <div className="grid grid-cols-1 gap-3 min-[430px]:grid-cols-2 md:grid-cols-1 xl:grid-cols-2" role="radiogroup" aria-label="Statut à Chypre du Nord">
                             <button
                               type="button"
                               role="radio"
@@ -628,6 +664,7 @@ const CensusPage = () => {
                         {formData.status === 'student' && (
                           <div className="md:col-span-2">
                             <Label htmlFor="student_number">Numéro Étu. (Student Number) <span className="text-congo-red">*</span></Label>
+                            {problem('student_number')}
                             <Input
                               className="h-11 mt-2"
                               id="student_number"
@@ -653,6 +690,7 @@ const CensusPage = () => {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="md:col-span-2 space-y-2">
                           <Label htmlFor="home_country_residence">Adresse en RDC (Ville, Commune, Quartier) <span className="text-congo-red">*</span></Label>
+                          {problem('home_country_residence')}
                           <Input
                             className="h-11"
                             id="home_country_residence"
@@ -668,6 +706,7 @@ const CensusPage = () => {
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
                               <Label htmlFor="street_name">Nom de l’avenue <span className="text-congo-red">*</span></Label>
+                              {problem('street_name')}
                               <Input
                                 className="h-11"
                                 id="street_name"
@@ -679,6 +718,7 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="city_of_residence">Ville <span className="text-congo-red">*</span></Label>
+                              {problem('city_of_residence')}
                               <Select
                                 value={formData.city_of_residence}
                                 onValueChange={(val) => updateForm({ city_of_residence: val })}
@@ -697,6 +737,7 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="building_name">Nom du bâtiment <span className="text-congo-red">*</span></Label>
+                              {problem('building_name')}
                               <Input
                                 className="h-11"
                                 id="building_name"
@@ -708,6 +749,7 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="door_number">Numéro de porte (appartement) <span className="text-congo-red">*</span></Label>
+                              {problem('door_number')}
                               <Input
                                 className="h-11"
                                 id="door_number"
@@ -755,6 +797,7 @@ const CensusPage = () => {
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="space-y-2">
                               <Label htmlFor="email">Email <span className="text-congo-red">*</span></Label>
+                              {problem('email')}
                               <Input
                                 className="h-11"
                                 id="email"
@@ -767,6 +810,7 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="phone_number">Téléphone (Chypre) <span className="text-congo-red">*</span></Label>
+                              {problem('phone_number')}
                               <Input
                                 className="h-11"
                                 id="phone_number"
@@ -779,6 +823,7 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="whatsapp_number">Numéro WhatsApp <span className="text-congo-red">*</span></Label>
+                              {problem('whatsapp_number')}
                               <Input
                                 className="h-11"
                                 id="whatsapp_number"
@@ -810,22 +855,20 @@ const CensusPage = () => {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {formData.status === 'student' ? (
                           <>
-                            <FacultyPicker faculty={formData.faculty} department={formData.department} onChange={updateForm} />
+                            <FacultyPicker faculty={formData.faculty} department={formData.department} onChange={updateForm} problem={problem} />
                             <div className="space-y-2 md:col-span-2">
                               <Label htmlFor="level_of_study">Niveau d’études <span className="text-congo-red">*</span></Label>
-                              <Input
-                                className="h-11"
-                                id="level_of_study"
-                                maxLength={200}
-                                placeholder="Ex: Licence (Bachelor) 2ème année, Master, Doctorat"
-                                value={formData.level_of_study}
-                                onChange={(e) => updateForm({ level_of_study: e.target.value })}
-                              />
+                              {problem('level_of_study')}
+                              <Select value={formData.level_of_study} onValueChange={(value) => updateForm({ level_of_study: value })}>
+                                <SelectTrigger id="level_of_study" className="h-11 bg-background"><SelectValue placeholder="Choisissez votre niveau" /></SelectTrigger>
+                                <SelectContent>{STUDY_LEVELS.map((level) => <SelectItem key={level} value={level}>{level}</SelectItem>)}</SelectContent>
+                              </Select>
                             </div>
                           </>
                         ) : (
                           <div className="md:col-span-2 space-y-2">
                             <Label htmlFor="profession">Profession <span className="text-congo-red">*</span></Label>
+                            {problem('profession')}
                             <Input
                               className="h-11"
                               id="profession"
@@ -840,6 +883,7 @@ const CensusPage = () => {
                         {/* Date of Arrival */}
                         <div className="space-y-2 md:col-span-2 pt-4 border-t border-border/50">
                           <Label htmlFor="year_of_arrival">Date d’arrivée à Chypre du Nord <span className="text-congo-red">*</span></Label>
+                          {problem('year_of_arrival')}
                           <DateSelector
                             id="year_of_arrival"
                             value={formData.year_of_arrival}
@@ -855,6 +899,7 @@ const CensusPage = () => {
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
                               <Label htmlFor="passport_number">Numéro du passeport <span className="text-congo-red">*</span></Label>
+                              {problem('passport_number')}
                               <Input
                                 className="h-11"
                                 id="passport_number"
@@ -866,6 +911,7 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="passport_expiration_date">Date d’expiration du passeport <span className="text-congo-red">*</span></Label>
+                              {problem('passport_expiration_date')}
                               <DateSelector
                                 id="passport_expiration_date"
                                 value={formData.passport_expiration_date}
@@ -876,6 +922,7 @@ const CensusPage = () => {
                             </div>
                             <div className="space-y-2 md:col-span-2">
                               <Label htmlFor="passport_file">Copie du passeport <span className="text-congo-red">*</span></Label>
+                              {problem('passport_file')}
                               <PassportInput id="passport_file" file={passportFile} onChange={setPassportFile} />
                             </div>
                           </div>
@@ -888,13 +935,14 @@ const CensusPage = () => {
                   {currentStep === 4 && (
                     <div className="space-y-8">
                       <div>
-                        <h3 className="mb-1 font-heading text-2xl font-bold md:text-3xl">Contacts d'Urgence & Santé</h3>
-                        <p className="text-muted-foreground text-sm">Informations en cas d'urgence médicale ou administrative.</p>
+                        <h3 className="mb-1 font-heading text-2xl font-bold md:text-3xl">Contacts d’urgence & Santé</h3>
+                        <p className="text-muted-foreground text-sm">Informations en cas d’urgence médicale ou administrative.</p>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="md:col-span-2 space-y-4">
-                          <Label className="text-base font-bold">Suivi de Santé</Label>
+                          <Label className="text-base font-bold">Suivi de Santé <span className="text-congo-red">*</span></Label>
+                          {problem('is_ill')}
                           <p className="text-sm text-muted-foreground">Avez-vous une condition médicale ou un traitement régulier ?</p>
                           <RadioGroup
                             value={formData.is_ill}
@@ -915,6 +963,7 @@ const CensusPage = () => {
                             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 bg-muted/30 p-4 rounded-xl">
                               <div className="space-y-2">
                                 <Label htmlFor="illness_type">Catégorie <span className="text-congo-red">*</span></Label>
+                                {problem('illness_type')}
                                 <Select
                                   value={formData.illness_type}
                                   onValueChange={(val) => updateForm({ illness_type: val })}
@@ -934,6 +983,7 @@ const CensusPage = () => {
                               {formData.illness_type === 'other' && (
                                 <div className="space-y-2">
                                   <Label htmlFor="other_illness">Précisez <span className="text-congo-red">*</span></Label>
+                                  {problem('other_illness')}
                                   <Input
                                     className="h-11 bg-card"
                                     id="other_illness"
@@ -954,6 +1004,7 @@ const CensusPage = () => {
                             <div className="space-y-4">
                               <div className="space-y-2">
                                 <Label htmlFor="father_name">Nom du Père <span className="text-congo-red">*</span></Label>
+                                {problem('father_name')}
                                 <Input
                                   className="h-11"
                                   id="father_name"
@@ -964,6 +1015,7 @@ const CensusPage = () => {
                               </div>
                               <div className="space-y-2">
                                 <Label htmlFor="father_phone">Téléphone du Père <span className="text-congo-red">*</span></Label>
+                                {problem('father_phone')}
                                 <Input
                                   className="h-11"
                                   id="father_phone"
@@ -978,6 +1030,7 @@ const CensusPage = () => {
                             <div className="space-y-4">
                               <div className="space-y-2">
                                 <Label htmlFor="mother_name">Nom de la Mère <span className="text-congo-red">*</span></Label>
+                                {problem('mother_name')}
                                 <Input
                                   className="h-11"
                                   id="mother_name"
@@ -988,6 +1041,7 @@ const CensusPage = () => {
                               </div>
                               <div className="space-y-2">
                                 <Label htmlFor="mother_phone">Téléphone de la Mère <span className="text-congo-red">*</span></Label>
+                                {problem('mother_phone')}
                                 <Input
                                   className="h-11"
                                   id="mother_phone"

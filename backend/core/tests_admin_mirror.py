@@ -68,6 +68,10 @@ class AdminMirrorTests(TestCase):
         self.assertNotIn('auth', labels)
         self.assertEqual(c.get('/api/admin-site/auth/user/').status_code, 403)
         self.assertEqual(c.get('/api/admin-site/content/faq/').status_code, 200)
+        # The sections of the community life: votes, ideas, calendar, guide and emergency numbers.
+        for model in ('poll', 'suggestion', 'academicdate', 'guidestep', 'emergencycontact'):
+            with self.subTest(model=model):
+                self.assertEqual(c.get(f'/api/admin-site/community/{model}/').status_code, 200)
 
     # ── every registered model ──
     def test_every_registered_model_changelist_and_add_form(self):

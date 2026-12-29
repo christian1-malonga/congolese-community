@@ -24,7 +24,7 @@ interface ChatComposerProps {
   maxLength: number;
 }
 
-const tool = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--n-brand)]';
+const tool = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--n-brand)]';
 
 /** The writing bar: files on the left, voice and sending on the right. */
 export const ChatComposer = ({ field, value, onChange, onSend, onStop, busy, started, file, onPickFile, onRemoveFile, error, onError, maxLength }: ChatComposerProps) => {
@@ -73,7 +73,7 @@ export const ChatComposer = ({ field, value, onChange, onSend, onStop, busy, sta
               <span className="block truncate font-medium">{file.name}</span>
               <span className="block text-xs text-[var(--n-muted)]">{t(reading ? 'chatbot.file_reading' : file.document?.truncated ? 'chatbot.file_cut' : 'chatbot.file_ready')}</span>
             </span>
-            <button type="button" onClick={onRemoveFile} aria-label={t('chatbot.file_remove')} className={cn(tool, 'h-8 w-8 text-[var(--n-muted)] hover:bg-[var(--n-hover)]')}><X className="h-4 w-4" /></button>
+            <button type="button" onClick={onRemoveFile} aria-label={t('chatbot.file_remove')} className={cn(tool, 'text-[var(--n-muted)] hover:bg-[var(--n-hover)]')}><X className="h-4 w-4" /></button>
           </span>
         </div>
       )}
@@ -93,7 +93,7 @@ export const ChatComposer = ({ field, value, onChange, onSend, onStop, busy, sta
               send();
             }
           }}
-          className="nika-field block max-h-40 min-h-[3.25rem] w-full resize-none border-0 bg-transparent px-4 pb-1 pt-4 text-base leading-6 text-[var(--n-text)] outline-none sm:text-[15px]"
+          className="nika-field block max-h-[min(10rem,var(--n-field-max,10rem))] min-h-[3.25rem] w-full resize-none border-0 bg-transparent px-4 pb-1 pt-4 text-base leading-6 text-[var(--n-text)] outline-none sm:text-[15px]"
         />
         {!value && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-4 h-6 overflow-hidden text-base leading-6 text-[var(--n-faint)] sm:text-[15px]">
@@ -105,7 +105,7 @@ export const ChatComposer = ({ field, value, onChange, onSend, onStop, busy, sta
       </div>
 
       <div className="flex items-center gap-1 px-2 pb-2">
-        <input ref={picker} type="file" accept=".pdf,.docx,.txt,.md,.csv" className="hidden" tabIndex={-1} onChange={(event) => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) onPickFile(picked); }} />
+        <input ref={picker} type="file" accept="image/*,.pdf,.docx,.txt,.md,.csv" className="hidden" tabIndex={-1} onChange={(event) => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) onPickFile(picked); }} />
         <button type="button" onClick={() => picker.current?.click()} disabled={busy} aria-label={t('chatbot.file_add')} title={t('chatbot.file_add')} className={cn(tool, 'text-[var(--n-muted)] hover:bg-[var(--n-hover)] hover:text-[var(--n-text)] disabled:opacity-40')}><Plus className="h-5 w-5" /></button>
 
         <span className="flex min-w-0 flex-1 items-center pl-1" aria-hidden="true">

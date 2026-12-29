@@ -14,5 +14,5 @@ class GalleryHighlightAdmin(ImageCroppingMixin, admin.ModelAdmin):
 
 @admin.register(GalleryImage)
 class GalleryImageAdmin(admin.ModelAdmin):
-    list_display = ('id', 'highlight', 'likes_count', 'saves_count', 'uploaded_at')
+    list_display = ('id', 'highlight', 'caption', 'uploaded_at')
     list_filter = ('highlight',)

@@ -39,9 +39,14 @@ export const censusSections: Array<{ title: string; fields: CensusField[] }> = [
   },
 ];
 
+export const STUDY_LEVELS = [
+  'Année préparatoire (langue)', 'Licence, 1re année', 'Licence, 2e année', 'Licence, 3e année', 'Licence, 4e année', 'Licence, 5e année ou plus', 'Master', 'Doctorat', 'Autre',
+];
+
 export const censusChoices: Partial<Record<keyof CensusData, Record<string, string>>> = {
   gender: genderLabels,
   status: censusStatusLabels,
+  level_of_study: Object.fromEntries(STUDY_LEVELS.map((level) => [level, level])),
   illness_type: { diabete: 'Diabète', asthme: 'Asthme', hypertension: 'Hypertension', drepanocytose: 'Drépanocytose', other: 'Autre' },
   city_of_residence: Object.fromEntries(['Lefkoşa', 'Girne', 'Lefke', 'Mağusa', 'Güzelyurt'].map((city) => [city, city])),
 };

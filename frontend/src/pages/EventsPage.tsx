@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { HiCalendar, HiClock, HiLocationMarker } from 'react-icons/hi';
 import { FaInstagram } from 'react-icons/fa';
 import { getEvents, type Event } from '@/api/api';
+import { ShowMore } from '@/components/ShowMore';
+import { useShowMore } from '@/hooks/useShowMore';
 import { PageHero, PostCard, PostSkeletons } from '@/components/PostCard';
 import { postDate } from '@/lib/utils';
 import { todayKey } from '@/components/portal/labels';
@@ -21,6 +23,8 @@ export function EventsPage() {
   const upcoming = events.filter((event) => event.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const past = events.filter((event) => event.date < today).sort((a, b) => b.date.localeCompare(a.date));
 
+  const { shown: pastShown, left, more } = useShowMore(past, 6, 'events');
+
   const grid = (items: Event[]) => (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
       {items.map((event) => (
@@ -33,7 +37,7 @@ export function EventsPage() {
           icon={HiCalendar}
           date={postDate(event.date, i18n.language)}
           badge={t(`events.categories.${event.category}`, event.category)}
-          details={[...(event.time ? [{ icon: HiClock, text: event.time }] : []), ...(event.location ? [{ icon: HiLocationMarker, text: event.location }] : [])]}
+          detail={{ icon: event.location ? HiLocationMarker : HiClock, text: [event.time, event.location].filter(Boolean).join(' · ') }}
           action={t('events.see')}
         />
       ))}
@@ -59,7 +63,7 @@ export function EventsPage() {
                 </div>
               )}
             </section>
-            {past.length > 0 && <section><h2 className="mb-6 text-2xl md:text-3xl">{t('events.past')}</h2>{grid(past)}</section>}
+            {past.length > 0 && <section><h2 className="mb-6 text-2xl md:text-3xl">{t('events.past')}</h2>{grid(pastShown)}<ShowMore left={left} onMore={more} /></section>}
           </>
         )}
       </div>

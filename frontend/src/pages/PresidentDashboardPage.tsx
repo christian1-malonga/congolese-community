@@ -46,6 +46,7 @@ import {
   Users,
   XCircle
 } from 'lucide-react';
+import { CutText } from '@/components/CutText';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -99,8 +100,19 @@ import {
 } from '@/api/api';
 import type { CensusData, Mandate, PassportAlert, User } from '@/types';
 import { NotificationsList } from '@/components/portal/NotificationsList';
+import { useTabAddress } from '@/components/portal/useTabAddress';
 
 type Tab = 'pending' | 'committee' | 'opportunities' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'events' | 'news' | 'business' | 'about' | 'messages' | 'gallery' | 'faq' | 'partners' | 'documents' | 'services' | 'shuttles' | 'faculties' | 'database' | 'admin' | 'cash' | 'guide' | 'emergency' | 'testimonials' | 'classifieds' | 'polls' | 'courses' | 'calendar' | 'ideas' | 'outbox';
+
+/** The name of each section in the address: /president#caisse. */
+const TAB_NAMES: Record<Tab, string> = {
+  pending: 'comptes', committee: 'comite', opportunities: 'opportunites', census: 'recensement', passports: 'passeports', alumni: 'diplomes',
+  notifications: 'notifications', payments: 'cotisations', events: 'evenements', news: 'actualites', business: 'business', about: 'a-propos',
+  messages: 'messages-recus', gallery: 'galerie', faq: 'questions', partners: 'partenaires', documents: 'documents', services: 'services',
+  shuttles: 'navettes', faculties: 'facultes', database: 'base-de-donnees', admin: 'administration', cash: 'caisse', guide: 'guide',
+  emergency: 'urgences', testimonials: 'temoignages', classifieds: 'annonces', polls: 'votes', courses: 'cours', calendar: 'calendrier',
+  ideas: 'idees', outbox: 'messages',
+};
 
 /** Parts of the site edited directly on their own table of the administration. */
 const TABLE_TABS: Partial<Record<Tab, { app: string; model: string }>> = {
@@ -123,7 +135,7 @@ const TABLE_TABS: Partial<Record<Tab, { app: string; model: string }>> = {
 export const PresidentDashboardPage = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<Tab>('pending');
+  const [activeTab, setActiveTab] = useTabAddress<Tab>(TAB_NAMES, 'pending');
   // The census form opened from the census list, and whether it is being edited.
   const [servicePart, setServicePart] = useState<'guides' | 'bus'>('guides');
   const [openCensus, setOpenCensus] = useState<{ record: CensusData; edit: boolean } | null>(null);
@@ -559,15 +571,14 @@ export const PresidentDashboardPage = () => {
 
           <div className="grid gap-5 md:grid-cols-2">
             {opportunities.map((opportunity) => (
-              <Panel key={opportunity.id} className="card-hover flex flex-col p-5 md:p-6">
+              <Panel key={opportunity.id} className="card-hover relative flex min-w-0 flex-col p-5 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Pill>{opportunityTypeLabels[opportunity.opportunity_type] ?? opportunity.opportunity_type}</Pill>
                   {opportunity.deadline && <span className="text-sm text-muted-foreground">Jusqu’au {formatDate(opportunity.deadline)}</span>}
                 </div>
-                <h2 className="mt-4 text-xl">{opportunity.title}</h2>
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground"><Building2 className="h-4 w-4 text-congo-blue" />{opportunity.company || 'Communauté NEUCA'}</p>
-                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{opportunity.description}</p>
-                <div className="mt-auto flex gap-2 pt-5">
+                <p className="mb-2 mt-4 flex items-center gap-1.5 text-sm text-muted-foreground"><Building2 className="h-4 w-4 shrink-0 text-congo-blue" /><span className="min-w-0 truncate">{opportunity.company || 'Communauté NEUCA'}</span></p>
+                <CutText lines={4} name={opportunity.title} text={opportunity.description} subtitle={opportunity.company || undefined} heading={<h2 className="mb-1 text-xl leading-snug text-foreground">{opportunity.title}</h2>} className="text-sm leading-relaxed text-muted-foreground" />
+                <div className="relative z-10 mt-auto flex w-fit gap-2 pt-5">
                   <Button variant="outline" size="sm" onClick={() => { handleEditOpportunity(opportunity); scrollToForm(); }}><Edit2 className="h-3.5 w-3.5" /> Modifier</Button>
                   <Button variant="outline" size="sm" className="text-congo-red hover:text-congo-red" onClick={() => handleDeleteOpportunity(opportunity)}><Trash2 className="h-3.5 w-3.5" /> Retirer</Button>
                 </div>

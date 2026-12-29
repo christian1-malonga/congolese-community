@@ -1,16 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { BsStars } from 'react-icons/bs';
 import { isAxiosError } from 'axios';
 import { Check, Copy, FileText, Info, Maximize2, Minimize2, Moon, RotateCcw, SquarePen, Sun, X } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import { Link } from 'react-router-dom';
-import { askChatbot, fetchCurrentUser, readChatDocument, type ChatDocument } from '@/api/api';
+import { askChatbot, fetchCurrentUser, prepareChatbot, readChatDocument, type ChatDocument } from '@/api/api';
 import { cn } from '@/lib/utils';
 import { ChatComposer } from './ChatComposer';
 import { Quill, Stars, ThinkingLine } from './ChatMarks';
 import { ChatWelcome } from './ChatWelcome';
+import { linkify } from './linkify';
+import { shrinkPhoto } from './shrinkPhoto';
+import { useClearOfButtons } from './useClearOfButtons';
+import { useKeyboardFrame } from './useKeyboardFrame';
 
 interface ChatMessage {
   id: number;
@@ -23,6 +27,8 @@ interface ChatMessage {
 const MAX_LENGTH = 2000;
 const NOTICE_KEY = 'nika-notice-read';
 const THEME_KEY = 'nika-theme';
+// Pixels left above the keyboard of a phone held sideways: only the writing bar fits.
+const SHORT_FRAME = 220;
 
 /** The start of an answer, without the raw code of a link or of bold words that are only half there. */
 const beingWritten = (text: string, length: number) => {
@@ -30,7 +36,7 @@ const beingWritten = (text: string, length: number) => {
   return start.split('**').length % 2 ? start : `${start.trimEnd()}**`;
 };
 
-const iconButton = 'flex h-10 w-10 items-center justify-center rounded-lg text-[var(--n-muted)] transition-colors hover:bg-[var(--n-hover)] hover:text-[var(--n-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--n-brand)]';
+const iconButton = 'flex h-11 w-11 items-center justify-center rounded-lg text-[var(--n-muted)] transition-colors hover:bg-[var(--n-hover)] hover:text-[var(--n-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--n-brand)]';
 
 // Private browsing can refuse storage: the choice then lasts until the page is closed.
 const recall = (key: string) => { try { return window.localStorage.getItem(key); } catch { return null; } };
@@ -62,9 +68,13 @@ export function Chatbot() {
 
   const last = messages[messages.length - 1];
   const busy = phase !== 'idle';
+  const keyboard = useKeyboardFrame(isOpen);
+  const cramped = keyboard !== null && keyboard.height < SHORT_FRAME;
+  const covering = useClearOfButtons(launcher, !isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
+    void prepareChatbot();
     fetchCurrentUser().then(({ user }) => setFirstName(user?.census_record?.first_name ?? '')).catch(() => setFirstName(''));
     // On a phone, focusing would open the keyboard over the greeting.
     if (window.matchMedia('(hover: hover) and (min-width: 640px)').matches) field.current?.focus();
@@ -102,7 +112,7 @@ export function Chatbot() {
     setFileError('');
     setFile({ name: picked.name, document: null });
     try {
-      const document = await readChatDocument(picked, controller.signal);
+      const document = await readChatDocument(await shrinkPhoto(picked), controller.signal);
       if (!controller.signal.aborted) setFile({ name: picked.name, document });
       field.current?.focus();
     } catch (error) {
@@ -197,7 +207,7 @@ export function Chatbot() {
         aria-expanded={isOpen}
         animate={{ rotate: isOpen ? 360 : 0 }}
         transition={{ duration: 0.5, ease: 'easeInOut' }}
-        className={cn('fixed bottom-4 right-4 z-[1000] flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-congo-yellow to-congo-red shadow-lg transition-shadow hover:shadow-xl sm:bottom-6 sm:right-6', isOpen && 'hidden sm:flex', isOpen && wide && 'sm:hidden')}
+        className={cn('fixed bottom-4 right-4 z-[1000] flex [body[data-scroll-locked]_&]:z-40 h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-congo-yellow to-congo-red shadow-lg transition-shadow hover:shadow-xl sm:bottom-6 sm:right-6', isOpen && 'hidden sm:flex [@media(max-height:560px)]:!hidden', isOpen && (wide || keyboard) && 'sm:hidden', covering && 'pointer-events-none invisible opacity-0')}
       >
         <BsStars className="h-7 w-7 text-white" />
       </motion.button>
@@ -219,6 +229,7 @@ export function Chatbot() {
           <motion.section
             key="nika-panel"
             role="dialog"
+            translate="no" // Nika already answers in the language of the person, and his answers are written little by little.
             data-theme={dark ? 'dark' : 'light'}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => { event.preventDefault(); const dropped = event.dataTransfer.files[0]; if (dropped && !busy) void pickFile(dropped); }}
@@ -228,16 +239,21 @@ export function Chatbot() {
             exit={{ opacity: 0, y: 16, scale: 0.98, transition: { duration: 0.15 } }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onKeyDown={(event) => event.key === 'Escape' && close()}
+            style={keyboard ? { top: keyboard.top, height: keyboard.height, bottom: 'auto' } : undefined}
             className={cn(
               'nika fixed z-[999] flex flex-col overflow-hidden bg-[var(--n-bg)] pb-[env(safe-area-inset-bottom)] text-[var(--n-text)] sm:h-auto sm:rounded-2xl sm:border sm:border-[var(--n-line)] sm:shadow-[0_24px_70px_rgba(40,32,15,0.25)]',
               wide
                 ? 'inset-0 h-[100dvh] sm:inset-6 lg:inset-x-[max(1.5rem,calc(50vw-30rem))]'
                 // Phone: a sheet over the lower part of the screen. Computer: a window above the button.
                 : 'inset-x-0 bottom-0 h-[min(85dvh,44rem)] rounded-t-3xl border-t border-[var(--n-line)] shadow-[0_-12px_40px_rgba(0,0,0,0.25)] sm:inset-auto sm:bottom-28 sm:right-6 sm:h-[min(680px,calc(100dvh-8.5rem))] sm:w-[min(440px,calc(100vw-3rem))]',
+              // A phone held sideways is not high enough for a window: the chat takes the whole screen.
+              // With a keyboard, the size measured above must win, or the writing bar stays behind the keys.
+              keyboard ? '!rounded-none' : '[@media(max-height:560px)]:!inset-0 [@media(max-height:560px)]:!h-[100dvh] [@media(max-height:560px)]:!rounded-none',
+              '[@media(max-height:560px)]:!inset-x-0 [@media(max-height:560px)]:!w-auto',
             )}
           >
-            {!wide && <span className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-[var(--n-line)] sm:hidden" aria-hidden="true" />}
-            <header className="flex h-16 shrink-0 items-center justify-between gap-2 pl-4 pr-2 sm:pl-5">
+            {!wide && !cramped && <span className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-[var(--n-line)] sm:hidden [@media(max-height:560px)]:hidden" aria-hidden="true" />}
+            <header className={cn('flex h-16 shrink-0 [@media(max-height:560px)]:h-12 items-center justify-between gap-2 pl-4 pr-2 sm:pl-5', cramped && 'hidden')}>
               <div className="flex min-w-0 items-center gap-2.5">
                 <Stars className="h-6 w-6" />
                 <span className="truncate font-serif text-xl">{t('chatbot.name')}</span>
@@ -268,11 +284,11 @@ export function Chatbot() {
                     return (
                       <li key={message.id}>
                         <div className="nika-answer text-[16px] leading-[1.7] [overflow-wrap:anywhere]">
-                          <ReactMarkdown components={{
+                          <ReactMarkdown urlTransform={(url) => (url.startsWith('tel:') ? url : defaultUrlTransform(url))} components={{
                             a: ({ href = '', children }) => href.startsWith('/') && !href.startsWith('//')
                               ? <Link to={href} onClick={() => !window.matchMedia('(min-width: 640px)').matches && setIsOpen(false)}>{children}</Link>
                               : <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
-                          }}>{writing ? beingWritten(message.text, shown) : message.text}</ReactMarkdown>
+                          }}>{linkify(writing ? beingWritten(message.text, shown) : message.text)}</ReactMarkdown>
                         </div>
                         {writing ? (
                           <div className="mt-3 flex items-center gap-2 text-sm text-[var(--n-muted)]"><Quill writing className="h-6 w-8" />{t('chatbot.typing')}</div>
@@ -291,16 +307,20 @@ export function Chatbot() {
               )}
             </div>
 
-            <footer className="mx-auto w-full max-w-[43rem] shrink-0 px-3 pb-3 sm:px-4">
-              {!noticeRead && messages.length === 0 && (
+            <footer
+              // A long text scrolls inside its field instead of pushing the send button behind the keyboard.
+              style={keyboard ? { '--n-field-max': `${Math.max(52, keyboard.height - (cramped ? 76 : 144))}px` } as CSSProperties : undefined}
+              className={cn('mx-auto w-full max-w-[43rem] shrink-0 px-3 pb-3 sm:px-4 [@media(max-height:560px)]:pb-2', cramped && 'min-h-0 shrink overflow-y-auto pt-2')}
+            >
+              {!noticeRead && messages.length === 0 && !keyboard && (
                 <div className="mx-2 flex items-start gap-2.5 rounded-t-2xl border border-b-0 border-[var(--n-line)] bg-[var(--n-notice)] py-2.5 pl-3.5 pr-1.5 text-[13px] leading-snug text-[var(--n-muted)]">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--n-brand)]" />
                   <p className="min-w-0 flex-1 py-px">{t('chatbot.notice')}</p>
-                  <button type="button" onClick={readTheNotice} aria-label={t('chatbot.notice_close')} className="-my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--n-hover)]"><X className="h-4 w-4" /></button>
+                  <button type="button" onClick={readTheNotice} aria-label={t('chatbot.notice_close')} className="-my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--n-hover)]"><X className="h-4 w-4" /></button>
                 </div>
               )}
               <ChatComposer field={field} value={input} onChange={setInput} onSend={() => void ask(input, messages, file?.document ?? undefined)} onStop={stop} busy={busy} started={messages.length > 0} file={file} onPickFile={(picked) => void pickFile(picked)} onRemoveFile={removeFile} error={fileError} onError={setFileError} maxLength={MAX_LENGTH} />
-              <p className="pt-2 text-center text-[11px] leading-snug text-[var(--n-faint)]">{t('chatbot.disclaimer')}</p>
+              <p className={cn('pt-2 text-center text-xs leading-snug text-[var(--n-faint)] [@media(max-height:560px)]:hidden', keyboard && 'hidden')}>{t('chatbot.disclaimer')}</p>
             </footer>
             <p className="sr-only" role="status">{phase === 'thinking' ? t('chatbot.typing') : phase === 'idle' && last?.role === 'assistant' ? last.text : ''}</p>
           </motion.section>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Download, ExternalLink, FileSearch, FileText, Landmark, LayoutGrid, Mail, Megaphone, NotebookPen, Scale, Search, X, type LucideIcon } from 'lucide-react';
 import { getDocuments, getMediaUrl, type Document } from '@/api/api';
+import { CutText } from '@/components/CutText';
 import { Button } from '@/components/ui/button';
 import { ContactBand, PageIntro } from '@/components/community/PageIntro';
 import { cn } from '@/lib/utils';
@@ -40,11 +41,11 @@ const DocumentRow = ({ doc, featured = false }: { doc: Document; featured?: bool
   const date = new Date(doc.uploaded_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <article className={cn('group flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-xl sm:flex-row sm:items-center sm:p-6',
+    <article className={cn('group relative flex flex-col gap-5 rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-xl sm:flex-row sm:items-center sm:p-6',
       featured ? 'border-congo-yellow/60 ring-1 ring-congo-yellow/30' : 'border-border')}>
       <div className="relative flex h-16 w-14 shrink-0 items-center justify-center rounded-xl bg-congo-blue/10 text-congo-blue">
         <Icon className="h-7 w-7" aria-hidden="true" />
-        {type && <span className={cn('absolute -bottom-2 -right-2 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ring-1', fileTone(type))}>{type}</span>}
+        {type && <span className={cn('absolute -bottom-2 -right-2 rounded-md px-1.5 py-0.5 text-xs font-bold uppercase ring-1', fileTone(type))}>{type}</span>}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
@@ -52,10 +53,10 @@ const DocumentRow = ({ doc, featured = false }: { doc: Document; featured?: bool
           <span className="text-congo-blue">{category}</span>
         </div>
         <h3 className="mt-1.5 break-words font-heading text-lg font-bold leading-snug sm:text-xl">{doc.title}</h3>
-        {doc.description && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{doc.description}</p>}
+        {doc.description && <div className="mt-1.5"><CutText lines={2} name={doc.title} text={doc.description} subtitle={category} className="text-sm leading-relaxed text-muted-foreground" /></div>}
         <p className="mt-2 text-xs text-muted-foreground">{[t('documents_page.added', { date }), size].filter(Boolean).join(' · ')}</p>
       </div>
-      <div className="flex shrink-0 gap-2 sm:flex-col">
+      <div className="relative z-10 flex shrink-0 gap-2 sm:flex-col">
         {opensInBrowser(type) && (
           <Button asChild variant="hero" className="flex-1"><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />{t('documents_page.open')}</a></Button>
         )}
@@ -90,7 +91,7 @@ export const DocumentsPage = () => {
         eyebrow={t('documents_page.eyebrow')}
         title={t('documents_page.title')}
         description={t('documents_page.description')}
-        stats={list.length ? [{ value: list.length, label: t('documents_page.stat_docs') }, { value: present.length, label: t('documents_page.stat_categories') }] : undefined}
+        stats={list.length ? [{ value: list.length, label: t('documents_page.stat_docs', { count: list.length }) }, { value: present.length, label: t('documents_page.stat_categories', { count: present.length }) }] : undefined}
       />
 
       <section className="section-container py-12 md:py-16">

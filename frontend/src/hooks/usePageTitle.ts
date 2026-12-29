@@ -45,6 +45,16 @@ export const pageTitleFor = (pathname: string): string | null => {
   return SECTION_TITLES.find(([pattern]) => pattern.test(pathname))?.[1] ?? 'Page introuvable';
 };
 
+/** Tells Google the one address of this page, without the part after « ? » or « # ». */
+export const setPageAddress = (pathname: string) => {
+  let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = document.head.appendChild(document.createElement('link'));
+    link.rel = 'canonical';
+  }
+  link.href = `${window.location.origin}${pathname}`;
+};
+
 export const setPageTitle = (title: string | null | undefined) => {
   document.title = title ? `${title} | ${SITE_NAME}` : HOME_TITLE;
 };

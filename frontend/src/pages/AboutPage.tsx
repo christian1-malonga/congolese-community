@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { ContactBand } from '@/components/community/PageIntro';
 import aboutUsImage from '../../about_picture/photo about.jpeg';
 import presidentPhoto from '@/assets/president-photo.jpeg';
+import { KeepNames } from '@/components/KeepNames';
 import { getAboutContent, getEvents, getGalleryHighlights, getMediaUrl, getMembers, Member, type AboutContent } from '@/api/api';
 import type { GalleryHighlight } from '@/types';
 
@@ -102,7 +103,7 @@ export const AboutPage = () => {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="min-w-0 text-center lg:text-left">
             <div className="congo-stripe mx-auto mb-6 w-24 rounded-full lg:mx-0" />
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary-foreground/70">{t('about_page.eyebrow')}</p>
-            <h1 className="mt-3 text-balance font-heading text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">{about.title}</h1>
+            <h1 className="mt-3 text-balance font-heading text-4xl font-bold leading-tight md:text-5xl lg:text-6xl"><KeepNames>{about.title}</KeepNames></h1>
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-primary-foreground/85 lg:mx-0">{about.intro}</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
               <Button asChild variant="hero" size="lg" className="bg-congo-yellow text-[#0b2447] hover:bg-congo-yellow/90">

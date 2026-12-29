@@ -38,7 +38,7 @@ export const EmergencyPage = () => {
       <PageIntro
         eyebrow="Gardez cette page"
         title="Numéros d’urgence"
-        description="Les numéros à connaître en Chypre du Nord et les contacts de la communauté. Sur téléphone, touchez un numéro pour appeler."
+        description="Les numéros à connaître à Chypre du Nord et les contacts de la communauté. Sur téléphone, touchez un numéro pour appeler."
       />
 
       <section className="section-container py-12 md:py-16">
@@ -72,13 +72,13 @@ export const EmergencyPage = () => {
                   {items.map((contact) => {
                     const { icon: Icon, tone } = CATEGORY[contact.category] ?? CATEGORY.other;
                     return (
-                      <li key={contact.id} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+                      <li key={contact.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
                         <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
                         <div className="min-w-0 flex-1">
                           <p className="font-heading font-bold leading-snug">{contact.name}</p>
                           {contact.note && <p className="text-sm text-muted-foreground">{contact.note}</p>}
                         </div>
-                        <a href={telHref(contact.phone)} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-congo-blue px-3 py-2 text-sm font-bold text-white hover:bg-congo-blue/90">
+                        <a href={telHref(contact.phone)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-congo-blue px-4 py-2 text-base font-bold max-sm:w-full sm:text-sm text-white hover:bg-congo-blue/90">
                           <Phone className="h-4 w-4" aria-hidden="true" /> {contact.phone}
                         </a>
                       </li>
