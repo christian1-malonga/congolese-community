@@ -26,18 +26,23 @@ export const useClearOfButtons = (launcher: RefObject<HTMLElement>, active: bool
           return Boolean(control && !button.contains(control) && control.getBoundingClientRect().height < TALLEST_CONTROL);
         })));
     };
-    const lookSoon = () => { window.clearTimeout(timer); timer = window.setTimeout(look, 160); };
+    const lookIn = (delay: number) => { window.clearTimeout(timer); timer = window.setTimeout(look, delay); };
+    const lookSoon = () => lookIn(160);
+    // A tap can open or close a menu over the page: look once it has finished moving.
+    const lookAfterTap = () => lookIn(450);
     lookSoon();
     // The content of a page can arrive or move after the page itself.
     const page = new ResizeObserver(lookSoon);
     page.observe(document.body);
     window.addEventListener('scroll', lookSoon, { passive: true });
     window.addEventListener('resize', lookSoon);
+    window.addEventListener('click', lookAfterTap);
     return () => {
       window.clearTimeout(timer);
       page.disconnect();
       window.removeEventListener('scroll', lookSoon);
       window.removeEventListener('resize', lookSoon);
+      window.removeEventListener('click', lookAfterTap);
     };
   }, [active, launcher, pathname]);
 

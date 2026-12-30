@@ -18,7 +18,6 @@ const useNavLinks = (): { main: NavItem[]; more: NavItem[]; account: NavItem[] }
         { name: t('navbar.committee'), path: '/committee' },
         { name: t('navbar.gallery'), path: '/gallery' },
         { name: t('navbar.services'), path: '/services' },
-        { name: t('navbar.newcomers'), path: '/guide' },
         { name: t('navbar.about'), path: '/about' },
         { name: t('navbar.contact'), path: '/contact' },
     ];

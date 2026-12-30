@@ -4,7 +4,6 @@ import {
   Award,
   Bell,
   BookOpen,
-  Map as MapIcon,
   Megaphone,
   MessageSquareQuote,
   PhoneCall,
@@ -102,14 +101,14 @@ import type { CensusData, Mandate, PassportAlert, User } from '@/types';
 import { NotificationsList } from '@/components/portal/NotificationsList';
 import { useTabAddress } from '@/components/portal/useTabAddress';
 
-type Tab = 'pending' | 'committee' | 'opportunities' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'events' | 'news' | 'business' | 'about' | 'messages' | 'gallery' | 'faq' | 'partners' | 'documents' | 'services' | 'shuttles' | 'faculties' | 'database' | 'admin' | 'cash' | 'guide' | 'emergency' | 'testimonials' | 'classifieds' | 'polls' | 'courses' | 'calendar' | 'ideas' | 'outbox';
+type Tab = 'pending' | 'committee' | 'opportunities' | 'census' | 'passports' | 'alumni' | 'notifications' | 'payments' | 'events' | 'news' | 'business' | 'about' | 'messages' | 'gallery' | 'faq' | 'partners' | 'documents' | 'services' | 'shuttles' | 'faculties' | 'database' | 'admin' | 'cash' | 'emergency' | 'testimonials' | 'classifieds' | 'polls' | 'courses' | 'calendar' | 'ideas' | 'outbox';
 
 /** The name of each section in the address: /president#caisse. */
 const TAB_NAMES: Record<Tab, string> = {
   pending: 'comptes', committee: 'comite', opportunities: 'opportunites', census: 'recensement', passports: 'passeports', alumni: 'diplomes',
   notifications: 'notifications', payments: 'cotisations', events: 'evenements', news: 'actualites', business: 'business', about: 'a-propos',
   messages: 'messages-recus', gallery: 'galerie', faq: 'questions', partners: 'partenaires', documents: 'documents', services: 'services',
-  shuttles: 'navettes', faculties: 'facultes', database: 'base-de-donnees', admin: 'administration', cash: 'caisse', guide: 'guide',
+  shuttles: 'navettes', faculties: 'facultes', database: 'base-de-donnees', admin: 'administration', cash: 'caisse',
   emergency: 'urgences', testimonials: 'temoignages', classifieds: 'annonces', polls: 'votes', courses: 'cours', calendar: 'calendrier',
   ideas: 'idees', outbox: 'messages',
 };
@@ -125,7 +124,6 @@ const TABLE_TABS: Partial<Record<Tab, { app: string; model: string }>> = {
   faculties: { app: 'content', model: 'faculty' },
   partners: { app: 'content', model: 'partner' },
   faq: { app: 'content', model: 'faq' },
-  guide: { app: 'community', model: 'guidestep' },
   emergency: { app: 'community', model: 'emergencycontact' },
   calendar: { app: 'community', model: 'academicdate' },
   ideas: { app: 'community', model: 'suggestion' },
@@ -366,7 +364,6 @@ export const PresidentDashboardPage = () => {
       { id: 'faculties', label: 'Facultés', icon: GraduationCap },
       { id: 'partners', label: 'Partenaires', icon: Handshake },
       { id: 'calendar', label: 'Calendrier universitaire', icon: CalendarRange },
-      { id: 'guide', label: 'Guide du nouvel arrivant', icon: MapIcon },
       { id: 'emergency', label: 'Numéros d’urgence', icon: PhoneCall },
       { id: 'faq', label: 'FAQ', icon: HelpCircle },
     ] },
@@ -401,7 +398,6 @@ export const PresidentDashboardPage = () => {
     admin: { title: 'Administration du site', description: 'Toutes les tables du site, avec leurs filtres, actions, formulaires et historique.' },
     database: { title: 'Base de données', description: 'Les tables installées dans Django et les commandes autorisées.' },
     cash: { title: 'Caisse et dépenses', description: 'Notez l’argent déjà en caisse, les dépenses avec leur facture et les dons reçus. Les membres voient le rapport dans leur portail.' },
-    guide: { title: 'Guide du nouvel arrivant', description: 'Les étapes de la page /guide : ajoutez, modifiez ou changez l’ordre.' },
     emergency: { title: 'Numéros d’urgence', description: 'Les numéros de la page /urgences. Ajoutez l’hôpital, l’ambassade et les contacts du bureau.' },
     testimonials: { title: 'Témoignages', description: 'Un témoignage n’apparaît sur le site qu’après votre validation. Refusez-le avec une raison, ou retirez-le plus tard.' },
     courses: { title: 'Cours et examens', description: 'Les documents partagés par les membres. Ouvrez le fichier, puis validez-le ou refusez-le : les membres ne le voient qu’après.' },

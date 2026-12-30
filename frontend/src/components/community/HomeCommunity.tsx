@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, HandHeart, Map as MapIcon, PhoneCall } from 'lucide-react';
+import { ArrowRight, HandHeart, PhoneCall } from 'lucide-react';
 import { fetchTestimonials, type Testimonial } from '@/api/community';
 import { TestimonialCard } from '@/components/community/TestimonialCard';
 
 const SHORTCUTS = [
-  { to: '/guide', icon: MapIcon, title: 'Nouveau à Chypre ?', text: 'Le guide du nouvel arrivant, étape par étape.', tone: 'bg-congo-blue/10 text-congo-blue' },
   { to: '/urgences', icon: PhoneCall, title: 'Numéros d’urgence', text: 'Police, ambulance, pompiers et le bureau.', tone: 'bg-congo-red/10 text-congo-red' },
   { to: '/soutenir', icon: HandHeart, title: 'Soutenir la NEUCA', text: 'Diplômés et familles : aidez la communauté.', tone: 'bg-amber-100 text-amber-700' },
 ];
 
-/** Home page: three shortcuts, then the latest published testimonials (hidden when there are none). */
+/** Home page: two shortcuts, then the latest published testimonials (hidden when there are none). */
 export const HomeCommunity = () => {
   const [items, setItems] = useState<Testimonial[]>([]);
 
@@ -21,7 +20,7 @@ export const HomeCommunity = () => {
   return (
     <section className="bg-muted/40 py-16 lg:py-20">
       <div className="section-container">
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-2">
           {SHORTCUTS.map(({ to, icon: Icon, title, text, tone }) => (
             <li key={to}>
               <Link to={to} className="group flex h-full items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-xl motion-reduce:hover:translate-y-0">

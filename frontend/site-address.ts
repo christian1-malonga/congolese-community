@@ -2,7 +2,7 @@ import type { Plugin } from "vite";
 
 /** The pages Google may show. The private spaces and the password pages are left out. */
 const PAGES = [
-  "", "about", "committee", "gallery", "events", "news", "services", "guide", "faculties", "documents", "faq", "contact",
+  "", "about", "committee", "gallery", "events", "news", "services", "faculties", "documents", "faq", "contact",
   "census", "marketplace", "opportunities", "alumni", "partners", "temoignages", "calendrier", "urgences", "soutenir",
   "rdc", "rdc-timeline", "confidentialite",
 ];

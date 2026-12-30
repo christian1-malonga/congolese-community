@@ -1,17 +1,9 @@
 from django.contrib import admin
 
 from .models import (
-    AcademicDate, Classified, EmergencyContact, GuideStep, Poll, PollOption, StudyResource, Suggestion,
+    AcademicDate, Classified, EmergencyContact, Poll, PollOption, StudyResource, Suggestion,
     SentMessage, DailyJobRun, Testimonial,
 )
-
-
-@admin.register(GuideStep)
-class GuideStepAdmin(admin.ModelAdmin):
-    list_display = ('title', 'phase', 'order', 'is_active')
-    list_editable = ('order', 'is_active')
-    list_filter = ('phase', 'is_active')
-    search_fields = ('title', 'description')
 
 
 @admin.register(EmergencyContact)

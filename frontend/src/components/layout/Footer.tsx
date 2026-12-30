@@ -15,7 +15,6 @@ export const Footer = () => {
     { name: t('footer.committee'), path: '/committee' },
     { name: t('footer.contact'), path: '/contact' },
     { name: t('footer.census'), path: '/census' },
-    { name: 'Guide du nouvel arrivant', path: '/guide' },
     { name: 'Numéros d’urgence', path: '/urgences' },
     { name: 'Calendrier universitaire', path: '/calendrier' },
     { name: 'Soutenir la NEUCA', path: '/soutenir' },

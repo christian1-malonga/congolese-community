@@ -62,8 +62,7 @@ class CommunityCase(TestCase):
 
 
 class PublicPagesTests(CommunityCase):
-    def test_guide_and_emergency_numbers_are_public(self):
-        self.assertGreater(len(self.anonymous.get('/api/community/guide/').data), 5)
+    def test_emergency_numbers_are_public(self):
         phones = [item['phone'] for item in self.anonymous.get('/api/community/emergency/').data]
         self.assertIn('112', phones)
 

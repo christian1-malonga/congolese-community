@@ -31,7 +31,6 @@ const NewsPage = lazy(() => import("@/pages/NewsPage").then((module) => ({ defau
 const ContentDetailPage = lazy(() => import("@/pages/ContentDetailPage"));
 const DocumentsPage = lazy(() => import("@/pages/DocumentsPage").then((module) => ({ default: module.DocumentsPage })));
 const AlumniPage = lazy(() => import("@/pages/AlumniPage").then((module) => ({ default: module.AlumniPage })));
-const GuidePage = lazy(() => import("@/pages/GuidePage"));
 const EmergencyPage = lazy(() => import("@/pages/EmergencyPage"));
 const CalendarPage = lazy(() => import("@/pages/CalendarPage"));
 const TestimonialsPage = lazy(() => import("@/pages/TestimonialsPage"));
@@ -94,7 +93,6 @@ const App = () => (
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="alumni" element={<AlumniPage />} />
             <Route path="partners" element={<PartnersPage />} />
-            <Route path="guide" element={<GuidePage />} />
             <Route path="urgences" element={<EmergencyPage />} />
             <Route path="calendrier" element={<CalendarPage />} />
             <Route path="temoignages" element={<TestimonialsPage />} />

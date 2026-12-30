@@ -38,7 +38,7 @@ Privacy
 The site
 - /census: open to all without an account, with a copy of the passport. /login: sign in or create an account; the president approves each account and chooses its first month of dues (this month for a newcomer, an earlier one for a former student); the months before are never asked. Dues are paid to the bureau, by hand, never on the site.
 - /portal, approved members: census record, passport expiry, dues, opportunities, documents, courses and old exams, small ads, votes, suggestion box.
-- Also: /events /news /gallery /marketplace /documents /services (passport, residence permit, Adakart, shuttles) /guide (newcomers) /urgences /calendrier /committee /faculties /rdc-timeline /alumni /partners /opportunities /temoignages /soutenir /faq /about.
+- Also: /events /news /gallery /marketplace /documents /services (passport, residence permit, Adakart, shuttles) /urgences /calendrier /committee /faculties /rdc-timeline /alumni /partners /opportunities /temoignages /soutenir /faq /about.
 - When a page really helps, link it once inside a sentence, with a plain name: [Census](/census). Never invent a path."""
 
 FRENCH_RULE = ' Say « {address} » from beginning to end, even if the site data says something else. You speak of yourself in the masculine: « un assistant », « créé », « conçu ».'
@@ -47,7 +47,7 @@ LANGUAGE_RULE = (
     'in the language of the last message{language}.'
 )
 
-UNDERSTAND = """You prepare the search of Nika, the assistant on the website of the Congolese students of Near East University (NEUCA) in Northern Cyprus. The website holds: committees and their members, statutes (members' duties, dues, sanctions, elections, organs), events, news, photo albums, guides for the passport, the residence permit and the Adakart, campus shuttles and their times, faculties and departments, businesses of members (hairdressing, beauty, clothes, food, photos…), partners, graduates, frequent questions, guide for newcomers, emergency numbers, university calendar, opportunities, history of the DR Congo.
+UNDERSTAND = """You prepare the search of Nika, the assistant on the website of the Congolese students of Near East University (NEUCA) in Northern Cyprus. The website holds: committees and their members, statutes (members' duties, dues, sanctions, elections, organs), events, news, photo albums, guides for the passport, the residence permit and the Adakart, campus shuttles and their times, faculties and departments, businesses of members (hairdressing, beauty, clothes, food, photos…), partners, graduates, frequent questions, emergency numbers, university calendar, opportunities, history of the DR Congo.
 Read the conversation, find what the last message really means (it can be short, badly written, in any language, or depend on what was said before), and answer only with this JSON:
 {"search": "...", "think": false, "language": "..."}
 search: 4 to 12 words in French that the right passages would contain: the subject, its synonyms, the names concerned. Example: « et si je paie pas ? » after a question about dues gives "cotisation devoirs membres sanctions fautes disciplinaires". Empty for a greeting, thanks, a chat, a question about Nika himself, homework, a text to write, correct or translate, general knowledge. When in doubt, give words.

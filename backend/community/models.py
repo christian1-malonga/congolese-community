@@ -1,4 +1,4 @@
-"""Community life: newcomer guide, emergency numbers, testimonials, classifieds and votes."""
+"""Community life: emergency numbers, testimonials, classifieds and votes."""
 
 import datetime
 
@@ -8,33 +8,6 @@ from django.db import models
 from django.utils import timezone
 
 from core.models import PrivateStorage
-
-
-class GuideStep(models.Model):
-    """One step of the « Guide du nouvel arrivant »."""
-
-    PHASE_CHOICES = [
-        ('before', 'Avant le départ'),
-        ('arrival', 'Les premiers jours'),
-        ('first_month', 'Le premier mois'),
-        ('daily', 'La vie de tous les jours'),
-    ]
-
-    phase = models.CharField('Moment', max_length=20, choices=PHASE_CHOICES, default='arrival')
-    title = models.CharField('Titre', max_length=160)
-    description = models.TextField('Explication')
-    link_url = models.CharField('Lien (facultatif)', max_length=300, blank=True, help_text='Une adresse web, ou une page du site comme /services.')
-    link_label = models.CharField('Texte du lien', max_length=80, blank=True)
-    order = models.PositiveIntegerField('Ordre', default=0)
-    is_active = models.BooleanField('Visible', default=True)
-
-    class Meta:
-        ordering = ['order', 'id']
-        verbose_name = 'Étape du guide du nouvel arrivant'
-        verbose_name_plural = 'Guide du nouvel arrivant'
-
-    def __str__(self):
-        return self.title
 
 
 class EmergencyContact(models.Model):

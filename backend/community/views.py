@@ -1,4 +1,4 @@
-"""API of the community pages.  Public: guide, emergency numbers, testimonials.
+"""API of the community pages.  Public: emergency numbers, testimonials.
 Approved members only: classifieds and votes."""
 
 import os
@@ -22,7 +22,7 @@ from core.views import community_managers, is_community_manager
 
 from .moderation import respect_error
 from .models import (
-    AcademicDate, Classified, EmergencyContact, GuideStep, Poll, PollOption, PollParticipation, StudyResource,
+    AcademicDate, Classified, EmergencyContact, Poll, PollOption, PollParticipation, StudyResource,
     Suggestion, Testimonial,
 )
 
@@ -68,18 +68,6 @@ def _notify_managers(title, body):
 
 
 # ── public pages ───────────────────────────────────────────────────────────
-
-class GuideView(APIView):
-    permission_classes = [permissions.AllowAny]
-
-    def get(self, request):
-        steps = GuideStep.objects.filter(is_active=True)
-        return Response([
-            {'id': s.id, 'phase': s.phase, 'phase_label': s.get_phase_display(), 'title': s.title,
-             'description': s.description, 'link_url': s.link_url, 'link_label': s.link_label}
-            for s in steps
-        ])
-
 
 class EmergencyContactsView(APIView):
     permission_classes = [permissions.AllowAny]

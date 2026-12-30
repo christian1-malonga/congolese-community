@@ -2,16 +2,6 @@ import api from './api';
 
 // ── Public pages ───────────────────────────────────────────────────────────
 
-export interface GuideStep {
-  id: number;
-  phase: 'before' | 'arrival' | 'first_month' | 'daily';
-  phase_label: string;
-  title: string;
-  description: string;
-  link_url: string;
-  link_label: string;
-}
-
 export interface EmergencyContact {
   id: number;
   category: string;
@@ -29,7 +19,6 @@ export interface Testimonial {
   photo: string | null;
 }
 
-export const fetchGuide = async () => (await api.get<GuideStep[]>('/api/community/guide/')).data;
 export const fetchEmergencyContacts = async () => (await api.get<EmergencyContact[]>('/api/community/emergency/')).data;
 export const fetchTestimonials = async () => (await api.get<Testimonial[]>('/api/community/testimonials/')).data;
 

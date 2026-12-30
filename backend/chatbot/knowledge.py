@@ -22,7 +22,7 @@ from html import unescape
 from django.conf import settings
 from django.utils import timezone
 
-from community.models import AcademicDate, EmergencyContact, GuideStep, Testimonial
+from community.models import AcademicDate, EmergencyContact, Testimonial
 from content.models import AboutPage, Alumni, Document, Event, FAQ, Faculty, Mandate, Member, NewsArticle, Opportunity, Partner, Service, ShuttleLine, faculty_key
 from gallery.models import GalleryHighlight
 from marketplace.models import Brand
@@ -184,8 +184,6 @@ def _published_sections(today, member):
         sections.append(Section(f'Photo album: {album.title}', f'/gallery/{album.pk}', _join(album.event_date, f'{album.images.count()} photos and videos', album.description), 'galerie gallery album photo image'))
     for partner in Partner.objects.filter(is_active=True):
         sections.append(Section(f'Partner: {partner.name}', '/partners', _join(partner.partner_type, partner.description, partner.website), 'partenaire partner sponsor'))
-    for step in GuideStep.objects.filter(is_active=True):
-        sections.append(Section(f'Newcomer guide: {step.title}', '/guide', _join(step.get_phase_display(), step.description), 'nouvel arrivant nouveau arrivée arriver newcomer guide étape démarche installation perdu seul commencer'))
     contacts = EmergencyContact.objects.filter(is_active=True)
     if contacts:
         sections.append(Section('Emergency numbers', '/urgences', '; '.join(_join(c.name, c.phone, c.note) for c in contacts), 'urgence emergency police ambulance pompiers hôpital numéro téléphone secours'))

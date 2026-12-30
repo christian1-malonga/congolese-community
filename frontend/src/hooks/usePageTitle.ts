@@ -23,7 +23,6 @@ const SECTION_TITLES: [RegExp, string][] = [
   [/^\/alumni/, 'Diplômés'],
   [/^\/partners/, 'Nos partenaires'],
   [/^\/census/, 'Recensement'],
-  [/^\/guide/, 'Guide du nouvel arrivant'],
   [/^\/urgences/, 'Numéros d’urgence'],
   [/^\/calendrier/, 'Calendrier universitaire'],
   [/^\/temoignages/, 'Témoignages'],

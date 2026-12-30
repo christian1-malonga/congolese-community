@@ -1,14 +1,13 @@
 from django.urls import path
 
 from .views import (
-    ClassifiedDetailView, ClassifiedReviewView, ClassifiedsView, EmergencyContactsView, GuideView,
+    ClassifiedDetailView, ClassifiedReviewView, ClassifiedsView, EmergencyContactsView,
     PollsView, PollVoteView, TestimonialsView,
     AcademicCalendarView, BirthdaysView, DailyTasksView, MessagesView, StudyResourceDetailView, StudyResourceFileView, StudyResourceReviewView,
     StudyResourcesView, SuggestionsView, TestimonialDetailView, TestimonialReviewView,
 )
 
 urlpatterns = [
-    path('guide/', GuideView.as_view(), name='community-guide'),
     path('emergency/', EmergencyContactsView.as_view(), name='community-emergency'),
     path('testimonials/', TestimonialsView.as_view(), name='community-testimonials'),
     path('testimonials/<int:pk>/', TestimonialDetailView.as_view(), name='community-testimonial'),
