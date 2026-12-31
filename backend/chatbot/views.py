@@ -50,7 +50,7 @@ BARE_URL = re.compile(r'(?<![(<\[\w])https?://[^\s<>()\[\]*]*[^\s<>()\[\]*.,;:!?
 UNIVERSITY = re.compile(r"(?:l[’'])?Université du Proche[-\s]Orient", re.IGNORECASE)
 BARE_PAGE = re.compile(
     r'(?<![\w/(\[<:.#-])/(?:census|login|portal|events|news|gallery|marketplace|documents|services|committee|faculties'
-    r'|rdc-timeline|alumni|partners|opportunities|faq|about|contact|urgences|calendrier|temoignages|soutenir)(?:/\d+(?:/departments)?)?(?:#[\w-]+)?(?![\w/\]-])'
+    r'|rdc-timeline|rdc|confidentialite|mot-de-passe-oublie|alumni|partners|opportunities|faq|about|contact|urgences|calendrier|temoignages|soutenir)(?:/\d+(?:/departments)?)?(?:#[\w-]+)?(?![\w/\]-])'
 )
 
 

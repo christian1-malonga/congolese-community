@@ -32,11 +32,11 @@ const FLORA: { key: string; photo?: PhotoKey }[] = [
   { key: 'kapok', photo: 'kapok' },
 ];
 
-const WILDLIFE: { key: string; photo: PhotoKey; onlyHere?: boolean }[] = [
-  { key: 'okapi', photo: 'okapi', onlyHere: true },
-  { key: 'bonobo', photo: 'bonobo', onlyHere: true },
-  { key: 'grauer', photo: 'grauer', onlyHere: true },
-  { key: 'peacock', photo: 'peacock', onlyHere: true },
+const WILDLIFE: { key: string; photo: PhotoKey }[] = [
+  { key: 'okapi', photo: 'okapi' },
+  { key: 'bonobo', photo: 'bonobo' },
+  { key: 'grauer', photo: 'grauer' },
+  { key: 'peacock', photo: 'peacock' },
   { key: 'gorilla', photo: 'gorilla' },
   { key: 'chimpanzee', photo: 'chimpanzee' },
   { key: 'elephant', photo: 'elephant' },
@@ -146,7 +146,7 @@ export const RdcPage = () => {
   const figures = list<Record<string, Figure>>('rdc_page.figures');
   const fish = list<Record<string, Item>>('rdc_page.fish.items');
   const flora = list<Record<string, Item>>('rdc_page.flora.items');
-  const wildlife = list<Record<string, Item & { credit?: string }>>('rdc_page.wildlife.items');
+  const wildlife = list<Record<string, Item & { credit?: string; badge?: string }>>('rdc_page.wildlife.items');
   const minerals = list<Item[]>('rdc_page.minerals.items');
   const kingdoms = list<Record<string, Item & { caption: string }>>('rdc_page.kingdoms.items');
   const masks = list<Record<string, Item>>('rdc_page.masks.items');
@@ -374,8 +374,8 @@ export const RdcPage = () => {
             <p className="text-lg leading-relaxed text-white/80">{t('rdc_page.wildlife.text')}</p>
           </motion.div>
           <MoreGrid light first={6} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WILDLIFE.map(({ key, photo, onlyHere }, index) => (
-              <Card key={key} light photo={photo} name={wildlife[key].name} text={wildlife[key].text} badge={onlyHere ? t('rdc_page.wildlife.only_here') : undefined} index={index} />
+            {WILDLIFE.map(({ key, photo }, index) => (
+              <Card key={key} light photo={photo} name={wildlife[key].name} text={wildlife[key].text} badge={wildlife[key].badge} index={index} />
             ))}
           </MoreGrid>
         </div>

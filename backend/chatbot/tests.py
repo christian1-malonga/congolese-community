@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import re
 import zipfile
 from io import BytesIO
 from tempfile import TemporaryDirectory
@@ -20,10 +21,14 @@ from census.models import CensusData
 from chatbot import knowledge
 from chatbot import llm
 from chatbot.documents import UnreadableDocument, read_document
+from chatbot.prompts import PERSONALITY
 from chatbot.views import _language, _slips_into_english
 from communications.models import Message
-from content.models import Document, Event, EventRegistration, Mandate, Member, NewsArticle, Opportunity
+from community.models import AcademicDate, EmergencyContact, Testimonial
+from content.models import FAQ, Alumni, Document, Event, EventRegistration, Mandate, Member, NewsArticle, Opportunity, Partner
 from core.models import UserProfile
+from gallery.models import GalleryHighlight
+from marketplace.models import Article, Brand
 
 
 class ChatOpeningTests(TestCase):
@@ -272,6 +277,55 @@ class ChatbotTests(TestCase):
         self.assertIn('Faculty of Agriculture', self._knowledge('Les facultés de NEU ?'))
         self.assertNotIn('John Doe', faculties)
         self.assertNotIn('e-nif', self._knowledge('Bonjour'))
+
+    def test_a_market_is_the_marketplace(self):
+        owner = {'owner_position': 'Vendeuse', 'whatsapp_number': '+905330000000', 'full_description': 'Sur commande.'}
+        for name, tagline in (('Chez Alice', 'Plats faits maison'), ('Wax Paul', 'Tenues en pagne')):
+            brand = Brand.objects.create(name=name, short_tagline=tagline, owner_name=name, **owner)
+            Article.objects.create(brand=brand, name='Article', price='250', currency='TRY')
+        for question in ('Quels sont les markets congolais ?', 'Il y a un marché congolais ici ?', 'where is the congolese market', 'Qui vend des trucs ?'):
+            text = self._knowledge(question)
+            self.assertIn('Chez Alice', text, question)
+            self.assertIn('Wax Paul', text, question)
+            self.assertIn('250 TL', text, question)  # Without its currency, a price became « 250 € ».
+        for question in ('Comment ça marche la carte Adakart ?', 'Je veux étudier le marketing'):
+            self.assertNotIn('Chez Alice', self._knowledge(question), question)
+
+    def test_reads_the_pages_about_the_country_and_about_privacy(self):
+        animals = self._knowledge('Quels animaux vivent seulement en RDC ?')
+        self.assertIn('L’okapi (Unique à la RDC)', animals)
+        self.assertIn('Le gorille de montagne:', animals)
+        self.assertIn('Kifwebe', self._knowledge('Parle-moi des masques du Congo'))
+        self.assertIn('Tshiluba', self._knowledge('Quelles langues parle-t-on en RDC ?'))
+        self.assertIn('vous seul et ces responsables', self._knowledge('Qui peut voir la copie de mon passeport ?'))
+
+    def test_reads_every_page_of_the_site(self):
+        """A page added to the site must be read by Nika, or be named here with the reason why it is not."""
+        told_every_time = {'census', 'login', 'mot-de-passe-oublie', 'portal'}  # In his instructions, whatever the question.
+        nothing_to_read = {'departments', 'reinitialiser-mot-de-passe', 'president', '*'}  # A redirection, a private link, the president's space.
+        routes = re.findall(r'<Route path="([^"/]+)', (knowledge.FRONTEND / 'App.tsx').read_text(encoding='utf-8'))
+        self.assertIn('rdc', routes)
+        for page in told_every_time:
+            self.assertIn(f'/{page}', PERSONALITY)
+
+        today = datetime.date.today()
+        Event.objects.create(title='Fête', description='d', date=today)
+        NewsArticle.objects.create(title='Nouvelle', content='c')
+        Alumni.objects.create(name='Alice', role='Ingénieure')
+        Partner.objects.create(name='Partenaire', partner_type='Université')
+        GalleryHighlight.objects.create(title='Album')
+        Testimonial.objects.create(name='Paul', quote='q', status='approved')
+        AcademicDate.objects.create(title='Examens', start_date=today)
+        EmergencyContact.objects.create(name='Police', phone='155')
+        FAQ.objects.create(question='q ?', answer='a')
+        Brand.objects.create(name='Boutique', short_tagline='t', owner_name='o', owner_position='p', whatsapp_number='+905330000000', full_description='d')
+        contact, pages = knowledge._pages()
+        with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):
+            Document.objects.create(title='Statuts', file=SimpleUploadedFile('statuts.txt', b'texte'))
+            sections = [*knowledge._published_sections(today, False), *pages]
+        summary = knowledge._summary(today, contact, knowledge._committees(today)[0])
+        read = {section.path.split('#')[0].split('/')[1] for section in sections} | set(re.findall(r'\(page /([\w-]+)\)', summary))
+        self.assertEqual(set(routes) - read - told_every_time - nothing_to_read, set())
 
     def test_the_site_can_answer_without_its_files(self):
         with patch.object(knowledge, 'FRONTEND', knowledge.FRONTEND / 'missing'), self.assertLogs('chatbot.knowledge', 'ERROR'):

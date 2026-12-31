@@ -1139,7 +1139,6 @@
     "wildlife": {
       "title": "Une faune d’une densité rare",
       "text": "Des grands singes aux oiseaux les plus rares, la RDC abrite des animaux qu’on ne voit nulle part ailleurs : l’okapi, le bonobo, le paon du Congo et le gorille de Grauer ne vivent à l’état sauvage qu’ici.",
-      "only_here": "Unique à la RDC",
       "items": {
         "gorilla": {
           "name": "Le gorille de montagne",
@@ -1148,18 +1147,22 @@
         },
         "grauer": {
           "name": "Le gorille de Grauer",
+          "badge": "Unique à la RDC",
           "text": "Le plus grand des gorilles. Il ne vit qu’en RDC, notamment dans le parc de Kahuzi-Biega."
         },
         "okapi": {
           "name": "L’okapi",
+          "badge": "Unique à la RDC",
           "text": "Cousin de la girafe, avec des rayures de zèbre sur les pattes. C’est un emblème national."
         },
         "bonobo": {
           "name": "Le bonobo",
+          "badge": "Unique à la RDC",
           "text": "Avec le chimpanzé, le plus proche parent de l’être humain. Il ne vit qu’au sud du fleuve Congo."
         },
         "peacock": {
           "name": "Le paon du Congo",
+          "badge": "Unique à la RDC",
           "text": "Un oiseau rare des forêts du centre et de l’est, découvert seulement au XXe siècle."
         },
         "chimpanzee": {

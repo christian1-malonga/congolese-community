@@ -38,7 +38,7 @@ MAX_PASSAGES = 7
 STOP_WORDS = set(
     'les des une que qui quoi est sont dans pour par sur avec aux ces cette mon mes ton tes son ses nos vos votre notre '
     'neu near east comment quel quelle quels quelles puis peux peut faire fait être avoir avez elle ils elles nous vous pas plus tout '
-    'tous toute toutes moi toi suis ont était mais donc aussi bien merci bonjour bonsoir salut nika veux savoir dire parle '
+    'tous toute toutes moi toi suis ont était mais donc aussi bien merci bonjour bonsoir salut nika veux savoir dire parle site page '
     'the and are was were what which who how when where does did can you your our his her its this that these those with '
     'from for about have has had there their them they all any not please tell want know give show hello thanks will would'.split()
 )
@@ -50,18 +50,24 @@ def _plain(value):
 
 
 _STOP = {_plain(word) for word in STOP_WORDS}
+# « Un marché congolais » is the marketplace; without its accent, « comment ça marche ? » is another word.
+MARKET = re.compile(r'\bmarchés?\b', re.IGNORECASE)
+WHOLE_WORDS = {'marketing'}  # Cut short, it would be the word « market ».
 
 
 def _words(text):
     """The useful words of a text, cut short so that plurals and feminines match."""
-    text = _plain(text)
+    text = _plain(MARKET.sub('market', unicodedata.normalize('NFC', str(text))))
     articles = {f'article{number}' for number in re.findall(r'\barticles?\s+(\d+)', text)}  # « article 45 » is one word.
-    return articles | {word[:6] for word in re.findall(r'\w+', text) if len(word) > 2 and word not in _STOP}
+    return articles | {word if word in WHOLE_WORDS else word[:6] for word in re.findall(r'\w+', text) if len(word) > 2 and word not in _STOP}
 
 
 # What people say, and the words of the statutes for the same thing.
 UNPAID = re.compile(r"pa(?:ie|ye|yer|yes|yé|yée|yons) (?:pas|plus)|pas pay|non pay|impay|conséquence|expuls|exclu|renvoy|puni|unpaid|not pay|n.t pay|expel|consequence", re.IGNORECASE)
 UNPAID_WORDS = {'sanctions devoirs': 2.5, 'fautes disciplinaires cotisation': 1}
+TRADE = re.compile(r"(?<!bon )(?<!de )\bmarchés?\b|\bmarket(?:s|place)?\b|\bboutiques?\b|\bvendeu(?:r|se)s?\b|\bqui vend", re.IGNORECASE)  # Not « bon marché » nor « étude de marché ».
+TRADE_WORDS = {'business': 2.5, 'marketplace vendeur': 1}
+RELATED_WORDS = ((UNPAID, UNPAID_WORDS), (TRADE, TRADE_WORDS))
 
 
 def _clean(text):
@@ -134,7 +140,7 @@ def _event_line(event, today):
 def _lists():
     """What exists of each kind, for questions such as « which businesses are there? »."""
     kinds = (
-        ('All the businesses of the community', '/marketplace', [brand.name for brand in Brand.objects.order_by('name')[:40]], BUSINESS_KEYWORDS),
+        ('All the businesses of the community', '/marketplace', [f'{brand.name} ({brand.get_category_display()}: {_clean(brand.short_tagline)})' for brand in Brand.objects.order_by('name')[:40]], BUSINESS_KEYWORDS),
         ('All the photo albums', '/gallery', [album.title for album in GalleryHighlight.objects.filter(is_active=True)[:40]], 'galerie gallery album photo image vidéo souvenir'),
         ('All the documents', '/documents', [document.title for document in Document.objects.all()[:40]], 'document fichier file télécharger download officiel'),
         ('All the partners', '/partners', [partner.name for partner in Partner.objects.filter(is_active=True)[:40]], 'partenaire partner sponsor'),
@@ -145,10 +151,10 @@ def _lists():
     return [Section(title, path, '; '.join(names), keywords, complete=True) for title, path, names, keywords in kinds if names]
 
 
-BUSINESS_KEYWORDS = (
-    'business commerce commerçant vendeur entreprise marque boutique magasin marketplace produit acheter vendre prix shop buy price product '
-    'coiffure beauté cuisine repas nourriture vêtement pagne photographe service'
-)
+CURRENCIES = {'TRY': 'TL', 'USD': '$', 'EUR': '€', 'GBP': '£'}
+# For the list and for each business: people say « le market », « un marché », « une boutique », « qui vend… ? ».
+TRADE_KEYWORDS = 'business marketplace commerce commerçant vendeur vend vendre achat acheter entreprise marque boutique magasin prix shop store seller sell buy price'
+BUSINESS_KEYWORDS = f'{TRADE_KEYWORDS} produit product coiffure beauté cuisine repas nourriture vêtement habit pagne photographe service'
 
 
 def _published_sections(today, member):
@@ -174,11 +180,11 @@ def _published_sections(today, member):
     for question in FAQ.objects.filter(is_active=True):
         sections.append(Section(f'FAQ: {question.question}', '/faq', _clean(question.answer), 'faq question', weight=1.3))
     for brand in Brand.objects.prefetch_related('articles'):
-        products = '; '.join(_join(item.name, item.price, item.short_description) for item in brand.articles.all())
+        products = '; '.join(_join(item.name, item.price and f'{item.price} {CURRENCIES[item.currency]}', item.short_description) for item in brand.articles.all())
         sections.append(Section(
             f'Business: {brand.name}', f'/marketplace/{brand.pk}',
-            _join(brand.short_tagline, f'Owner: {brand.owner_name} ({brand.owner_position})', f'WhatsApp: {brand.whatsapp_number}', f'Products: {products}', brand.full_description),
-            'business commerce entreprise marque boutique acheter vendre prix shop buy',
+            _join(brand.get_category_display(), brand.short_tagline, f'Owner: {brand.owner_name} ({brand.owner_position})', f'WhatsApp: {brand.whatsapp_number}', f'Products: {products}', brand.full_description),
+            f'{TRADE_KEYWORDS} {brand.get_category_display()}',
         ))
     for album in GalleryHighlight.objects.filter(is_active=True).prefetch_related('images'):
         sections.append(Section(f'Photo album: {album.title}', f'/gallery/{album.pk}', _join(album.event_date, f'{album.images.count()} photos and videos', album.description), 'galerie gallery album photo image'))
@@ -303,8 +309,74 @@ def _shuttle_text(line):
     return f"Stops: {', '.join(line.stop_list)}\n{weekdays}\nSaturday: {times(line.saturday)}\nSunday: {times(line.sunday)}"
 
 
-def _page_sections(texts):
+# The chapters of the page about the DR Congo are all read, a new one too: this only adds the words people use for them.
+RDC_KEYWORDS = {
+    'giant': 'rdc drc congo pays country superficie taille area capitale capital voisin frontière border devise motto population habitants provinces géographie',
+    'modern': 'ville city cities Kinshasa Lubumbashi Goma Kolwezi moderne',
+    'river': 'fleuve river rivière',
+    'lakes': 'lac lake chute waterfall cascade',
+    'forest': 'forêt forest parc park nature',
+    'wildlife': 'animal animaux animals faune wildlife espèce endémique unique singe oiseau okapi bonobo gorille',
+    'fish': 'poisson fish pêche',
+    'flora': 'plante plant arbre tree fleur flore bois',
+    'biodiversity': 'espèce species biodiversité nature',
+    'volcanoes': 'volcan volcano montagne mountain Nyiragongo Ruwenzori',
+    'energy': 'énergie energy électricité barrage dam Inga',
+    'minerals': 'minerai minéraux mineral mine richesse ressource cobalt cuivre coltan diamant or gold lithium uranium',
+    'land': 'agriculture terre culture café cacao manioc ferme',
+    'wonders': 'merveille tourisme touristique visiter voyage tourism visit beautiful',
+    'kingdoms': 'royaume kingdom empire roi king kongo luba lunda kuba',
+    'masks': 'masque mask art sculpture statue tradition',
+    'people': 'peuple people ethnie tribu langue language lingala swahili kikongo tshiluba culture musique rumba',
+    'stories': 'anecdote saviez curiosité fact Ishango Ali Foreman Léopards',
+}
+NOT_CHAPTERS = {'nav', 'figures', 'timeline', 'credits'}
+
+
+def _facts(value):
+    """The facts of a chapter, one a line: « Cobalt: … », « débit moyen: … ». The captions of the photos say nothing more."""
+    if isinstance(value, list):
+        return ['; '.join(map(_clean, value))] if all(isinstance(item, str) for item in value) else [line for item in value for line in _facts(item)]
+    if not isinstance(value, dict):
+        return [_clean(value)] if value else []
+    if 'name' in value or 'value' in value:
+        badge = f" ({_clean(value['badge'])})" if value.get('badge') else ''
+        return [f"{_clean(value.get('name') or value['label'])}{badge}: {_clean(value.get('text') or value['value'])}"]
+    lines = []
+    for key, item in value.items():
+        if 'caption' in key or key.endswith('title') or key in ('credit', 'photo'):
+            continue  # A title left alone would seem to announce all that follows.
+        facts, label = _facts(item), value.get(f"{key.removesuffix('_text')}_title")
+        lines += [f'{_clean(label)}: {facts[0]}', *facts[1:]] if label and facts else facts
+    return lines
+
+
+def _rdc_sections(page):
+    """The page « La RDC » (nature, cities, peoples, kingdoms, masks…), chapter by chapter, cut between two facts."""
     sections = []
+    for name, chapter in page.items():
+        if name in NOT_CHAPTERS or not isinstance(chapter, dict):
+            continue
+        lines = [*_facts([page['lead'], page['figures']]), *_facts(chapter)] if name == 'giant' else _facts(chapter)
+        parts = ['']
+        for line in lines:
+            if parts[-1] and len(parts[-1]) + len(line) > CHUNK_LENGTH:
+                parts.append('')
+            parts[-1] += f'{line}\n'
+        sections += [Section(f"DR Congo: {chapter['title']}", '/rdc', part, RDC_KEYWORDS.get(name, '')) for part in parts]
+    return sections
+
+
+def _privacy_sections(page):
+    keywords = 'confidentialité confidentiel privacy private données data personnelles'
+    return [
+        Section(f"Privacy: {page['title']}", '/confidentialite', ' '.join(_facts(page['summary'])), keywords),
+        *(Section(f"Privacy: {part['title']}", '/confidentialite', '\n'.join(_facts(part)), keywords) for part in page['sections']),
+    ]
+
+
+def _page_sections(texts):
+    sections = [*_rdc_sections(texts['rdc_page']), *_privacy_sections(texts['privacy_page'])]
 
     people = texts['rdc_timeline']['people'].values()
     keywords = 'rdc drc congo histoire history chronologie timeline figure pays country'
@@ -425,8 +497,8 @@ def _best_passages(sections, words, limit):
     ordered = [item for section in chosen for item in (lists.get(page_of[id(section)]), section) if item]
     passages, length = [], 0
     for section in dict.fromkeys(ordered):
-        if length >= limit:
-            break
+        if limit - length < 200:
+            break  # A few words cut from a passage say nothing.
         passage = str(section)[:min(MAX_PASSAGE, limit - length)]
         passages.append(passage)
         length += len(passage)
@@ -446,8 +518,9 @@ def site_knowledge(question, previous='', search=None, member=False, limit=4500)
     words = dict.fromkeys(_words(previous), 0.4) if search is None else {}
     words.update(dict.fromkeys(_words(question), 1 if search is None else 0.5))
     words.update(dict.fromkeys(_words(search or ''), 1))
-    if UNPAID.search(f'{question} {search or ""}'):
-        for related, weight in UNPAID_WORDS.items():
-            words.update(dict.fromkeys(_words(related), weight))
+    for pattern, related in RELATED_WORDS:
+        if pattern.search(f'{question} {search or ""}'):
+            for text, weight in related.items():
+                words.update(dict.fromkeys(_words(text), weight))
     passages = [] if search == '' else _best_passages([*former, *_published_sections(today, member), *pages], words, limit)
     return '\n\n'.join([_summary(today, contact, committee), *passages])
