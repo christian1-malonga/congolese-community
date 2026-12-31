@@ -19,8 +19,8 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        heading: ['"Optimistic Display"', '"Optimistic Text"', 'sans-serif'],
-        body: ['"Optimistic Text"', '"Optimistic Display"', 'sans-serif'],
+        heading: ['Figtree', 'system-ui', 'sans-serif'],
+        body: ['Figtree', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         // The page counts in 15 px on a phone: the smallest texts stay at 12 px.
