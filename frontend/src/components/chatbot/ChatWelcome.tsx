@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { Stars } from './ChatMarks';
+import { NikaSign } from './ChatMarks';
 import { dayNumber, useRotation } from './useRotation';
 
 /** A few ideas picked at random, so that the first screen is not the same at each visit. */
@@ -30,7 +30,7 @@ export const ChatWelcome = ({ firstName, onAsk }: { firstName: string; onAsk: (q
     <div className="mx-auto flex min-h-full max-w-xl flex-col justify-center py-4">
       {/* The height is kept, so that the shortcuts do not move when the sentence changes. */}
       <div className="flex min-h-[6.5rem] items-center [@media(max-height:560px)]:min-h-0 justify-center gap-3.5">
-        <motion.span layout="position" transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="shrink-0"><Stars className="nika-arrive h-9 w-9 sm:h-10 sm:w-10" /></motion.span>
+        <motion.span layout="position" transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="shrink-0"><NikaSign className="nika-arrive h-20 w-20 sm:h-24 sm:w-24" /></motion.span>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={title}

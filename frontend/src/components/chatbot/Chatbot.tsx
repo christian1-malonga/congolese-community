@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { askChatbot, fetchCurrentUser, prepareChatbot, readChatDocument, type ChatDocument } from '@/api/api';
 import { cn } from '@/lib/utils';
 import { ChatComposer } from './ChatComposer';
-import { Quill, Stars, ThinkingLine } from './ChatMarks';
+import { NikaSign, Quill, ThinkingLine } from './ChatMarks';
 import { ChatWelcome } from './ChatWelcome';
 import { linkify } from './linkify';
 import { shrinkPhoto } from './shrinkPhoto';
@@ -255,7 +255,7 @@ export function Chatbot() {
             {!wide && !cramped && <span className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-[var(--n-line)] sm:hidden [@media(max-height:560px)]:hidden" aria-hidden="true" />}
             <header className={cn('flex h-16 shrink-0 [@media(max-height:560px)]:h-12 items-center justify-between gap-2 pl-4 pr-2 sm:pl-5', cramped && 'hidden')}>
               <div className="flex min-w-0 items-center gap-2.5">
-                <Stars className="h-6 w-6" />
+                <NikaSign className="h-12 w-12" />
                 <span className="truncate font-heading text-xl">{t('chatbot.name')}</span>
               </div>
               <div className="flex shrink-0 items-center">
@@ -302,7 +302,7 @@ export function Chatbot() {
                     );
                   })}
                   {phase === 'thinking' && <li><ThinkingLine reading={Boolean(last?.document)} /></li>}
-                  {phase === 'idle' && last?.role === 'assistant' && <li><Stars className="h-6 w-6" /></li>}
+                  {phase === 'idle' && last?.role === 'assistant' && <li><NikaSign className="h-12 w-12" /></li>}
                 </ol>
               )}
             </div>
