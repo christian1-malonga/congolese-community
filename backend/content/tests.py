@@ -243,7 +243,7 @@ class AboutPageTests(TestCase):
     def test_everyone_reads_the_page_with_its_advisor(self):
         data = self.client.get('/api/about/').json()
         self.assertEqual(data['title'], 'Une famille congolaise au cœur de NEU')
-        self.assertEqual(data['advisor_name'], 'Nick Kabongo')
+        self.assertEqual(data['advisor_name'], 'Nick Nsenga')
         self.assertEqual(len(data['history']), 4)
 
     def test_visitors_and_members_cannot_edit(self):

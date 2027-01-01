@@ -401,7 +401,7 @@ def _about_sections():
         sections.append(Section('A word from the president', '/about', about.president_quote, 'mot message président president word vision'))
     if about.advisor_name:
         sections.append(Section(f'Community advisor: {about.advisor_name}', '/about', _join(about.advisor_role, about.advisor_text),
-                                'conseiller advisor adviser parrain mentor kabongo'))
+                                'conseiller advisor adviser parrain mentor nsenga'))
     return sections
 
 

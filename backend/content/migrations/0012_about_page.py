@@ -40,9 +40,9 @@ DEFAULT_ABOUT = {'title': 'Une famille congolaise au cœur de NEU',
             {'title': 'Ouverture', 'text': 'Nous partageons notre culture et accueillons celle des autres.'}],
  'president_quote': 'Notre force, c’est d’être ensemble. Chaque membre compte, et chaque nouveau doit se '
                     'sentir chez lui dès le premier jour.',
- 'advisor_name': 'Nick Kabongo',
+ 'advisor_name': 'Nick Nsenga',
  'advisor_role': 'Conseiller de la communauté',
- 'advisor_text': 'M. Nick Kabongo accompagne le comité de son expérience et de ses conseils, pour que la '
+ 'advisor_text': 'M. Nick Nsenga accompagne le comité de son expérience et de ses conseils, pour que la '
                  'communauté avance avec sagesse.',
  'history': [{'year': '2019',
               'title': 'La naissance',

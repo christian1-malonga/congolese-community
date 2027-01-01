@@ -543,9 +543,9 @@ DEFAULT_ABOUT = {
         {'title': 'Ouverture', 'text': 'Nous partageons notre culture et accueillons celle des autres.'},
     ],
     'president_quote': 'Notre force, c’est d’être ensemble. Chaque membre compte, et chaque nouveau doit se sentir chez lui dès le premier jour.',
-    'advisor_name': 'Nick Kabongo',
+    'advisor_name': 'Nick Nsenga',
     'advisor_role': 'Conseiller de la communauté',
-    'advisor_text': 'M. Nick Kabongo accompagne le comité de son expérience et de ses conseils, pour que la communauté avance avec sagesse.',
+    'advisor_text': 'M. Nick Nsenga accompagne le comité de son expérience et de ses conseils, pour que la communauté avance avec sagesse.',
     'history': [
         {'year': '2019', 'title': 'La naissance', 'text': 'La communauté congolaise de Near East University est créée pour représenter et rassembler les Congolais du campus.'},
         {'year': '2019 – 2022', 'title': 'Des années difficiles', 'text': 'Des défis d’organisation ralentissent les activités, mais le lien entre les membres demeure.'},
