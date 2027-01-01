@@ -47,7 +47,7 @@ class CommunityCase(TestCase):
         if census:
             record = CensusData.objects.create(
                 user=user, first_name=name.title(), last_name='Kabila', gender='Male', place_of_birth='Lubumbashi',
-                date_of_birth=datetime.date(2000, 1, 1), status='student', home_country_residence='Lubumbashi',
+                date_of_birth=(timezone.localdate() + datetime.timedelta(days=180)).replace(year=2000), status='student', home_country_residence='Lubumbashi',
                 city_of_residence='Nicosie', email=f'{name}@example.com', phone_number='+90 555 000 0000',
                 faculty='Ingénierie',
             )
@@ -472,6 +472,11 @@ class DailyJobTests(CommunityCase):
         self.assertEqual(self.client_for(self.member).post('/api/community/daily/').status_code, 403)
 
 
+def held(totals):
+    """[{'currency': 'USD', 'amount': 20…}] → {'USD': 20}"""
+    return {item['currency']: item['amount'] for item in totals}
+
+
 class CashTests(CommunityCase):
     def test_bureau_records_an_expense_and_members_see_the_report(self):
         manager = self.client_for(self.president)
@@ -481,8 +486,8 @@ class CashTests(CommunityCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertTrue(response.data['has_receipt'])
         report = self.client_for(self.member).get('/api/membership/report/').data
-        self.assertEqual(report['balance'], Decimal('50'))
-        self.assertEqual(report['expenses'], Decimal('150'))
+        self.assertEqual(held(report['balance']), {'TRY': 50})
+        self.assertEqual(held(report['expenses']), {'TRY': 150})
         self.assertNotIn('receipt_url', report['entries'][0])
         receipt = self.client_for(self.member).get(f'/api/membership/cash/{response.data["id"]}/receipt/')
         self.assertEqual(receipt.status_code, 404)
@@ -578,42 +583,48 @@ class RespectTests(CommunityCase):
 
 
 class CurrencyTests(CommunityCase):
-    def setUp(self):
-        super().setUp()
-        from core.models import ExchangeRate
-        for code, value in (('USD', '50'), ('EUR', '55'), ('GBP', '65')):
-            ExchangeRate.objects.create(currency=code, rate=Decimal(value), rate_date=timezone.localdate())
-
-    def test_cash_entry_in_dollars_counts_in_tl_and_in_its_own_currency(self):
+    def test_each_movement_stays_in_its_own_currency(self):
         manager = self.client_for(self.president)
         today = timezone.localdate().isoformat()
         response = manager.post('/api/membership/cash/', {'direction': 'in', 'category': 'donation', 'label': 'Don d’un ancien', 'amount': '20', 'currency': 'USD', 'date': today})
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data['symbol'], '$')
-        self.assertEqual(response.data['amount_try'], Decimal('1000.00'))
         manager.post('/api/membership/cash/', {'direction': 'out', 'category': 'event', 'label': 'Salle', 'amount': '300', 'currency': 'TRY', 'date': today})
+        manager.post('/api/membership/cash/', {'direction': 'out', 'category': 'event', 'label': 'Sono', 'amount': '5', 'currency': 'USD', 'date': today})
         report = self.client_for(self.member).get('/api/membership/report/').data
-        self.assertEqual(report['balance'], Decimal('700.00'))
-        held = {item['currency']: item['amount'] for item in report['balances']}
-        self.assertEqual(held['USD'], Decimal('20'))
-        self.assertEqual(held['TRY'], Decimal('-300'))
+        self.assertEqual(held(report['balance']), {'TRY': -300, 'USD': 15})
+        self.assertEqual(held(report['income']), {'USD': 20})
+        self.assertEqual(held(report['expenses']), {'TRY': 300, 'USD': 5})
+        month = report['months'][timezone.localdate().month - 1]
+        self.assertEqual((held(month['income']), held(month['expenses'])), ({'USD': 20}, {'TRY': 300, 'USD': 5}))
+        self.assertEqual([(row['category'], row['currency'], row['amount']) for row in report['expenses_by_category']], [('Événement', 'TRY', 300), ('Événement', 'USD', 5)])
 
-    def test_dues_paid_in_euros_are_turned_into_tl(self):
+    def test_dues_paid_in_euros_stay_in_euros_and_the_month_is_paid(self):
         month = timezone.localdate().replace(day=1).isoformat()
         response = self.client_for(self.president).post('/api/membership/payments/', {'user_id': self.member.id, 'payment_month': month, 'amount': '4', 'currency': 'EUR'}, format='json')
         self.assertEqual(response.status_code, 201)
         payment = MembershipPayment.objects.get(user=self.member)
-        self.assertEqual((payment.amount, payment.currency, payment.paid_amount), (Decimal('220.00'), 'EUR', Decimal('4.00')))
-        self.assertIn('4.00 € (soit 220 TL)', Notification.objects.filter(user=self.member, title='Cotisation enregistrée').get().body)
+        self.assertEqual((payment.amount, payment.currency), (Decimal('4.00'), 'EUR'))
+        body = Notification.objects.filter(user=self.member, title='Cotisation enregistrée').get().body
+        self.assertIn('Votre cotisation de 4 € pour', body)
+        self.assertNotIn('TL', body)
+        self.assertEqual(response.data['months'][-1]['status'], 'paid')
+        self.assertEqual(held(response.data['paid_totals']), {'EUR': 4})
+        treasury = self.client_for(self.president).get('/api/membership/treasury/').data
+        for key in ('balance', 'total_collected', 'collected_this_month', 'collected_this_year'):
+            self.assertEqual(held(treasury[key]), {'EUR': 4}, key)
+        self.assertEqual((treasury['latest'][0]['amount'], treasury['latest'][0]['currency']), (4, 'EUR'))
 
-    def test_classified_price_and_rates(self):
+    def test_half_a_month_in_tl_is_still_incomplete(self):
+        month = timezone.localdate().replace(day=1).isoformat()
+        response = self.client_for(self.president).post('/api/membership/payments/', {'user_id': self.member.id, 'payment_month': month, 'amount': '120,50'}, format='json')
+        self.assertEqual((response.data['months'][-1]['status'], response.data['months'][-1]['missing']), ('current', Decimal('79.50')))
+        self.assertIn('Votre cotisation de 120,50 TL pour', Notification.objects.filter(user=self.member, title='Cotisation enregistrée').get().body)
+
+    def test_classified_price_keeps_its_currency(self):
         response = self.client_for(self.member).post('/api/community/classifieds/', {'title': 'Vélo', 'description': 'Vélo en bon état, peu servi.', 'contact': '0533', 'category': 'sale', 'price': '40', 'currency': 'USD'})
         self.assertEqual(response.status_code, 201)
         self.assertEqual((response.data['currency'], response.data['symbol']), ('USD', '$'))
-        manager = self.client_for(self.president)
-        self.assertEqual(manager.put('/api/exchange-rates/', {'currency': 'USD', 'rate': '52,5'}, format='json').data['USD']['rate'], Decimal('52.50'))
-        self.assertTrue(manager.get('/api/exchange-rates/').data['USD']['is_manual'])
-        self.assertEqual(self.client_for(self.member).put('/api/exchange-rates/', {'currency': 'USD', 'rate': '1'}, format='json').status_code, 403)
 
     def test_article_price_keeps_the_number_only(self):
         from marketplace.serializers import ArticleSerializer

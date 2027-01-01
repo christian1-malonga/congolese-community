@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { Totals } from '@/lib/currency';
 import { Article, GalleryHighlight, Brand, PaginatedResponse, User, CensusData, Mandate, PassportAlert } from '@/types';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
@@ -99,7 +100,6 @@ export interface MembershipPayment {
   id: number;
   amount: string;
   currency: string;
-  paid_amount: string | null;
   payment_month: string;
   payment_date: string;
   note: string;
@@ -120,7 +120,7 @@ export interface MembershipSummary {
   months: DuesMonth[];
   paid_months: number;
   due_months: number;
-  paid_amount: number | string;
+  paid_totals: Totals;
   debt_amount: number | string;
   up_to_date: boolean;
   consecutive_unpaid_months: number;
@@ -397,18 +397,19 @@ export const deleteMembershipPayment = async (userId: number, month: string): Pr
   return response.data;
 };
 
+/** The dues still owed are in TL, like the monthly fee; every other total keeps each currency apart. */
 export interface Treasury {
   currency: string;
-  balance: number | string;
-  opening: number | string;
-  total_collected: number | string;
-  collected_this_month: number | string;
-  collected_this_year: number | string;
+  balance: Totals;
+  opening: Totals;
+  total_collected: Totals;
+  collected_this_month: Totals;
+  collected_this_year: Totals;
   outstanding: number | string;
   members: number;
   members_up_to_date: number;
-  months: { month: string; amount: number | string }[];
-  latest: { id: number; member: string; amount: number | string; payment_month: string; payment_date: string; recorded_by: string }[];
+  months: { month: string; amounts: Totals }[];
+  latest: { id: number; member: string; amount: number | string; currency: string; payment_month: string; payment_date: string; recorded_by: string }[];
 }
 
 export const fetchTreasury = async (): Promise<Treasury> => (await api.get<Treasury>('/api/membership/treasury/')).data;

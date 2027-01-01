@@ -4,6 +4,7 @@ import { ArrowRight, Check, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DuesMonth, DuesStatus } from '@/api/api';
+import { formatMoney, type Totals } from '@/lib/currency';
 import { formatAmount, formatMonth } from './labels';
 import neuCaLogo from '@/assets/logo-NEUCA.jpeg';
 import flagImage from '@/assets/congo_logo.jpg';
@@ -47,6 +48,11 @@ export const StatCard = ({ label, value, icon, tone, onClick }: { label: string;
       <span className="block text-sm text-muted-foreground">{label}</span>
     </span>
   </button>
+);
+
+/** A total, one line for each currency: 13 000 TL and 300 $ are never added together. */
+export const TotalLines = ({ totals }: { totals: Totals }) => (
+  <>{totals.length === 0 ? formatMoney(0) : totals.map((item) => <span key={item.currency} className="block whitespace-nowrap tabular-nums">{formatMoney(item.amount, item.currency)}</span>)}</>
 );
 
 /** Same card as the home page's "Accès rapide" section. */

@@ -4,12 +4,10 @@ and two presidency tools (test e-mail, event reminders)."""
 import datetime
 import mimetypes
 import uuid
-from decimal import Decimal
 
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
-from django.db.models import Sum
 from django.http import FileResponse
 from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
@@ -20,8 +18,8 @@ from rest_framework.views import APIView
 
 from content.views import ApprovedMemberPermission
 
-from .currency import CURRENCIES, FOREIGN, clean_currency, parse_amount, rate, rates_data, symbol, update_rates
-from .models import CashEntry, ExchangeRate, MembershipPayment
+from .currency import CURRENCIES, clean_currency, paid_in, parse_amount, symbol, totals
+from .models import CashEntry, MembershipPayment
 from .views import is_community_manager
 
 MONTH_NAMES = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
@@ -64,7 +62,7 @@ def _entry_data(entry):
         'id': entry.id, 'direction': entry.direction, 'direction_label': entry.get_direction_display(),
         'category': entry.category, 'category_label': entry.get_category_display(), 'label': entry.label,
         'amount': entry.amount, 'currency': entry.currency, 'symbol': symbol(entry.currency),
-        'amount_try': (entry.amount * entry.exchange_rate).quantize(Decimal('0.01')), 'date': entry.date, 'note': entry.note, 'has_receipt': bool(entry.receipt),
+        'date': entry.date, 'note': entry.note, 'has_receipt': bool(entry.receipt),
         'receipt_url': f'/api/membership/cash/{entry.id}/receipt/' if entry.receipt else None,
         'recorded_by': entry.recorded_by_name,
     }
@@ -102,9 +100,6 @@ class CashEntriesView(APIView):
         if amount is None:
             return Response({'error': 'Le montant doit être un nombre positif.'}, status=status.HTTP_400_BAD_REQUEST)
         currency = clean_currency(data.get('currency'))
-        day_rate = rate(currency)
-        if day_rate is None:
-            return Response({'error': 'Le taux de change n’est pas encore connu. Réessayez dans un instant.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             date = datetime.date.fromisoformat(str(data.get('date') or ''))
         except ValueError:
@@ -118,7 +113,7 @@ class CashEntriesView(APIView):
                 return Response({'error': problem}, status=status.HTTP_400_BAD_REQUEST)
             receipt.name = f'{uuid.uuid4().hex}{extension}'
         entry = CashEntry.objects.create(
-            direction=direction, category=category, label=label, amount=amount, currency=currency, exchange_rate=day_rate, date=date, note=note,
+            direction=direction, category=category, label=label, amount=amount, currency=currency, date=date, note=note,
             receipt=receipt or '', recorded_by=request.user,
         )
         return Response(_entry_data(entry), status=status.HTTP_201_CREATED)
@@ -158,18 +153,16 @@ class CashReceiptView(APIView):
         return response
 
 
-def _try(entry):
-    return entry.amount * entry.exchange_rate
+def _moved(entries):
+    """The (currency, amount) pairs of some movements, negative for the money spent."""
+    return [(entry.currency, entry.amount if entry.direction == 'in' else -entry.amount) for entry in entries]
 
 
 def cash_totals():
-    """What the cash box really holds, in TL, and the part that was there before the site."""
-    zero = Decimal('0')
-    entries = list(CashEntry.objects.only('direction', 'category', 'amount', 'exchange_rate'))
-    dues = MembershipPayment.objects.aggregate(total=Sum('amount'))['total'] or zero
-    moved = sum((_try(entry) if entry.direction == 'in' else -_try(entry) for entry in entries), zero)
-    opening = sum((_try(entry) for entry in entries if entry.category == OPENING), zero)
-    return {'balance': (dues + moved).quantize(Decimal('0.01')), 'opening': opening.quantize(Decimal('0.01'))}
+    """What the cash box really holds, and the part that was there before the site: one amount for each currency."""
+    entries = list(CashEntry.objects.only('direction', 'category', 'amount', 'currency'))
+    dues = MembershipPayment.objects.only('amount', 'currency')
+    return {'balance': totals(paid_in(dues) + _moved(entries)), 'opening': totals(_moved(entry for entry in entries if entry.category == OPENING))}
 
 
 class OpeningFundView(APIView):
@@ -181,7 +174,7 @@ class OpeningFundView(APIView):
         first = next(iter(rows.values()), None)
         return {
             'amounts': [
-                {'currency': code, 'symbol': symbol(code), 'amount': rows[code].amount, 'amount_try': _try(rows[code]).quantize(Decimal('0.01'))}
+                {'currency': code, 'symbol': symbol(code), 'amount': rows[code].amount}
                 for code in CURRENCIES if code in rows
             ],
             'date': first.date if first else None,
@@ -205,7 +198,7 @@ class OpeningFundView(APIView):
         if date > timezone.localdate():
             return Response({'error': 'La date ne peut pas être dans le futur.'}, status=status.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
-            before = {row.currency: row for row in CashEntry.objects.select_for_update().filter(category=OPENING)}
+            list(CashEntry.objects.select_for_update().filter(category=OPENING))  # Two people saving at once: the second one waits.
             rows = []
             for code in CURRENCIES:
                 value = str(raw.get(code) or '').strip()
@@ -214,13 +207,8 @@ class OpeningFundView(APIView):
                 amount = parse_amount(value)
                 if amount is None:
                     return Response({'error': f'Le montant en {symbol(code)} doit être un nombre positif.'}, status=status.HTTP_400_BAD_REQUEST)
-                # An amount left as it was keeps the rate of the day it was counted.
-                same = code in before and before[code].amount == amount
-                day_rate = before[code].exchange_rate if same else rate(code)
-                if day_rate is None:
-                    return Response({'error': 'Le taux de change n’est pas encore connu. Réessayez dans un instant.'}, status=status.HTTP_400_BAD_REQUEST)
                 rows.append(CashEntry(
-                    direction='in', category=OPENING, label='Cotisations reçues avant le site', amount=amount, currency=code, exchange_rate=day_rate,
+                    direction='in', category=OPENING, label='Cotisations reçues avant le site', amount=amount, currency=code,
                     date=date, note=str(request.data.get('note') or '').strip()[:255], recorded_by=request.user,
                 ))
             CashEntry.objects.filter(category=OPENING).delete()
@@ -229,91 +217,44 @@ class OpeningFundView(APIView):
         return Response(self._data())
 
 
-def balances_by_currency():
-    """The money really held in each currency: dues paid in it, other income, minus spending."""
-    zero = Decimal('0')
-    held = {code: zero for code in CURRENCIES}
-    for payment in MembershipPayment.objects.only('amount', 'currency', 'paid_amount'):
-        held[payment.currency] += payment.paid_amount if payment.currency != 'TRY' and payment.paid_amount else payment.amount
-    for entry in CashEntry.objects.only('direction', 'amount', 'currency'):
-        held[entry.currency] += entry.amount if entry.direction == 'in' else -entry.amount
-    return [{'currency': code, 'symbol': symbol(code), 'amount': held[code]} for code in CURRENCIES if held[code] or code == 'TRY']
-
-
 class FinancialReportView(APIView):
     """What came in and went out, month by month.  No member names: only totals and the bureau's spending.
-    Totals are in TL (each amount at the rate of its day); the balance is also given currency by currency."""
+    Every total is given currency by currency."""
     permission_classes = [ApprovedMemberPermission]
 
     def get(self, request):
         year = _year(request)
-        zero = Decimal('0')
-        dues = MembershipPayment.objects.filter(payment_date__year=year)
+        dues = list(MembershipPayment.objects.filter(payment_date__year=year))
         movements = CashEntry.objects.exclude(category=OPENING)
         entries = list(movements.filter(date__year=year))
-        months = []
-        for number in range(1, 13):
-            months.append({
-                'month': f'{year}-{number:02d}-01',
-                'label': MONTH_NAMES[number - 1],
-                'dues': sum((p.amount for p in dues if p.payment_date.month == number), zero),
-                'other_income': sum((_try(e) for e in entries if e.direction == 'in' and e.date.month == number), zero),
-                'expenses': sum((_try(e) for e in entries if e.direction == 'out' and e.date.month == number), zero),
-            })
-        by_category = {}
-        for entry in entries:
-            if entry.direction == 'out':
-                by_category[entry.get_category_display()] = by_category.get(entry.get_category_display(), zero) + _try(entry)
+        income = [entry for entry in entries if entry.direction == 'in']
+        spending = [entry for entry in entries if entry.direction == 'out']
+        months = [{
+            'month': f'{year}-{number:02d}-01',
+            'label': MONTH_NAMES[number - 1],
+            'income': totals(paid_in(p for p in dues if p.payment_date.month == number) + paid_in(e for e in income if e.date.month == number)),
+            'expenses': totals(paid_in(e for e in spending if e.date.month == number)),
+        } for number in range(1, 13)]
+        by_category = [
+            {'category': category, **total}
+            for category in sorted({entry.get_category_display() for entry in spending})
+            for total in totals(paid_in(entry for entry in spending if entry.get_category_display() == category))
+        ]
         years = sorted({d.year for d in MembershipPayment.objects.dates('payment_date', 'year')} | {d.year for d in movements.dates('date', 'year')} | {timezone.localdate().year}, reverse=True)
         return Response({
-            'currency': 'TL',
             'year': year,
             'years': years,
-            'dues': sum((m['dues'] for m in months), zero),
-            'other_income': sum((m['other_income'] for m in months), zero),
-            'expenses': sum((m['expenses'] for m in months), zero),
+            'dues': totals(paid_in(dues)),
+            'income': totals(paid_in(dues) + paid_in(income)),
+            'expenses': totals(paid_in(spending)),
             **cash_totals(),
-            'balances': balances_by_currency(),
             'months': months,
-            'expenses_by_category': [{'category': key, 'amount': value.quantize(Decimal('0.01'))} for key, value in sorted(by_category.items(), key=lambda item: -item[1])],
+            'expenses_by_category': sorted(by_category, key=lambda item: (CURRENCIES.index(item['currency']), -item['amount'])),
             'entries': [
                 {key: value for key, value in _entry_data(entry).items() if key not in {'receipt_url', 'recorded_by', 'note'}}
                 for entry in entries
             ],
         })
-
-
-class ExchangeRatesView(APIView):
-    """GET: the day's rates (for every signed-in member).  PUT (bureau): fix a rate by hand, or give it back to the automatic update."""
-
-    def get(self, request):
-        if not request.user.is_authenticated:
-            return Response({'error': 'Non autorisé.'}, status=status.HTTP_401_UNAUTHORIZED)
-        if ExchangeRate.objects.count() < len(FOREIGN):
-            try:
-                update_rates()
-            except Exception:  # noqa: BLE001 - no internet: the bureau can type the rates
-                pass
-        return Response(rates_data())
-
-    def put(self, request):
-        if not is_community_manager(request.user):
-            return _forbidden()
-        currency = clean_currency(request.data.get('currency'), default='')
-        if currency not in FOREIGN:
-            return Response({'error': 'Choisissez le dollar, l’euro ou la livre.'}, status=status.HTTP_400_BAD_REQUEST)
-        if request.data.get('auto'):
-            ExchangeRate.objects.filter(currency=currency).update(is_manual=False)
-            try:
-                update_rates()
-            except Exception:  # noqa: BLE001
-                return Response({'error': 'Le taux automatique n’a pas pu être chargé (pas d’internet ?).'}, status=status.HTTP_502_BAD_GATEWAY)
-            return Response(rates_data())
-        value = parse_amount(request.data.get('rate'))
-        if value is None:
-            return Response({'error': 'Écrivez combien de TL vaut 1 unité, par exemple 51,40.'}, status=status.HTTP_400_BAD_REQUEST)
-        ExchangeRate.objects.update_or_create(currency=currency, defaults={'rate': value, 'is_manual': True, 'rate_date': timezone.localdate()})
-        return Response(rates_data())
 
 
 class EmailTestView(APIView):

@@ -218,11 +218,6 @@ def run_daily_jobs(force=False):
         if not force:
             return None
         run = DailyJobRun.objects.get(day=today)
-    try:
-        from core.currency import update_rates
-        update_rates()  # the day's TL / $ / € / £ rates, before any amount is shown
-    except Exception:  # noqa: BLE001 - no internet: yesterday's rates stay
-        logger.exception('Exchange rates update failed')
     results = {}
     for name, job in _jobs().items():
         try:

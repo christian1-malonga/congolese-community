@@ -40,6 +40,7 @@ import { PassportCountdown } from '@/components/portal/PassportCountdown';
 import { censusChoices, censusQuestions, passportDaysLeft } from '@/components/portal/censusFields';
 import { OpportunityBoard } from '@/components/community/OpportunityBoard';
 import { censusStatusLabels, formatAmount, formatDate, formatMonth } from '@/components/portal/labels';
+import { formatMoney, formatTotals } from '@/lib/currency';
 import { useToast } from '@/hooks/use-toast';
 import { fetchCurrentUser, logoutUser, getOpportunities, getDocuments, fetchNotifications, updateMyCensus, fetchMembershipSummary, markNotificationsRead, Opportunity, Document, Notification, MembershipSummary } from '@/api/api';
 import type { CensusData, User } from '@/types';
@@ -257,7 +258,7 @@ export const UserPortalPage = () => {
     <Panel>
       <PanelTitle
         title={membership.up_to_date ? 'Vous êtes à jour' : `Il vous reste ${formatAmount(membership.debt_amount)} ${membership.currency} à régler`}
-        description={`Vous avez versé ${formatAmount(membership.paid_amount)} ${membership.currency} au total. Cotisations comptées depuis ${formatMonth(membership.dues_start)}.`}
+        description={`Vous avez versé ${formatTotals(membership.paid_totals)} au total. Cotisations comptées depuis ${formatMonth(membership.dues_start)}.`}
         action={activeTab === 'dashboard'
           ? <Button variant="outline" size="sm" onClick={() => setActiveTab('account')}>Voir l’historique</Button>
           : membership.up_to_date ? <Pill tone="green">À jour</Pill> : <Pill tone="red">Pas à jour</Pill>}
@@ -461,7 +462,7 @@ export const UserPortalPage = () => {
                       <p className="font-semibold first-letter:uppercase">{formatMonth(payment.payment_month)}</p>
                       <p className="text-sm text-muted-foreground">Enregistré le {formatDate(payment.payment_date)}</p>
                     </div>
-                    <div className="flex items-center gap-3"><span className="font-heading font-bold">{formatAmount(payment.amount)} {membership.currency}</span><Pill tone="green">Reçu</Pill></div>
+                    <div className="flex items-center gap-3"><span className="font-heading font-bold">{formatMoney(payment.amount, payment.currency)}</span><Pill tone="green">Reçu</Pill></div>
                   </li>
                 ))}
               </ul>

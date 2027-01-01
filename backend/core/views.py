@@ -35,6 +35,7 @@ from census.passport import check_passport, passport_response
 from census.serializers import CensusDataSerializer
 from content.models import Alumni, Mandate, Member
 from content.serializers import AlumniSerializer, MandateSerializer
+from .currency import clean_currency, paid_in, parse_amount, symbol, totals
 from .models import MembershipPayment, Notification, UserProfile, person_name
 
 logger = logging.getLogger(__name__)
@@ -414,7 +415,8 @@ def _dues(user, profile=None):
     current = _month_start(timezone.localdate())
     start = _month_start(profile.dues_start_date or timezone.localtime(profile.created_at).date())
     payments = list(MembershipPayment.objects.filter(user=user))
-    paid = {_month_start(payment.payment_month): payment.amount for payment in payments}
+    # The fee is in TL.  A month paid in another currency is never converted: it counts as paid, as the bureau accepted it.
+    paid = {_month_start(payment.payment_month): payment.amount if payment.currency == 'TRY' else MONTHLY_FEE for payment in payments}
 
     months = []
     debt = Decimal('0')
@@ -449,13 +451,13 @@ def _dues(user, profile=None):
         'months': months,
         'paid_months': sum(1 for item in months if item['status'] == 'paid'),
         'due_months': late_months,
-        'paid_amount': sum((payment.amount for payment in payments), Decimal('0')),
+        'paid_totals': totals(paid_in(payments)),
         'debt_amount': debt,
         'up_to_date': debt == 0,
         'consecutive_unpaid_months': consecutive_unpaid,
         'alert': consecutive_unpaid >= ALERT_AFTER_MONTHS,
         'payments': [
-            {'id': payment.id, 'amount': payment.amount, 'currency': payment.currency, 'paid_amount': payment.paid_amount,
+            {'id': payment.id, 'amount': payment.amount, 'currency': payment.currency,
              'payment_month': payment.payment_month, 'payment_date': payment.payment_date, 'note': payment.note}
             for payment in payments
         ],
@@ -556,28 +558,20 @@ class MembershipPaymentsView(APIView):
         if error:
             return error
         month = _parse_month(request.data.get('payment_month') or '')
-        from .currency import clean_currency, parse_amount, rate, symbol
-
-        paid = parse_amount(request.data.get('amount', MONTHLY_FEE))
+        amount = parse_amount(request.data.get('amount', MONTHLY_FEE))
         currency = clean_currency(request.data.get('currency'))
-        day_rate = rate(currency)
-        if not month or paid is None:
+        if not month or amount is None:
             return Response({'error': 'Le mois ou le montant est invalide.'}, status=status.HTTP_400_BAD_REQUEST)
-        if day_rate is None:
-            return Response({'error': 'Le taux de change n’est pas encore connu. Réessayez dans un instant.'}, status=status.HTTP_400_BAD_REQUEST)
-        # The months are counted in TL: a payment in $, € or £ is turned into TL at the day's rate.
-        amount = (paid * day_rate).quantize(Decimal('0.01'))
-        foreign = currency != 'TRY'
         payment, _ = MembershipPayment.objects.update_or_create(
             user=target_user,
             payment_month=month,
             defaults={
-                'amount': amount, 'currency': currency, 'paid_amount': paid if foreign else None, 'exchange_rate': day_rate if foreign else None,
+                'amount': amount, 'currency': currency,
                 'note': request.data.get('note', ''), 'recorded_by': request.user,
             },
         )
         dues = _dues(target_user)
-        shown = f'{paid:.2f} {symbol(currency)} (soit {amount:.0f} TL)' if foreign else f'{amount:.0f} TL'
+        shown = f'{amount:.2f}'.removesuffix('.00').replace('.', ',') + f' {symbol(currency)}'
         Notification.objects.create(
             user=target_user, kind='community', title='Cotisation enregistrée',
             body=f'Votre cotisation de {shown} pour {month:%m/%Y} a été enregistrée par le bureau. {_dues_sentence(dues)}',
@@ -747,11 +741,10 @@ class TreasuryView(APIView):
         today = timezone.localdate()
         current = _month_start(today)
         payments = MembershipPayment.objects.select_related('user', 'recorded_by')
-        total = sum((payment.amount for payment in payments), Decimal('0'))
         months = []
         for offset in range(-11, 1):
             month = _shift_month(current, offset)
-            months.append({'month': month, 'amount': sum((payment.amount for payment in payments if _month_start(payment.payment_date) == month), Decimal('0'))})
+            months.append({'month': month, 'amounts': totals(paid_in(payment for payment in payments if _month_start(payment.payment_date) == month))})
         accounts = [_dues(profile.user, profile) for profile in UserProfile.objects.filter(approval_status='approved').select_related('user')]
 
         def name(user):
@@ -762,15 +755,15 @@ class TreasuryView(APIView):
         return Response({
             'currency': 'TL',
             **cash_totals(),
-            'total_collected': total,
-            'collected_this_month': months[-1]['amount'],
-            'collected_this_year': sum((payment.amount for payment in payments if payment.payment_date.year == today.year), Decimal('0')),
+            'total_collected': totals(paid_in(payments)),
+            'collected_this_month': months[-1]['amounts'],
+            'collected_this_year': totals(paid_in(payment for payment in payments if payment.payment_date.year == today.year)),
             'outstanding': sum((account['debt_amount'] for account in accounts), Decimal('0')),
             'members': len(accounts),
             'members_up_to_date': sum(1 for account in accounts if account['up_to_date']),
             'months': months,
             'latest': [
-                {'id': payment.id, 'member': (name(payment.user) if payment.user else payment.member_name) or 'Ancien membre', 'amount': payment.amount, 'payment_month': payment.payment_month, 'payment_date': payment.payment_date, 'recorded_by': name(payment.recorded_by) if payment.recorded_by else payment.recorded_by_name}
+                {'id': payment.id, 'member': (name(payment.user) if payment.user else payment.member_name) or 'Ancien membre', 'amount': payment.amount, 'currency': payment.currency, 'payment_month': payment.payment_month, 'payment_date': payment.payment_date, 'recorded_by': name(payment.recorded_by) if payment.recorded_by else payment.recorded_by_name}
                 for payment in latest
             ],
         })

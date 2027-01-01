@@ -12,8 +12,7 @@ import { TreasuryPanel } from './TreasuryPanel';
 import { DuesStartPicker } from './DuesStartPicker';
 import { deleteMembershipPayment, fetchDuesOverview, fetchMembershipSummary, recordMembershipPayment, updateDuesStart, type DuesAccount, type MembershipSummary } from '@/api/api';
 import { CurrencySelect } from '@/components/ui/CurrencySelect';
-import { fetchExchangeRates } from '@/api/community';
-import { convertToTry, formatMoney, type Currency, type ExchangeRates } from '@/lib/currency';
+import { currencySymbol, formatMoney, formatTotals, type Currency } from '@/lib/currency';
 
 /** Accounts list, payments and the month each member starts owing dues. */
 export const DuesManager = () => {
@@ -25,9 +24,6 @@ export const DuesManager = () => {
   const [month, setMonth] = useState(monthKey());
   const [amount, setAmount] = useState('200');
   const [currency, setCurrency] = useState<Currency>('TRY');
-  const [rates, setRates] = useState<ExchangeRates | null>(null);
-  useEffect(() => { fetchExchangeRates().then(setRates).catch(() => setRates(null)); }, []);
-  const amountTry = convertToTry(Number(amount.replace(',', '.')), currency, rates);
   const [start, setStart] = useState('');
   const [busy, setBusy] = useState(false);
   const [treasuryKey, setTreasuryKey] = useState(0);
@@ -43,6 +39,7 @@ export const DuesManager = () => {
     const next = data.months.find((item) => item.status === 'late' || item.status === 'partial') ?? data.months.find((item) => item.status === 'current');
     setMonth(next?.month.slice(0, 7) ?? monthKey());
     setAmount(String(data.monthly_fee));
+    setCurrency('TRY');
   };
 
   const open = async (userId: number) => {
@@ -113,7 +110,7 @@ export const DuesManager = () => {
             <Panel>
               <PanelTitle
                 title={selected?.name ?? 'Compte sélectionné'}
-                description={`${formatAmount(summary.paid_amount)} TL versés au total. Cliquez sur un mois pour le choisir.`}
+                description={`${formatTotals(summary.paid_totals)} versés au total. Cliquez sur un mois pour le choisir.`}
                 action={summary.up_to_date ? <Pill tone="green">À jour</Pill> : <Pill tone="red">{formatAmount(summary.debt_amount)} TL dus</Pill>}
               />
               <div className="px-5 pb-6 md:px-6">
@@ -130,7 +127,7 @@ export const DuesManager = () => {
                   <Button type="submit" variant="hero" disabled={busy}>Enregistrer</Button>
                 </form>
                 <p className="mt-3 text-xs text-muted-foreground">
-                  {currency !== 'TRY' && (amountTry !== null && Number.isFinite(amountTry) ? `Soit ${formatMoney(amountTry, 'TRY')} au taux du jour : c’est ce montant en TL qui compte pour les mois. ` : 'Taux de change pas encore connu. ')}
+                  {currency !== 'TRY' && `Ce montant reste en ${currencySymbol(currency)}, sans conversion, et le mois est compté comme payé. `}
                   Pour un mois déjà enregistré, le nouveau total remplace l’ancien.
                 </p>
               </div>
@@ -154,9 +151,7 @@ export const DuesManager = () => {
                   {summary.payments.map((payment) => (
                     <li key={payment.id} className="flex items-center gap-3 px-5 py-2.5 text-sm md:px-6">
                       <span className="min-w-0 flex-1 first-letter:uppercase">{formatMonth(payment.payment_month)}</span>
-                      <span className="text-right font-heading font-bold">
-                        {payment.currency !== 'TRY' && payment.paid_amount ? <>{formatMoney(payment.paid_amount, payment.currency)} <span className="block text-xs font-normal text-muted-foreground">soit {formatMoney(payment.amount, 'TRY')}</span></> : formatMoney(payment.amount, 'TRY')}
-                      </span>
+                      <span className="text-right font-heading font-bold">{formatMoney(payment.amount, payment.currency)}</span>
                       <Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={`Retirer le versement ${ofMonth(payment.payment_month)}`} onClick={() => setConfirm({ kind: 'remove', month: payment.payment_month })}><Trash2 className="h-4 w-4 text-congo-red" /></Button>
                     </li>
                   ))}

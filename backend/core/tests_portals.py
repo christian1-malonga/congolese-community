@@ -13,7 +13,7 @@ from rest_framework.test import APIClient
 
 from census.models import CensusData
 from content.models import Alumni, Mandate, Member
-from core.models import CashEntry, ExchangeRate, MembershipPayment, Notification, UserProfile
+from core.models import CashEntry, MembershipPayment, Notification, UserProfile
 from marketplace.models import Brand
 
 
@@ -343,13 +343,13 @@ class TreasuryAndRemovalTests(TestCase):
         MembershipPayment.objects.create(user=self.president, amount=200, payment_month=today.replace(day=1), payment_date=today, recorded_by=self.admin)
         client = APIClient()
         client.force_authenticate(self.president)
-        data = client.get('/api/membership/treasury/').json()
-        self.assertEqual(float(data['total_collected']), 400)
-        self.assertEqual(float(data['collected_this_month']), 400)
+        data = client.get('/api/membership/treasury/').data
+        collected = [{'currency': 'TRY', 'symbol': 'TL', 'amount': 400}]
+        self.assertEqual((data['total_collected'], data['collected_this_month']), (collected, collected))
         self.assertEqual(len(data['latest']), 2)
         self.assertEqual(len(data['months']), 12)
         # The president is also a member: their own dues are there.
-        self.assertEqual(float(client.get('/api/membership/payments/').json()['paid_amount']), 200)
+        self.assertEqual(client.get('/api/membership/payments/').data['paid_totals'], [{'currency': 'TRY', 'symbol': 'TL', 'amount': 200}])
 
     def test_payments_stay_in_the_cash_box_when_the_account_is_deleted(self):
         today = timezone.localdate()
@@ -358,8 +358,8 @@ class TreasuryAndRemovalTests(TestCase):
         self.president.delete()
         client = APIClient()
         client.force_authenticate(self.admin)
-        data = client.get('/api/membership/treasury/').json()
-        self.assertEqual(float(data['total_collected']), 200)
+        data = client.get('/api/membership/treasury/').data
+        self.assertEqual(data['total_collected'], [{'currency': 'TRY', 'symbol': 'TL', 'amount': 200}])
         self.assertEqual(data['latest'][0]['member'], 'm@example.com')
         self.assertEqual(data['latest'][0]['recorded_by'], 'pres@example.com')
 
@@ -415,7 +415,6 @@ class OpeningFundTests(ManagedCase):
 
     def setUp(self):
         super().setUp()
-        ExchangeRate.objects.create(currency='USD', rate=50)
         record = CensusData.objects.create(first_name='Test', last_name='Membre', date_of_birth=datetime.date(2000, 1, 1), email=self.member.email)
         UserProfile.objects.filter(user=self.member).update(census_record=record)
         self.member = User.objects.get(pk=self.member.pk)
@@ -423,23 +422,26 @@ class OpeningFundTests(ManagedCase):
     def _save(self, **amounts):
         return self.client.put(self.url, {'amounts': amounts, 'date': month(-1).isoformat()}, format='json')
 
+    def _held(self, totals):
+        return {row['currency']: row['amount'] for row in totals}
+
     def _report(self, **params):
         client = APIClient()
         client.force_authenticate(self.member)
         return client.get('/api/membership/report/', params).data
 
     def test_it_counts_in_the_cash_box_only(self):
-        response = self._save(TRY='5 000', USD='20,50', EUR='')
+        response = self._save(TRY='13 000', USD='300,50', EUR='')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([(row['currency'], row['amount']) for row in response.data['amounts']], [('TRY', 5000), ('USD', Decimal('20.50'))])
+        self.assertEqual([(row['currency'], row['amount']) for row in response.data['amounts']], [('TRY', 13000), ('USD', Decimal('300.50'))])
         MembershipPayment.objects.create(user=self.member, amount=200, payment_month=month())
         CashEntry.objects.create(direction='out', label='Salle', amount=100, date=timezone.localdate())
 
         treasury = self.client.get('/api/membership/treasury/').data
-        self.assertEqual((treasury['opening'], treasury['balance'], treasury['total_collected']), (6025, 6125, 200))
+        before, now = {'TRY': 13000, 'USD': Decimal('300.50')}, {'TRY': 13100, 'USD': Decimal('300.50')}
+        self.assertEqual([self._held(treasury[key]) for key in ('opening', 'balance', 'total_collected')], [before, now, {'TRY': 200}])
         report = self._report()
-        self.assertEqual((report['opening'], report['balance'], report['dues'], report['other_income']), (6025, 6125, 200, 0))
-        self.assertEqual({row['currency']: row['amount'] for row in report['balances']}, {'TRY': 5100, 'USD': Decimal('20.50')})
+        self.assertEqual([self._held(report[key]) for key in ('opening', 'balance', 'dues', 'income')], [before, now, {'TRY': 200}, {'TRY': 200}])
         # No movement of the year, no name, and nobody's own account changes.
         self.assertEqual([row['label'] for row in report['entries']], ['Salle'])
         self.assertEqual([row['label'] for row in self.client.get('/api/membership/cash/').data], ['Salle'])
@@ -447,15 +449,14 @@ class OpeningFundTests(ManagedCase):
 
     def test_it_can_be_corrected_or_removed(self):
         self._save(USD='20')
-        ExchangeRate.objects.update(rate=60)
-        self.assertEqual(self._save(USD='20', TRY='100').data['amounts'][1]['amount_try'], 1000)  # the rate of the first day is kept
-        self.assertEqual(self._save(USD='30').data['amounts'], [{'currency': 'USD', 'symbol': '$', 'amount': 30, 'amount_try': 1800}])
+        self.assertEqual(self._held(self._save(USD='20', TRY='100').data['amounts']), {'TRY': 100, 'USD': 20})
+        self.assertEqual(self._save(USD='30').data['amounts'], [{'currency': 'USD', 'symbol': '$', 'amount': 30}])
         self.assertEqual(self._save().data['amounts'], [])
         self.assertFalse(CashEntry.objects.exists())
 
     def test_a_mistake_changes_nothing(self):
         self._save(TRY='5000')
-        for data in ({'amounts': {'TRY': '-4'}}, {'amounts': {'TRY': 'beaucoup'}}, {'amounts': {'GBP': '5'}}, {'amounts': '5'}, {'amounts': {'TRY': '1'}, 'date': month(2).isoformat()}):
+        for data in ({'amounts': {'TRY': '-4'}}, {'amounts': {'TRY': 'beaucoup'}}, {'amounts': {'GBP': '-5'}}, {'amounts': '5'}, {'amounts': {'TRY': '1'}, 'date': month(2).isoformat()}):
             self.assertEqual(self.client.put(self.url, data, format='json').status_code, 400, data)
         self.assertEqual(CashEntry.objects.get().amount, 5000)
 

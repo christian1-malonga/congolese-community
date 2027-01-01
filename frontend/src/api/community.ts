@@ -1,4 +1,5 @@
 import api from './api';
+import type { Totals } from '@/lib/currency';
 
 // ── Public pages ───────────────────────────────────────────────────────────
 
@@ -143,7 +144,6 @@ export interface CashEntry {
   amount: string;
   currency: string;
   symbol: string;
-  amount_try: string;
   date: string;
   note?: string;
   has_receipt: boolean;
@@ -151,18 +151,17 @@ export interface CashEntry {
   recorded_by?: string;
 }
 
+/** Every total keeps each currency apart. */
 export interface FinancialReport {
-  currency: string;
   year: number;
   years: number[];
-  dues: string;
-  other_income: string;
-  expenses: string;
-  balance: string;
-  opening: string;
-  balances: { currency: string; symbol: string; amount: string }[];
-  months: { month: string; label: string; dues: string; other_income: string; expenses: string }[];
-  expenses_by_category: { category: string; amount: string }[];
+  dues: Totals;
+  income: Totals;
+  expenses: Totals;
+  balance: Totals;
+  opening: Totals;
+  months: { month: string; label: string; income: Totals; expenses: Totals }[];
+  expenses_by_category: { category: string; currency: string; symbol: string; amount: string }[];
   entries: CashEntry[];
 }
 
@@ -197,7 +196,7 @@ export const deleteCashEntry = async (id: number) => {
 
 /** The money collected before the site, currency by currency, without any name. */
 export interface OpeningFund {
-  amounts: { currency: string; symbol: string; amount: string; amount_try: string }[];
+  amounts: { currency: string; symbol: string; amount: string }[];
   date: string | null;
   note: string;
   recorded_by: string;
@@ -221,10 +220,6 @@ export interface EventReminder {
 }
 
 /** Tomorrow's event reminders: not automatic, the bureau accepts or refuses them. */
-export const fetchExchangeRates = async () => (await api.get<import('@/lib/currency').ExchangeRates>('/api/exchange-rates/')).data;
-export const setExchangeRate = async (currency: string, rate: string | null) =>
-  (await api.put<import('@/lib/currency').ExchangeRates>('/api/exchange-rates/', rate === null ? { currency, auto: true } : { currency, rate })).data;
-
 export const fetchEventReminders = async () => (await api.get<{ count: number; events: EventReminder[] }>('/api/admin/event-reminders/')).data;
 export const decideEventReminder = async (event: number, action: 'send' | 'refuse') =>
   (await api.post<{ sent: number; refused?: boolean }>('/api/admin/event-reminders/', { event, action })).data;

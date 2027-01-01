@@ -76,33 +76,12 @@ def currency_field(**extra):
     return models.CharField('Monnaie', max_length=3, choices=CURRENCY_CHOICES, default='TRY', **extra)
 
 
-class ExchangeRate(models.Model):
-    """How many TL one dollar, euro or pound is worth.  Updated each day by the site (European Central Bank);
-    a rate set by hand by the bureau is kept until the bureau gives it back to the automatic update."""
-
-    currency = models.CharField('Monnaie', max_length=3, choices=CURRENCY_CHOICES[1:], unique=True)
-    rate = models.DecimalField('Valeur en TL', max_digits=12, decimal_places=4)
-    is_manual = models.BooleanField('Fixé à la main', default=False, help_text='Coché : la mise à jour automatique ne le change plus.')
-    rate_date = models.DateField('Taux du', null=True, blank=True)
-    updated_at = models.DateTimeField('Mis à jour le', auto_now=True)
-
-    class Meta:
-        ordering = ['currency']
-        verbose_name = 'Taux de change'
-        verbose_name_plural = 'Taux de change'
-
-    def __str__(self):
-        return f'1 {CURRENCY_SYMBOLS[self.currency]} = {self.rate} TL'
-
-
 class MembershipPayment(models.Model):
     # Money received stays in the cash box even when the member's account is deleted.
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='membership_payments')
     member_name = models.CharField(max_length=255, blank=True, help_text='Kept so the cash box still says who paid after the account is gone.')
-    amount = models.DecimalField(max_digits=10, decimal_places=2, default=200, help_text='Toujours en TL : c’est ce qui compte pour les mois payés.')
-    currency = currency_field(help_text='La monnaie dans laquelle le membre a payé.')
-    paid_amount = models.DecimalField('Montant payé dans sa monnaie', max_digits=12, decimal_places=2, null=True, blank=True)
-    exchange_rate = models.DecimalField('Taux utilisé', max_digits=12, decimal_places=4, null=True, blank=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=200)
+    currency = currency_field(help_text='La monnaie dans laquelle le membre a payé : le montant n’est jamais converti.')
     payment_month = models.DateField()
     payment_date = models.DateField(auto_now_add=True)
     note = models.CharField(max_length=255, blank=True)
@@ -123,7 +102,7 @@ class MembershipPayment(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.member_name or (self.user.email if self.user else 'Ancien membre')} — {self.payment_month:%Y-%m} — {self.amount} TL"
+        return f"{self.member_name or (self.user.email if self.user else 'Ancien membre')} — {self.payment_month:%Y-%m} — {self.amount} {CURRENCY_SYMBOLS[self.currency]}"
 
 
 class CashEntry(models.Model):
@@ -146,7 +125,6 @@ class CashEntry(models.Model):
     label = models.CharField(max_length=200)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = currency_field()
-    exchange_rate = models.DecimalField('Taux du jour (TL)', max_digits=12, decimal_places=4, default=1, help_text='Pour compter le mouvement en TL dans les totaux.')
     date = models.DateField()
     note = models.CharField(max_length=255, blank=True)
     receipt = models.FileField(upload_to='cash/%Y/%m/', storage=PrivateStorage(), blank=True)

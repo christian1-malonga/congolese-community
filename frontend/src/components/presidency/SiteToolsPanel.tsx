@@ -5,7 +5,6 @@ import { fetchDailyTasks, fetchEmailStatus, runDailyTasks, sendTestEmail, type D
 import { Button } from '@/components/ui/button';
 import { IconTile, Panel, Pill } from '@/components/portal/PortalUI';
 import { useToast } from '@/hooks/use-toast';
-import { ExchangeRatesPanel } from './ExchangeRatesPanel';
 
 const errorText = (error: unknown) =>
   (isAxiosError(error) && typeof error.response?.data?.error === 'string' && error.response.data.error) || 'Réessayez dans un instant.';
@@ -114,8 +113,6 @@ export const SiteToolsPanel = () => {
         )}
         {daily && pendingTotal > 0 && daily.autorun && <p className="mt-3 text-xs text-muted-foreground">Ils partiront au prochain passage automatique, ou tout de suite avec le bouton.</p>}
       </Panel>
-
-      <ExchangeRatesPanel />
     </div>
   );
 };

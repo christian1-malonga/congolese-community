@@ -4,7 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 
-from core.cash import CashEntriesView, ExchangeRatesView, CashEntryDetailView, CashReceiptView, EmailTestView, EventRemindersView, FinancialReportView, OpeningFundView
+from core.cash import CashEntriesView, CashEntryDetailView, CashReceiptView, EmailTestView, EventRemindersView, FinancialReportView, OpeningFundView
 from core.media import serve_media
 from core.views import (
     RegisterView, CsrfTokenView, PasswordResetRequestView, PasswordResetConfirmView, LoginView, GoogleAuthView, LogoutView, MeView,
@@ -38,7 +38,6 @@ urlpatterns = [
     path('api/membership/cash/<int:entry_id>/receipt/', CashReceiptView.as_view(), name='membership-cash-receipt'),
     path('api/membership/report/', FinancialReportView.as_view(), name='membership-report'),
     path('api/admin/email-test/', EmailTestView.as_view(), name='admin-email-test'),
-    path('api/exchange-rates/', ExchangeRatesView.as_view(), name='exchange-rates'),
     path('api/admin/event-reminders/', EventRemindersView.as_view(), name='admin-event-reminders'),
     path('api/community/', include('community.urls')),
 

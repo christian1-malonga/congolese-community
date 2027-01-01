@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, PiggyBank, Receipt, Wallet } from 'lucide-react';
 import { fetchFinancialReport, type FinancialReport } from '@/api/community';
-import { EmptyPanel, Panel, PanelTitle, Pill, StatCard } from '@/components/portal/PortalUI';
-import { formatAmount, formatDate } from '@/components/portal/labels';
-import { formatMoney } from '@/lib/currency';
+import { EmptyPanel, Panel, PanelTitle, Pill, StatCard, TotalLines } from '@/components/portal/PortalUI';
+import { formatDate } from '@/components/portal/labels';
+import { amountIn, currenciesOf, currencySymbol, formatMoney, formatTotals } from '@/lib/currency';
 
-/** The cash box, open to every approved member: totals per month and every expense of the year. */
+/** The cash box, open to every approved member: totals per month and every expense of the year, each currency apart. */
 export const FinancialReportPanel = () => {
   const [year, setYear] = useState<number | undefined>(undefined);
   const [report, setReport] = useState<FinancialReport | null>(null);
@@ -18,9 +18,7 @@ export const FinancialReportPanel = () => {
   if (failed) return <EmptyPanel icon={Wallet} title="Rapport indisponible" description="Le rapport financier n’a pas pu être chargé. Réessayez dans un instant." />;
   if (!report) return <div className="h-48 animate-pulse rounded-xl bg-muted" />;
 
-  const income = Number(report.dues) + Number(report.other_income);
-  const highest = Math.max(1, ...report.months.map((month) => Math.max(Number(month.dues) + Number(month.other_income), Number(month.expenses))));
-  const money = (value: string | number) => `${formatAmount(value)} ${report.currency}`;
+  const currencies = currenciesOf(...report.months.flatMap((month) => [month.income, month.expenses]));
   const noop = () => undefined;
 
   return (
@@ -36,47 +34,41 @@ export const FinancialReportPanel = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard label="Solde de la caisse" value={money(report.balance)} icon={PiggyBank} tone="blue" onClick={noop} />
-        <StatCard label={`Entrées ${report.year}`} value={money(income)} icon={ArrowUpRight} tone="green" onClick={noop} />
-        <StatCard label={`Dépenses ${report.year}`} value={money(report.expenses)} icon={ArrowDownRight} tone="red" onClick={noop} />
-        <StatCard label="Dont cotisations" value={money(report.dues)} icon={Wallet} tone="yellow" onClick={noop} />
+        <StatCard label="Solde de la caisse" value={<TotalLines totals={report.balance} />} icon={PiggyBank} tone="blue" onClick={noop} />
+        <StatCard label={`Entrées ${report.year}`} value={<TotalLines totals={report.income} />} icon={ArrowUpRight} tone="green" onClick={noop} />
+        <StatCard label={`Dépenses ${report.year}`} value={<TotalLines totals={report.expenses} />} icon={ArrowDownRight} tone="red" onClick={noop} />
+        <StatCard label="Dont cotisations" value={<TotalLines totals={report.dues} />} icon={Wallet} tone="yellow" onClick={noop} />
       </div>
 
-      {Number(report.opening) > 0 && (
-        <p className="rounded-xl bg-card p-4 text-sm shadow-[var(--shadow-card)] md:px-6">Le solde contient <strong>{money(report.opening)}</strong> de cotisations reçues avant la mise en ligne du site.</p>
-      )}
-
-      {report.balances.some((item) => item.currency !== 'TRY') && (
-        <Panel className="p-5 md:p-6">
-          <p className="text-sm font-semibold">Ce que la caisse contient, monnaie par monnaie</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {report.balances.map((item) => (
-              <span key={item.currency} className="rounded-full bg-muted px-3 py-1.5 font-heading font-bold">{formatMoney(item.amount, item.currency)}</span>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">Les totaux ci-dessus sont en TL : chaque montant en $, € ou £ est compté au taux de change de son jour.</p>
-        </Panel>
+      {report.opening.length > 0 && (
+        <p className="rounded-xl bg-card p-4 text-sm shadow-[var(--shadow-card)] md:px-6">Le solde contient <strong>{formatTotals(report.opening)}</strong> de cotisations reçues avant la mise en ligne du site.</p>
       )}
 
       <Panel>
         <PanelTitle title={`Mois par mois, ${report.year}`} description="En vert ce qui est entré, en rouge ce qui est sorti." />
-        <div className="overflow-x-auto px-5 pb-6 md:px-6">
-          <div className="flex h-48 min-w-[36rem] items-end gap-2">
-            {report.months.map((month) => {
-              const inValue = Number(month.dues) + Number(month.other_income);
-              const outValue = Number(month.expenses);
-              return (
-                <div key={month.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                  <div className="flex h-full w-full items-end justify-center gap-0.5">
-                    <span className="w-1/2 max-w-4 rounded-t bg-emerald-500" style={{ height: `${(inValue / highest) * 100}%` }} title={`Entrées : ${money(inValue)}`} />
-                    <span className="w-1/2 max-w-4 rounded-t bg-congo-red" style={{ height: `${(outValue / highest) * 100}%` }} title={`Dépenses : ${money(outValue)}`} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{month.label}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {currencies.map((code) => {
+          const highest = Math.max(1, ...report.months.flatMap((month) => [amountIn(month.income, code), amountIn(month.expenses, code)]));
+          return (
+            <div key={code} className="overflow-x-auto px-5 pb-6 md:px-6">
+              {(currencies.length > 1 || code !== 'TRY') && <p className="mb-2 text-sm font-semibold">En {currencySymbol(code)}</p>}
+              <div className="flex h-48 min-w-[36rem] items-end gap-2">
+                {report.months.map((month) => {
+                  const inValue = amountIn(month.income, code);
+                  const outValue = amountIn(month.expenses, code);
+                  return (
+                    <div key={month.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                      <div className="flex h-full w-full items-end justify-center gap-0.5">
+                        <span className="w-1/2 max-w-4 rounded-t bg-emerald-500" style={{ height: `${(inValue / highest) * 100}%` }} title={`Entrées : ${formatMoney(inValue, code)}`} />
+                        <span className="w-1/2 max-w-4 rounded-t bg-congo-red" style={{ height: `${(outValue / highest) * 100}%` }} title={`Dépenses : ${formatMoney(outValue, code)}`} />
+                      </div>
+                      <span className="text-xs text-muted-foreground">{month.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </Panel>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -107,9 +99,9 @@ export const FinancialReportPanel = () => {
           ) : (
             <ul className="space-y-3 px-5 pb-6 md:px-6">
               {report.expenses_by_category.map((item) => (
-                <li key={item.category}>
-                  <div className="flex justify-between text-sm"><span>{item.category}</span><span className="font-bold">{money(item.amount)}</span></div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-congo-red" style={{ width: `${(Number(item.amount) / Math.max(1, Number(report.expenses))) * 100}%` }} /></div>
+                <li key={`${item.category}-${item.currency}`}>
+                  <div className="flex justify-between text-sm"><span>{item.category}</span><span className="font-bold">{formatMoney(item.amount, item.currency)}</span></div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-congo-red" style={{ width: `${(Number(item.amount) / Math.max(1, amountIn(report.expenses, item.currency))) * 100}%` }} /></div>
                 </li>
               ))}
             </ul>

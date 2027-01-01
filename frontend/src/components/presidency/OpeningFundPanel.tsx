@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { IconTile, Panel, PanelTitle } from '@/components/portal/PortalUI';
 import { formatDate, todayKey } from '@/components/portal/labels';
 import { useToast } from '@/hooks/use-toast';
-import { CURRENCIES, formatMoney, type Currency } from '@/lib/currency';
+import { CURRENCIES, formatTotals, type Currency } from '@/lib/currency';
 import { Field, FormDialog } from './ManagerKit';
 
 type Form = { amounts: Record<Currency, string>; date: string; note: string };
@@ -49,14 +49,14 @@ export const OpeningFundPanel = ({ onChanged }: { onChanged: () => void }) => {
     <Panel>
       <PanelTitle
         title="Argent déjà en caisse avant le site"
-        description="Les cotisations reçues avant la mise en ligne, sans les noms. Ce montant s’ajoute au solde de la caisse et ne change le compte d’aucun membre."
+        description="Les cotisations reçues avant la mise en ligne, sans les noms. Chaque monnaie reste à part dans le solde de la caisse, et le compte d’aucun membre ne change."
         action={<Button variant={known ? 'outline' : 'hero'} size="sm" onClick={() => setForm(formOf(fund))}>{known ? 'Modifier' : 'Ajouter le montant'}</Button>}
       />
       <div className="flex items-center gap-4 px-5 pb-6 md:px-6">
         <IconTile icon={PiggyBank} tone={known ? 'green' : 'yellow'} />
         {known ? (
           <div className="min-w-0">
-            <p className="font-heading text-2xl font-bold">{fund.amounts.map((item) => formatMoney(item.amount, item.currency)).join(' + ')}</p>
+            <p className="font-heading text-2xl font-bold">{formatTotals(fund.amounts)}</p>
             <p className="text-sm text-muted-foreground">Compté le {formatDate(fund.date)}{fund.recorded_by ? ` · noté par ${fund.recorded_by}` : ''}{fund.note ? ` · ${fund.note}` : ''}</p>
           </div>
         ) : <p className="text-sm text-muted-foreground">Aucun montant pour le moment.</p>}
