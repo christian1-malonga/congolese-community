@@ -7,6 +7,7 @@ class CensusDataCreateView(generics.CreateAPIView):
     serializer_class = CensusDataSerializer
     permission_classes = [permissions.AllowAny]
     throttle_scope = 'census'
+    throttle_person = 'email'
 
     def perform_create(self, serializer):
         # Imported here because core.views already depends on this app.

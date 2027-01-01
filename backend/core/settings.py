@@ -234,7 +234,8 @@ EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
 DAILY_JOBS_AUTORUN = os.environ.get('DAILY_JOBS_AUTORUN', 'True') == 'True'
 DAILY_JOBS_HOUR = int(os.environ.get('DAILY_JOBS_HOUR', '6'))
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'neucongoleseassociation@gmail.com')
-CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', 'neucongoleseassociation@gmail.com')
+# « or »: a line left empty in the .env file must not leave the messages without an address.
+CONTACT_RECIPIENT_EMAIL = os.environ.get('CONTACT_RECIPIENT_EMAIL', '').strip() or 'neucongoleseassociation@gmail.com'
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 # Address of the React site, used in the links sent by email.
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
@@ -274,11 +275,14 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 20,
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle',
-        'rest_framework.throttling.ScopedRateThrottle',
+        'core.limits.MemberRateThrottle',
+        'core.limits.PersonRateThrottle',
+        'core.limits.AddressRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
-        'anon': os.environ.get('THROTTLE_ANON', '1000/hour'),
+        # All the pages read by the visitors behind one address.
+        'anon': os.environ.get('THROTTLE_ANON', '600/min'),
+        # One person.
         'user': os.environ.get('THROTTLE_USER', '3000/hour'),
         'contact': os.environ.get('THROTTLE_CONTACT', '5/hour'),
         'auth': os.environ.get('THROTTLE_AUTH', '20/hour'),
@@ -288,6 +292,14 @@ REST_FRAMEWORK = {
         'census': os.environ.get('THROTTLE_CENSUS', '20/hour'),
         'event_registration': os.environ.get('THROTTLE_EVENT_REGISTRATION', '30/hour'),
         'community_post': os.environ.get('THROTTLE_COMMUNITY_POST', '20/hour'),
+        # All the visitors behind one address, such as the campus Wi-Fi (see core/limits.py).
+        'contact_address': os.environ.get('THROTTLE_CONTACT_ADDRESS', '60/hour'),
+        'auth_address': os.environ.get('THROTTLE_AUTH_ADDRESS', '300/hour'),
+        'password_reset_address': os.environ.get('THROTTLE_PASSWORD_RESET_ADDRESS', '60/hour'),
+        'chatbot_address': os.environ.get('THROTTLE_CHATBOT_ADDRESS', '100/hour'),
+        'chatbot_open_address': '600/hour',
+        'census_address': os.environ.get('THROTTLE_CENSUS_ADDRESS', '200/hour'),
+        'event_registration_address': os.environ.get('THROTTLE_EVENT_REGISTRATION_ADDRESS', '300/hour'),
     },
 }
 

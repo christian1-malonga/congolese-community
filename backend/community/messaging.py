@@ -73,7 +73,7 @@ def send_whatsapp(number, text):
                 payload = {
                     'messaging_product': 'whatsapp', 'to': number, 'type': 'template',
                     'template': {
-                        'name': template, 'language': {'code': os.environ.get('WHATSAPP_TEMPLATE_LANG', 'fr')},
+                        'name': template, 'language': {'code': os.environ.get('WHATSAPP_TEMPLATE_LANG') or 'fr'},
                         'components': [{'type': 'body', 'parameters': [{'type': 'text', 'text': flat}]}],
                     },
                 }

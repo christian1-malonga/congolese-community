@@ -87,6 +87,7 @@ def get_user_profile_data(user):
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_scope = 'auth'
+    throttle_person = 'email'
 
     def post(self, request):
         email_value = request.data.get('email', '')
@@ -155,6 +156,7 @@ class PasswordResetRequestView(APIView):
     """Send a link to choose a new password.  The answer never says whether the email exists."""
     permission_classes = [permissions.AllowAny]
     throttle_scope = 'password_reset'
+    throttle_person = 'email'
 
     def post(self, request):
         value = request.data.get('email', '')
@@ -187,6 +189,7 @@ class PasswordResetConfirmView(APIView):
     """Set the new password chosen from the link of the email."""
     permission_classes = [permissions.AllowAny]
     throttle_scope = 'password_reset'
+    throttle_person = 'uid'
 
     def post(self, request):
         uid, token, password = (request.data.get(key, '') for key in ('uid', 'token', 'password'))
@@ -219,6 +222,7 @@ class CsrfTokenView(APIView):
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_scope = 'auth'
+    throttle_person = 'email'
 
     def post(self, request):
         email_value = request.data.get('email', '')

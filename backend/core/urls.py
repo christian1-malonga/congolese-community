@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 
 from core.cash import CashEntriesView, CashEntryDetailView, CashReceiptView, EmailTestView, EventRemindersView, FinancialReportView, OpeningFundView
+from core.limits import admin_login
 from core.media import serve_media
 from core.views import (
     RegisterView, CsrfTokenView, PasswordResetRequestView, PasswordResetConfirmView, LoginView, GoogleAuthView, LogoutView, MeView,
@@ -18,6 +19,7 @@ router = DefaultRouter()
 router.register(r'census-admin', CensusAdminViewSet, basename='census-admin')
 
 urlpatterns = [
+    path('admin/login/', admin_login),  # before admin.site.urls, which has no limit
     path('admin/', admin.site.urls),
 
     # Auth endpoints

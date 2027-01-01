@@ -12,6 +12,7 @@ class MessageCreateView(generics.CreateAPIView):
     serializer_class = MessageSerializer
     permission_classes = [permissions.AllowAny]
     throttle_scope = 'contact'
+    throttle_person = 'sender_email'
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -22,8 +23,8 @@ class MessageCreateView(generics.CreateAPIView):
         # administration even when the email cannot leave.
         email_sent = False
         try:
-            notification_email(message_obj).send(fail_silently=False)
-            email_sent = True
+            # 0 when there is nobody to send it to: the visitor must not read that the email left.
+            email_sent = bool(notification_email(message_obj).send(fail_silently=False))
         except Exception:
             logger.exception("Contact message %s saved, but its email could not be sent.", message_obj.pk)
 

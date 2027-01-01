@@ -46,6 +46,13 @@ class ContactMessageTests(TestCase):
         self.assertFalse(response.data['email_sent'])
         self.assertEqual(Message.objects.count(), 1)
 
+    @override_settings(CONTACT_RECIPIENT_EMAIL='')
+    def test_the_visitor_is_not_told_that_an_email_left_when_nobody_receives_it(self):
+        response = self.client.post('/api/messages/', PAYLOAD, format='json')
+
+        self.assertFalse(response.data['email_sent'])
+        self.assertEqual(Message.objects.count(), 1)
+
     def test_missing_fields_are_refused(self):
         response = self.client.post('/api/messages/', {'sender_name': 'Awa'}, format='json')
 

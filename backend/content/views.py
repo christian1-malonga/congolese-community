@@ -88,7 +88,7 @@ class EventViewSet(HiddenFromPublicMixin, viewsets.ModelViewSet):
 
     def get_throttles(self):
         if self.action == 'registration' and self.request.method == 'POST':
-            self.throttle_scope = 'event_registration'
+            self.throttle_scope, self.throttle_person = 'event_registration', 'email'
         return super().get_throttles()
 
     def _registration_state(self, request, event):

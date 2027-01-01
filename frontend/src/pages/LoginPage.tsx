@@ -43,9 +43,10 @@ export const LoginPage = () => {
     window.location.href = response.user.role === 'president' || response.user.role === 'admin' ? '/president' : '/portal';
   };
 
-  const getErrorMessage = (error: unknown) => isAxiosError(error)
-    ? error.response?.data?.error || 'Une erreur est survenue. Veuillez réessayer.'
-    : 'Une erreur est survenue. Veuillez réessayer.';
+  const getErrorMessage = (error: unknown) => {
+    if (isAxiosError(error) && error.response?.status === 429) return 'Trop d’essais en peu de temps. Réessayez dans une heure.';
+    return (isAxiosError(error) && error.response?.data?.error) || 'Une erreur est survenue. Veuillez réessayer.';
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
