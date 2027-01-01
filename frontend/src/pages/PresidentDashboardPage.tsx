@@ -420,6 +420,7 @@ export const PresidentDashboardPage = () => {
       otherSpace={{ label: 'Espace membre', to: '/portal' }}
       onLogout={handleLogout}
       wide={activeTab === 'admin' || activeTab === 'database' || Boolean(TABLE_TABS[activeTab])}
+      belowBanner={activeTab === 'about' || (activeTab !== 'services' && Boolean(TABLE_TABS[activeTab]))}
       hero={{
         ...heroes[activeTab],
         large: activeTab === 'pending',
@@ -525,7 +526,7 @@ export const PresidentDashboardPage = () => {
       {activeTab === 'about' && <AboutManager />}
       {activeTab === 'services' && (
         // The Services page has two parts: the practical guides and the NEU bus lines.
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Partie de la page Services">
+        <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Partie de la page Services">
           {([['guides', 'Guides pratiques', LifeBuoy], ['bus', 'Bus de l’université (navettes)', Bus]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" role="tab" aria-selected={servicePart === id} onClick={() => setServicePart(id)} className={cn('inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors', servicePart === id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:bg-accent')}>
               <Icon className="h-4 w-4" /> {label}

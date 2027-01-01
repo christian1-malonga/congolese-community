@@ -42,6 +42,8 @@ interface PortalShellProps<T extends string> {
   onLogout: () => void;
   hero: { title: string; description: string; actions?: ReactNode; large?: boolean };
   wide?: boolean;
+  /** Computers: start the content below the banner instead of over it, for pages that open with plain text. */
+  belowBanner?: boolean;
   children: ReactNode;
 }
 
@@ -57,7 +59,7 @@ const CountPill = ({ value, className }: { value: number; className?: string }) 
 /** Private-space frame that reuses the public site's header, flag hero and card language. */
 export const PortalShell = <T extends string>({
   spaceName, groups, activeTab, onSelect, userName, userRole, unreadCount, onOpenNotifications,
-  otherSpace, menuItems = [], onLogout, hero, wide, children,
+  otherSpace, menuItems = [], onLogout, hero, wide, belowBanner, children,
 }: PortalShellProps<T>) => {
   const container = wide ? 'mx-auto w-full max-w-[100rem] px-4 sm:px-6 lg:px-8' : 'section-container';
   const mobileNav = useRef<HTMLElement>(null);
@@ -188,7 +190,7 @@ export const PortalShell = <T extends string>({
             </nav>
           </aside>
 
-          <motion.main key={activeTab} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="relative min-w-0">
+          <motion.main key={activeTab} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className={cn('relative min-w-0', belowBanner && 'lg:pt-[4.5rem]')}>
             {children}
           </motion.main>
         </div>
