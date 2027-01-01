@@ -40,7 +40,7 @@ export const ChatWelcome = ({ firstName, onAsk }: { firstName: string; onAsk: (q
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
-            className={cn('min-w-0 break-words font-serif leading-tight tracking-tight', showsDay ? 'text-[1.45rem] sm:text-[1.6rem]' : 'text-[1.9rem] sm:text-[2.2rem]')}
+            className={cn('min-w-0 break-words font-heading leading-tight tracking-tight', showsDay ? 'text-[1.45rem] sm:text-[1.6rem]' : 'text-[1.9rem] sm:text-[2.2rem]')}
           >
             {title}
           </motion.p>

@@ -503,7 +503,6 @@ table { max-width: 100%; }
 /* The panel shows focus on its border, so the field itself stays plain. */
 .nika-field { field-sizing: fixed; }
 .nika-field:focus, .nika-field:focus-visible { outline: none; box-shadow: none; }
-.nika-answer { font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif; }
 .nika-answer > * + * { margin-top: 0.8em; }
 .nika-answer h1, .nika-answer h2, .nika-answer h3, .nika-answer h4 { font-family: inherit; font-size: 1.12em !important; line-height: 1.4; font-weight: 700; color: inherit; }
 .nika-answer ul { list-style: disc; padding-left: 1.3em; }

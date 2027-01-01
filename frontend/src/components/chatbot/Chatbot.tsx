@@ -256,7 +256,7 @@ export function Chatbot() {
             <header className={cn('flex h-16 shrink-0 [@media(max-height:560px)]:h-12 items-center justify-between gap-2 pl-4 pr-2 sm:pl-5', cramped && 'hidden')}>
               <div className="flex min-w-0 items-center gap-2.5">
                 <Stars className="h-6 w-6" />
-                <span className="truncate font-serif text-xl">{t('chatbot.name')}</span>
+                <span className="truncate font-heading text-xl">{t('chatbot.name')}</span>
               </div>
               <div className="flex shrink-0 items-center">
                 {messages.length > 0 && <button type="button" onClick={restart} aria-label={t('chatbot.new_chat')} title={t('chatbot.new_chat')} className={iconButton}><SquarePen className="h-[18px] w-[18px]" /></button>}
