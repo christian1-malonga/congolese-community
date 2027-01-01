@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Briefcase, CalendarHeart, Camera, CheckCircle2, ClipboardList, Compass, Globe2, HandHeart,
-  Heart, Images, Landmark, Mail, PartyPopper, Plane, Quote, Sparkles, Trophy, Users,
+  Heart, Images, Landmark, Mail, PartyPopper, Quote, Sparkles, Trophy, Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ContactBand } from '@/components/community/PageIntro';
@@ -15,11 +15,15 @@ import { getAboutContent, getEvents, getGalleryHighlights, getMediaUrl, getMembe
 import type { GalleryHighlight } from '@/types';
 
 const FOUNDED = 2019;
-const DO_ICONS = [Plane, HandHeart, PartyPopper, Trophy, Landmark, Briefcase];
-const DO_TONES = [
-  'bg-sky-100 text-sky-700', 'bg-rose-100 text-rose-700', 'bg-amber-100 text-amber-700',
-  'bg-emerald-100 text-emerald-700', 'bg-indigo-100 text-indigo-700', 'bg-orange-100 text-orange-700',
-];
+/** The picture of a card follows the page it opens, so that it stays right when cards are added, moved or removed. */
+const DO_SIGNS = {
+  '/contact': { Icon: HandHeart, tone: 'bg-rose-100 text-rose-700' },
+  '/events': { Icon: PartyPopper, tone: 'bg-amber-100 text-amber-700' },
+  '/gallery': { Icon: Trophy, tone: 'bg-emerald-100 text-emerald-700' },
+  '/services': { Icon: Landmark, tone: 'bg-indigo-100 text-indigo-700' },
+  '/marketplace': { Icon: Briefcase, tone: 'bg-orange-100 text-orange-700' },
+};
+const OTHER_SIGN = { Icon: Sparkles, tone: 'bg-sky-100 text-sky-700' };
 const VALUE_ICONS = [Heart, Sparkles, Users, Globe2];
 
 const reveal = {
@@ -161,13 +165,13 @@ export const AboutPage = () => {
       <section className="bg-muted/40 py-16 md:py-24">
         <div className="section-container">
           <SectionTitle eyebrow={t('about_page.do_eyebrow')} title={t('about_page.do_title')} center />
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 flex flex-wrap justify-center gap-5">
             {about.activities.map((action, index) => {
-              const Icon = DO_ICONS[index % DO_ICONS.length];
+              const { Icon, tone } = DO_SIGNS[action.link as keyof typeof DO_SIGNS] ?? OTHER_SIGN;
               return (
-                <motion.div key={action.title} {...reveal} transition={{ duration: 0.45, delay: (index % 3) * 0.08 }}>
+                <motion.div key={action.title} {...reveal} transition={{ duration: 0.45, delay: (index % 3) * 0.08 }} className="w-full sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
                   <Link to={action.link || '/'} className="group flex h-full flex-col rounded-3xl border border-border bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${DO_TONES[index % DO_TONES.length]}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                    <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tone}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
                     <h3 className="mt-5 font-heading text-xl font-bold">{action.title}</h3>
                     <p className="mt-2 flex-1 leading-relaxed text-muted-foreground">{action.text}</p>
                     <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-congo-blue">

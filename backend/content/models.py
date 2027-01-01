@@ -529,7 +529,6 @@ DEFAULT_ABOUT = {
     ],
     'mission_quote': 'Ambassadeurs de la RDC, nous avançons ensemble dans l’unité, la dignité et le progrès.',
     'activities': [
-        {'title': 'Accueil des nouveaux', 'text': 'Aéroport, logement, inscription : un membre vous accompagne pour vos premiers pas.', 'link': '/services'},
         {'title': 'Entraide et solidarité', 'text': 'Quand un membre traverse un moment difficile, la communauté se mobilise.', 'link': '/contact'},
         {'title': 'Culture et fêtes', 'text': 'Fête de l’indépendance, soirées et journées culturelles aux couleurs du Congo.', 'link': '/events'},
         {'title': 'Sport', 'text': 'Matchs, tournois et sorties pour garder la forme et l’esprit d’équipe.', 'link': '/gallery'},
