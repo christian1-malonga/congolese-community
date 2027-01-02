@@ -18,26 +18,33 @@ const FIGURES = [
   { key: 'patrice_lumumba', image: '/figures/patrice.jpeg', width: 371, height: 539 },
 ];
 
-/** On a phone or a tablet the photo is always shown whole, never cropped: only the story starts folded. */
+/**
+ * On a phone or a tablet the photo is always shown whole, never cropped: only the story starts folded.
+ * No card keeps an empty space: on a tablet the folded story fills the height of the photo, on a computer the photo follows the text.
+ */
 const Person = ({ id, image, width, height }: { id: string; image: string; width: number; height: number }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const name = t(`rdc_timeline.people.${id}.name`);
   return (
     <li className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] md:grid-cols-3">
-      <img src={image} alt={name} width={width} height={height} loading="lazy" decoding="async" className="h-auto w-full lg:h-full lg:object-cover lg:object-top" />
-      <div className="p-6 md:col-span-2 md:px-8 lg:p-8">
-        <h3 className="text-2xl lg:text-3xl">{name}</h3>
-        <p className="mt-1 font-semibold text-amber-700">{t(`rdc_timeline.people.${id}.title`)}</p>
-        <div
-          id={`${id}-story`}
-          className={cn('mt-4 space-y-4 leading-relaxed text-muted-foreground', !open && 'max-h-40 overflow-hidden md:max-h-32 lg:max-h-none lg:overflow-visible max-lg:[mask-image:linear-gradient(#000_55%,transparent)]')}
-          dangerouslySetInnerHTML={{ __html: t(`rdc_timeline.people.${id}.description`) }}
-        />
-        <button type="button" aria-expanded={open} aria-controls={`${id}-story`} onClick={() => setOpen(!open)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold text-congo-blue lg:hidden">
-          {open ? 'Réduire' : 'Lire la suite'}<span className="sr-only"> : {name}</span>
-          <ChevronDown className={cn('h-5 w-5 transition-transform', open && 'rotate-180')} aria-hidden="true" />
-        </button>
+      <div className="relative">
+        <img src={image} alt={name} width={width} height={height} loading="lazy" decoding="async" className="h-auto w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover lg:object-top" />
+      </div>
+      <div className="relative md:col-span-2">
+        <div className={cn('p-6 md:px-8 lg:p-8', !open && 'md:max-lg:absolute md:max-lg:inset-0 md:max-lg:flex md:max-lg:flex-col md:max-lg:items-start')}>
+          <h3 className="text-2xl lg:text-3xl">{name}</h3>
+          <p className="mt-1 font-semibold text-amber-700">{t(`rdc_timeline.people.${id}.title`)}</p>
+          <div
+            id={`${id}-story`}
+            className={cn('mt-4 space-y-4 leading-relaxed text-muted-foreground', !open && 'max-h-40 overflow-hidden md:max-h-none md:max-lg:min-h-0 md:max-lg:flex-1 lg:overflow-visible max-lg:[mask-image:linear-gradient(#000_55%,transparent)]')}
+            dangerouslySetInnerHTML={{ __html: t(`rdc_timeline.people.${id}.description`) }}
+          />
+          <button type="button" aria-expanded={open} aria-controls={`${id}-story`} onClick={() => setOpen(!open)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold text-congo-blue lg:hidden">
+            {open ? 'Réduire' : 'Lire la suite'}<span className="sr-only"> : {name}</span>
+            <ChevronDown className={cn('h-5 w-5 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </li>
   );
